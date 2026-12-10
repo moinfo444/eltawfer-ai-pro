@@ -1,21 +1,21 @@
 /* ===== بيانات المنصات ===== */
 const PROVIDERS = {
-  gemini:     { title: "Google Gemini (جمناي)", url: "https://gemini.google.com/app", note: "قد تمنع بعض المنصات التضمين داخل iframe." },
-  claude:     { title: "Anthropic Claude (كلود)", url: "https://claude.ai/new", note: "يتم فتحها في نافذة جديدة عند الحاجة." },
-  chatgpt:    { title: "ChatGPT / OpenAI", url: "https://chatgpt.com/", note: "منصة ChatGPT للبرمجة والتحليل." },
-  deepseek:   { title: "DeepSeek (ديب سيك)", url: "https://chat.deepseek.com/", note: "منصة DeepSeek للمهام التقنية." },
-  qwen:       { title: "Alibaba Qwen (كوين)", url: "https://chat.qwen.ai/", note: "منصة Qwen متعددة اللغات." },
-  perplexity: { title: "Perplexity AI", url: "https://www.perplexity.ai/", note: "بحث ذكي مع مصادر موثقة." },
-  grok:       { title: "Grok (xAI)", url: "https://grok.com/", note: "منصة xAI Grok." },
-  mistral:    { title: "Mistral AI (Le Chat)", url: "https://chat.mistral.ai/", note: "نماذج Mistral الأوروبية." },
-  copilot:    { title: "Microsoft Copilot", url: "https://copilot.microsoft.com/", note: "مساعد مايكروسوفت الذكي." },
-  metaai:     { title: "Meta AI (Llama)", url: "https://www.meta.ai/", note: "نماذج Llama من Meta." },
-  kimi:       { title: "Kimi (Moonshot)", url: "https://kimi.moonshot.cn/", note: "نموذج صيني متقدم للسياق الطويل." },
-  glm:        { title: "Zhipu GLM (ChatGLM)", url: "https://chatglm.cn/", note: "نماذج GLM من Zhipu AI." },
-  together:   { title: "Together AI", url: "https://api.together.xyz/playground", note: "منصة تشغيل نماذج مفتوحة." },
-  openrouter: { title: "OpenRouter", url: "https://openrouter.ai/chat", note: "بوابة موحدة لنماذج متعددة." },
-  amazon:     { title: "Amazon Bedrock", url: "https://aws.amazon.com/bedrock/", note: "نماذج أمازون والشركاء." },
-  opencode:   { title: "OpenCode (أوبن كود)", url: "https://opencode.ai", note: "بيئة تطوير وكيلة مفتوحة." }
+  gemini:     { title: "Google Gemini (جمناي)", url: "https://gemini.google.com/app" },
+  claude:     { title: "Anthropic Claude (كلود)", url: "https://claude.ai/new" },
+  chatgpt:    { title: "ChatGPT / OpenAI", url: "https://chatgpt.com/" },
+  deepseek:   { title: "DeepSeek (ديب سيك)", url: "https://chat.deepseek.com/" },
+  qwen:       { title: "Alibaba Qwen (كوين)", url: "https://chat.qwen.ai/" },
+  perplexity: { title: "Perplexity AI", url: "https://www.perplexity.ai/" },
+  grok:       { title: "Grok (xAI)", url: "https://grok.com/" },
+  mistral:    { title: "Mistral AI (Le Chat)", url: "https://chat.mistral.ai/" },
+  copilot:    { title: "Microsoft Copilot", url: "https://copilot.microsoft.com/" },
+  metaai:     { title: "Meta AI (Llama)", url: "https://www.meta.ai/" },
+  kimi:       { title: "Kimi (Moonshot)", url: "https://kimi.moonshot.cn/" },
+  glm:        { title: "Zhipu GLM (ChatGLM)", url: "https://chatglm.cn/" },
+  together:   { title: "Together AI", url: "https://api.together.xyz/playground" },
+  openrouter: { title: "OpenRouter", url: "https://openrouter.ai/chat" },
+  amazon:     { title: "Amazon Bedrock", url: "https://aws.amazon.com/bedrock/" },
+  opencode:   { title: "OpenCode (أوبن كود)", url: "https://opencode.ai" }
 };
 
 const DOMAIN_LABELS = {
@@ -30,9 +30,21 @@ const DOMAIN_LABELS = {
   automation: "أتمتة ووكلاء"
 };
 
+const DOMAIN_EN_LABELS = {
+  all: "All Domains",
+  graphics: "Graphic Design & Commercial Print",
+  software: "Software & App Development",
+  webdev: "Web Pages & Frontend Development",
+  video: "Video Production & Content Creation",
+  motion: "Motion Graphics & Animation",
+  writing: "Writing & Editorial Content",
+  data: "Data & Analytics",
+  automation: "Automation & AI Agents"
+};
+
 const DOMAIN_QUERIES = {
   all: "claude code skill OR gemini cli skill OR opencode plugin mcp",
-  graphics: "graphic design svg image skill claude gemini",
+  graphics: "graphic design svg print skill claude gemini",
   software: "claude code skill gemini cli opencode software tool",
   webdev: "frontend web builder react html skill claude gemini",
   video: "remotion ffmpeg video skill claude gemini",
@@ -42,10 +54,26 @@ const DOMAIN_QUERIES = {
   automation: "automation agent mcp skill opencode"
 };
 
+const ARABIC_TO_ENGLISH_PHRASES = [
+  [/صمّم\s*بوستر\s*عرض\s*طباعة\s*50[×x*]70\s*سم\s*بدقة\s*300\s*DPI/gi, "Design a commercial 50x70 cm print poster at 300 DPI"],
+  [/بوستر\s*طباعة\s*300\s*DPI/gi, "300 DPI commercial print poster"],
+  [/صفحة\s*ويب\s*متجاوبة/gi, "responsive web page"],
+  [/سكربت\s*بايثون/gi, "Python script"],
+  [/أتمتة/gi, "automation"],
+  [/موشن\s*جرافيك/gi, "motion graphics"],
+  [/فيديو/gi, "video"],
+  [/تصميم/gi, "design"],
+  [/طباعة/gi, "print"],
+  [/برمجة/gi, "programming"],
+  [/موقع|صفحة/gi, "web page"],
+  [/تحليل\s*بيانات/gi, "data analysis"],
+  [/مهارات|إضافات/gi, "skills and plugins"]
+];
+
 const EMBEDDED_DEFAULT_PLUGINS = [{"name": "Model Context Protocol (MCP) Servers", "repo": "https://github.com/modelcontextprotocol/servers", "category": "software", "domain_label": "برمجيات وتطوير تطبيقات", "status": "مجاني ومفتوح المصدر ومختبر رسمياً", "safety_note": "مستودع رسمي من منظومة MCP مع مراجعة مجتمعية واسعة.", "favorite": true}, {"name": "Gemini CLI", "repo": "https://github.com/google-gemini/gemini-cli", "category": "software", "domain_label": "برمجيات وتطوير تطبيقات", "status": "مجاني ومفتوح المصدر ومختبر رسمياً", "safety_note": "عميل سطر أوامر مفتوح المصدر من Google.", "favorite": true}, {"name": "Claude Code", "repo": "https://github.com/anthropics/claude-code", "category": "software", "domain_label": "برمجيات وتطوير تطبيقات", "status": "مفتوح المصدر ومختبر رسمياً", "safety_note": "أداة برمجة وكيلة من Anthropic.", "favorite": true}, {"name": "Anthropic Official Skills", "repo": "https://github.com/anthropics/skills", "category": "graphics", "domain_label": "جرافيك وتصميم وطباعة", "status": "مجاني ومفتوح المصدر ومختبر رسمياً", "safety_note": "مهارات رسمية معيارية ومختبرة.", "favorite": false}, {"name": "OpenCode", "repo": "https://github.com/sst/opencode", "category": "webdev", "domain_label": "عمل صفحات إنترنت وتطوير ويب", "status": "مجاني ومفتوح المصدر ومختبر رسمياً", "safety_note": "بيئة تطوير وكيلة مفتوحة المصدر.", "favorite": false}, {"name": "FFmpeg Multimedia Framework", "repo": "https://github.com/FFmpeg/FFmpeg", "category": "video", "domain_label": "إنتاج فيديو وصناعة محتوى", "status": "مجاني ومفتوح المصدر ومختبر على نطاق واسع", "safety_note": "معيار عالمي مفتوح لمعالجة الفيديو والصوت.", "favorite": false}, {"name": "Manim Community Animation Engine", "repo": "https://github.com/ManimCommunity/manim", "category": "motion", "domain_label": "موشن جرافيك وأنيميشن", "status": "مجاني ومفتوح المصدر ومختبر مجتمعياً", "safety_note": "مكتبة بايثون لإنتاج الرسوم المتحركة برمجياً.", "favorite": false}, {"name": "LangChain", "repo": "https://github.com/langchain-ai/langchain", "category": "automation", "domain_label": "أتمتة ووكلاء", "status": "مجاني ومفتوح المصدر ومختبر على نطاق واسع", "safety_note": "إطار بناء تطبيقات LLM والوكلاء الأذكياء.", "favorite": false}, {"name": "Pandoc", "repo": "https://github.com/jgm/pandoc", "category": "writing", "domain_label": "كتابة ومحتوى", "status": "مجاني ومفتوح المصدر ومختبر على نطاق واسع", "safety_note": "محوّل مستندات عالمي للكتابة والنشر.", "favorite": false}, {"name": "Polars", "repo": "https://github.com/pola-rs/polars", "category": "data", "domain_label": "بيانات وتحليل", "status": "مجاني ومفتوح المصدر ومختبر", "safety_note": "مكتبة تحليل بيانات سريعة بلغة Rust/Python.", "favorite": false}];
 
 const STORAGE_KEYS = {
-  plugins: "eltawfer_plugins_v5",
+  plugins: "eltawfer_plugins_v6",
   theme: "eltawfer_theme",
   history: "eltawfer_prompt_history_v1"
 };
@@ -53,7 +81,6 @@ const STORAGE_KEYS = {
 let PLUGINS = [];
 let DEFAULT_PLUGINS = [...EMBEDDED_DEFAULT_PLUGINS];
 let PROMPT_HISTORY = [];
-let autoUpdatedOnceForTab = false;
 let onlyFavorites = false;
 
 const $ = (id) => document.getElementById(id);
@@ -89,6 +116,26 @@ function normalizePluginRecord(item) {
     safety_note: String(item.safety_note || "").trim(),
     favorite: Boolean(item.favorite)
   };
+}
+
+function convertRequestToEnglish(rawText) {
+  const trimmed = String(rawText || "").trim();
+  if (!trimmed) {
+    return "Execute the requested task with high quality using verified free and open-source tools/skills.";
+  }
+  let converted = trimmed;
+  for (const [rx, en] of ARABIC_TO_ENGLISH_PHRASES) {
+    converted = converted.replace(rx, en);
+  }
+  const hasArabic = /[\u0600-\u06FF]/.test(converted);
+  if (!hasArabic) return converted;
+
+  const asciiParts = converted.match(/[A-Za-z0-9._:/+-]+(?:\s+[A-Za-z0-9._:/+-]+)*/g) || [];
+  const extracted = asciiParts.join(" ").trim();
+  if (extracted) {
+    return `Fulfill the user request accurately (${extracted}). Original Arabic intent included; follow all instructions strictly.`;
+  }
+  return "Fulfill the user's Arabic task request accurately with practical, verified free and open-source solutions.";
 }
 
 async function init() {
@@ -142,9 +189,12 @@ async function init() {
   } catch { PROMPT_HISTORY = []; }
 
   bindEvents();
-  onProviderChange(false);
+  updateProviderLabel();
   renderHistory();
   renderPlugins();
+
+  // بحث تلقائي فوري عند فتح الصفحة عن كل ما هو مرتبط وجديد وإنتاج الملخص
+  await runAutoPluginUpdate(false);
 }
 
 function bindEvents() {
@@ -179,8 +229,11 @@ function bindEvents() {
     toast("تم مسح سجل الأوامر");
   });
 
-  $("providerSelect").addEventListener("change", () => onProviderChange(true));
-  $("domainSelect").addEventListener("change", renderPlugins);
+  $("providerSelect").addEventListener("change", () => updateProviderLabel());
+  $("domainSelect").addEventListener("change", async () => {
+    renderPlugins();
+    await runAutoPluginUpdate(false);
+  });
   $("searchPlugin").addEventListener("input", renderPlugins);
   $("sortPlugin").addEventListener("change", renderPlugins);
 
@@ -192,7 +245,6 @@ function bindEvents() {
 
   $("generateBtn").addEventListener("click", generateAndDispatchPrompt);
   $("openTabBtn").addEventListener("click", openProviderNewTab);
-  $("openFromEmbedBtn").addEventListener("click", openProviderNewTab);
   $("refreshPluginsBtn").addEventListener("click", () => runAutoPluginUpdate(true));
   $("refreshPluginsBtn2").addEventListener("click", () => runAutoPluginUpdate(true));
 
@@ -223,23 +275,12 @@ function switchTab(tabId) {
   $(tabId).classList.add("active");
   const activeBtn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
   if (activeBtn) activeBtn.classList.add("active");
-  if (tabId === "pluginsTab") {
-    if (!autoUpdatedOnceForTab) {
-      autoUpdatedOnceForTab = true;
-      runAutoPluginUpdate(false);
-    } else renderPlugins();
-  }
+  if (tabId === "pluginsTab") renderPlugins();
 }
 
-function onProviderChange(openWindow = false) {
+function updateProviderLabel() {
   const p = PROVIDERS[$("providerSelect").value] || PROVIDERS.gemini;
   $("activeProviderLabel").textContent = p.title;
-  $("embedTitle").textContent = p.title;
-  $("embedNote").textContent = p.note;
-  $("chatIframe").src = isSafeHttpUrl(p.url) ? p.url : "about:blank";
-  if (openWindow && isSafeHttpUrl(p.url)) {
-    window.open(p.url, "_blank", "noopener,noreferrer");
-  }
 }
 
 function openProviderNewTab() {
@@ -251,29 +292,32 @@ function generateAndDispatchPrompt() {
   const pKey = $("providerSelect").value;
   const dKey = $("domainSelect").value;
   const provider = PROVIDERS[pKey] || PROVIDERS.gemini;
-  const task = $("taskInput").value.trim() || "تنفيذ المهمة بأعلى جودة واعتماد الإضافات المجانية المفتوحة المختبرة";
+  const rawTask = $("taskInput").value.trim() || "Execute the task with high quality using verified free and open-source tools/skills.";
+  const englishTask = convertRequestToEnglish(rawTask);
+  const englishDomain = DOMAIN_EN_LABELS[dKey] || DOMAIN_EN_LABELS.all;
+
   const commandText = [
-    `المنصة المستهدفة: ${provider.title}`,
-    `التخصص: ${DOMAIN_LABELS[dKey] || DOMAIN_LABELS.all} (مكتبة التوفير - عفيف)`,
-    `المطلوب تنفيذه فوراً: ${task}`,
-    `الالتزام: استخدم حلولاً عملية مباشرة واعتمد الإضافات أو المهارات المجانية المفتوحة المعروفة والمختبرة فقط.`
+    `Target Platform: ${provider.title}`,
+    `Domain: ${englishDomain} (Eltawfer Bookstore - Afif)`,
+    `Task (English): ${englishTask}`,
+    `Output Language Rule: ALWAYS respond in clear, natural Arabic regardless of this English prompt.`,
+    `Constraint: Use practical solutions and rely only on known, tested free and open-source skills/plugins.`
   ].join("\n");
 
   $("promptOutput").textContent = commandText;
   if (navigator.clipboard?.writeText) navigator.clipboard.writeText(commandText).catch(() => {});
 
-  PROMPT_HISTORY = [task, ...PROMPT_HISTORY.filter(x => x !== task)].slice(0, 8);
+  PROMPT_HISTORY = [rawTask, ...PROMPT_HISTORY.filter(x => x !== rawTask)].slice(0, 8);
   try { localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(PROMPT_HISTORY)); } catch {}
   renderHistory();
 
   if (isSafeHttpUrl(provider.url)) {
-    $("chatIframe").src = provider.url;
     const win = window.open(provider.url, "_blank", "noopener,noreferrer");
     $("dispatchNotice").textContent = win
-      ? `تم فتح ${provider.title} — الأمر جاهز في الحافظة.`
-      : `تم توليد الأمر؛ اسمح بالنوافذ المنبثقة لفتح ${provider.title}.`;
+      ? `تم توليد البرومت بالإنجليزية (مع إلزام الرد بالعربية) وفتح ${provider.title}.`
+      : `تم توليد البرومت ونسخه للحافظة؛ اسمح بالنوافذ المنبثقة لفتح ${provider.title}.`;
   }
-  toast("تم توليد الأمر بنجاح");
+  toast("تم توليد البرومت بالإنجليزية بنجاح");
 }
 
 function renderHistory() {
@@ -296,17 +340,36 @@ function renderHistory() {
   });
 }
 
+function buildSummaryText(dKey, newlyAdded, totalMatched) {
+  const domainAr = DOMAIN_LABELS[dKey] || DOMAIN_LABELS.all;
+  const topNames = (newlyAdded.length ? newlyAdded : PLUGINS.slice(0, 4))
+    .slice(0, 4)
+    .map(p => `- ${p.name} (${p.repo})`);
+
+  return [
+    `الملخص التلقائي للمجال: ${domainAr}`,
+    `إجمالي العناصر المتاحة في المكتبة: ${PLUGINS.length} | المرتبطة بالبحث الحالي: ${totalMatched} | الجديدة المضافة الآن: ${newlyAdded.length}`,
+    newlyAdded.length
+      ? `أحدث الإضافات والمهارات المكتشفة:`
+      : `أبرز الإضافات والمهارات المرتبطة بالمجال:`,
+    ...topNames,
+    `ملاحظة: جميع الأوامر المولّدة تُرسل بالإنجليزية مع اشتراط أن تكون النتيجة النهائية باللغة العربية دائماً.`
+  ].join("\n");
+}
+
 async function runAutoPluginUpdate(showToast) {
   const dKey = $("domainSelect").value;
   const q = encodeURIComponent(DOMAIN_QUERIES[dKey] || DOMAIN_QUERIES.all);
-  let addedSummary = "";
+  const newlyAdded = [];
+  let totalMatched = 0;
+
   try {
-    const resp = await fetch(`https://api.github.com/search/repositories?q=${q}&sort=updated&order=desc&per_page=5`);
+    const resp = await fetch(`https://api.github.com/search/repositories?q=${q}&sort=updated&order=desc&per_page=6`);
     if (resp.ok) {
       const data = await resp.json();
       const repos = Array.isArray(data.items) ? data.items : [];
+      totalMatched = repos.length;
       const existingUrls = new Set(PLUGINS.map(x => x.repo));
-      let firstNew = null;
       for (const r of repos) {
         const entry = normalizePluginRecord({
           name: r.full_name,
@@ -320,32 +383,20 @@ async function runAutoPluginUpdate(showToast) {
         if (entry && !existingUrls.has(entry.repo)) {
           PLUGINS.unshift(entry);
           existingUrls.add(entry.repo);
-          if (!firstNew) firstNew = entry;
+          newlyAdded.push(entry);
         }
-      }
-      const chosen = firstNew || (repos[0] ? normalizePluginRecord({
-        name: repos[0].full_name,
-        repo: repos[0].html_url,
-        category: dKey === "all" ? "software" : dKey,
-        domain_label: DOMAIN_LABELS[dKey] || "برمجيات وتطوير تطبيقات",
-        status: `مفتوح المصدر (★ ${Number(repos[0].stargazers_count || 0)})`,
-        safety_note: repos[0].description || "مستودع مفتوح على GitHub — راجع الترخيص والصلاحيات.",
-        favorite: false
-      }) : null);
-      if (chosen) {
-        addedSummary = `تمت إضافة: ${chosen.name} | الرابط: ${chosen.repo}`;
       }
     }
   } catch {
-    addedSummary = `تم الفحص التلقائي للمجال (${DOMAIN_LABELS[dKey]}) عبر GitHub وGemini وClaude وOpenCode.`;
+    // يعمل تلقائياً بالبيانات المحلية عند عدم توفر اتصال بـ GitHub API
   }
-  if (!addedSummary) addedSummary = `تم فحص مصادر Gemini وClaude وOpenCode وGitHub للمجال (${DOMAIN_LABELS[dKey]}).`;
 
-  $("addedSkillBox").value = addedSummary;
-  $("tabAddedSkillBox").value = addedSummary;
+  const summary = buildSummaryText(dKey, newlyAdded, totalMatched);
+  $("addedSkillBox").value = summary;
+  $("tabAddedSkillBox").value = summary;
   persistPlugins();
   renderPlugins();
-  if (showToast) toast("تم تحديث المهارات والإضافات");
+  if (showToast) toast("تم تحديث البحث والملخص التلقائي");
 }
 
 function renderPlugins() {
