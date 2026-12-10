@@ -201,6 +201,90 @@ footer{background:var(--panel);border-top:1px solid var(--border);padding:16px 2
 .file-send-options{margin-top:12px;padding:12px;background:var(--panel-2);
   border:1px solid rgba(167,139,250,.35);border-radius:10px}
 .file-send-options h4{margin:0 0 8px;color:var(--purple);font-size:13px}
+
+/* ============ تبويب المساعد التعليمي ============ */
+.helper-toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:10px;margin-bottom:18px}
+.helper-toc-item{background:var(--panel-2);border:1px solid var(--border);
+  border-radius:10px;padding:12px;cursor:pointer;transition:.2s;text-align:center}
+.helper-toc-item:hover{border-color:var(--accent);transform:translateY(-2px)}
+.helper-toc-item .emoji{font-size:28px;display:block;margin-bottom:6px}
+.helper-toc-item strong{display:block;font-size:13px;margin-bottom:4px}
+.helper-toc-item small{color:var(--muted);font-size:11px}
+
+.accordion{display:flex;flex-direction:column;gap:10px}
+.acc-item{background:var(--panel-2);border:1px solid var(--border);
+  border-radius:10px;overflow:hidden;transition:.2s}
+.acc-item.open{border-color:var(--accent)}
+.acc-head{display:flex;align-items:center;gap:12px;padding:14px 16px;
+  cursor:pointer;user-select:none;transition:.2s}
+.acc-head:hover{background:rgba(56,189,248,.06)}
+.acc-num{background:var(--accent);color:#05111e;min-width:32px;height:32px;
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:14px;flex-shrink:0}
+.acc-title{flex:1;font-weight:700;font-size:15px}
+.acc-toggle{color:var(--muted);font-size:18px;transition:.3s}
+.acc-item.open .acc-toggle{transform:rotate(180deg);color:var(--accent)}
+.acc-body{display:none;padding:0 16px 16px;border-top:1px solid var(--border)}
+.acc-item.open .acc-body{display:block;animation:fadeIn .3s}
+
+.helper-section{margin-top:16px}
+.helper-section h4{margin:0 0 10px;color:var(--accent);font-size:14px;
+  display:flex;align-items:center;gap:8px}
+.helper-section h4::before{content:"";width:4px;height:16px;background:var(--accent);
+  border-radius:2px;display:inline-block}
+
+.mockup{background:var(--bg);border:1px solid var(--border);border-radius:10px;
+  padding:14px;margin:12px 0;position:relative;overflow:hidden}
+.mockup-label{position:absolute;top:0;right:0;background:var(--accent);color:#05111e;
+  font-size:10px;font-weight:700;padding:3px 10px;border-radius:0 0 0 8px}
+.mockup-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.mockup-label-inline{font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:700}
+.mockup-input{background:var(--panel-2);border:1px solid var(--border);border-radius:6px;
+  padding:6px 10px;font-size:11px;color:var(--text);flex:1;min-width:100px}
+.mockup-select{background:var(--panel-2);border:1px solid var(--border);border-radius:6px;
+  padding:6px 10px;font-size:11px;color:var(--text)}
+.mockup-btn{background:var(--accent);color:#05111e;border:0;border-radius:6px;
+  padding:5px 10px;font-size:11px;font-weight:700}
+.mockup-btn.success{background:var(--accent-2);color:#041b12}
+.mockup-btn.warn{background:var(--warn);color:#1f1300}
+.mockup-btn.secondary{background:var(--panel);color:var(--text);border:1px solid var(--border)}
+.mockup-textarea{background:var(--panel-2);border:1px solid var(--border);border-radius:6px;
+  padding:8px;font-size:11px;color:#7dd3fc;min-height:50px;width:100%;resize:none}
+.mockup-chip{background:var(--panel);border:1px solid var(--border);border-radius:999px;
+  padding:3px 10px;font-size:10px;display:inline-block;margin:2px}
+.mockup-card{background:var(--panel);border:1px solid var(--border);border-radius:8px;
+  padding:10px;font-size:11px}
+.mockup-card.selected{border-color:var(--accent-2);box-shadow:0 0 0 1px var(--accent-2)}
+.mockup-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px}
+.mockup-arrow{display:inline-block;color:var(--accent);font-size:16px;margin:0 4px}
+
+.callout{padding:12px;border-radius:8px;margin:10px 0;font-size:13px;line-height:1.7}
+.callout.info{background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.3);color:#7dd3fc}
+.callout.success{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:#6ee7b7}
+.callout.warn{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);color:#fcd34d}
+.callout.danger{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#fca5a5}
+.callout strong{display:block;margin-bottom:4px}
+
+.step-list{list-style:none;padding:0;margin:10px 0;counter-reset:step}
+.step-list li{counter-increment:step;padding:10px 12px 10px 48px;position:relative;
+  background:var(--panel);border:1px solid var(--border);border-radius:8px;
+  margin-bottom:8px;font-size:13px;line-height:1.7}
+.step-list li::before{content:counter(step);position:absolute;right:12px;top:10px;
+  background:var(--accent);color:#05111e;min-width:26px;height:26px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px}
+.step-list li code{background:var(--bg);padding:2px 6px;border-radius:4px;
+  color:#7dd3fc;font-size:12px;direction:ltr;display:inline-block}
+
+.key-badge{display:inline-block;background:var(--panel);border:1px solid var(--border);
+  border-radius:5px;padding:2px 8px;font-size:11px;font-weight:700;
+  font-family:monospace;color:var(--accent);direction:ltr}
+
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}
+.feature-item{background:var(--panel);border:1px solid var(--border);border-radius:8px;
+  padding:10px;font-size:12px;line-height:1.6}
+.feature-item .emoji{font-size:22px;display:block;margin-bottom:4px}
+
 @media(max-width:960px){
   .grid-2{grid-template-columns:1fr}
   .skill-bind-row{grid-template-columns:1fr}
@@ -260,6 +344,7 @@ footer{background:var(--panel);border-top:1px solid var(--border);padding:16px 2
       <button class="tab-btn" data-tab="providersTab">🤖 المنصات (40+)</button>
       <button class="tab-btn" data-tab="pluginsTab">🧩 المهارات والإضافات</button>
       <button class="tab-btn" data-tab="cliTab">🖥️ التثبيت التلقائي وأدوات CLI</button>
+      <button class="tab-btn" data-tab="helperTab" style="background:var(--purple);color:#1e1038;border-color:var(--purple)">📖 المساعد التعليمي</button>
     </div>
 
     <!-- ====== تبويب الأوامر ====== -->
@@ -440,6 +525,804 @@ footer{background:var(--panel);border-top:1px solid var(--border);padding:16px 2
         </div>
       </div>
     </div>
+
+    <!-- ====== تبويب المساعد التعليمي الجديد ====== -->
+    <div class="tab-panel" id="helperTab">
+      <div class="card">
+        <h3 style="margin-top:0">📖 المساعد التعليمي — شرح تفصيلي لكل جزء من البرنامج</h3>
+        <p class="muted-sm">دليل تفاعلي شامل يشرح كل زر وكل وظيفة مع لقطات توضيحية (mockups) وخطوات الاستخدام. انقر على أي قسم لفتحه وإغلاقه.</p>
+
+        <!-- فهرس سريع -->
+        <div class="helper-toc">
+          <div class="helper-toc-item" data-scroll="helper-start">
+            <span class="emoji">🚀</span>
+            <strong>البدء السريع</strong>
+            <small>5 دقائق لإتقان البرنامج</small>
+          </div>
+          <div class="helper-toc-item" data-scroll="helper-header">
+            <span class="emoji">🎯</span>
+            <strong>الهيدر والتحكم</strong>
+            <small>المجال والمنصة ومفتاح API</small>
+          </div>
+          <div class="helper-toc-item" data-scroll="helper-chat">
+            <span class="emoji">💬</span>
+            <strong>تبويب الأوامر</strong>
+            <small>البرومت والمرفقات والمهارة</small>
+          </div>
+          <div class="helper-toc-item" data-scroll="helper-providers">
+            <span class="emoji">🤖</span>
+            <strong>المنصات 40+</strong>
+            <small>Flux, Veo, Kling, Magnific...</small>
+          </div>
+          <div class="helper-toc-item" data-scroll="helper-plugins">
+            <span class="emoji">🧩</span>
+            <strong>المهارات والإضافات</strong>
+            <small>الربط والتثبيت الأوتوماتيك</small>
+          </div>
+          <div class="helper-toc-item" data-scroll="helper-files">
+            <span class="emoji">📎</span>
+            <strong>إرسال الملفات فعلياً</strong>
+            <small>الصور والمرفقات للذكاء الاصطناعي</label>
+          </div>
+          <div class="helper-toc-item" data-scroll="helper-cli">
+            <span class="emoji">🖥️</span>
+            <strong>CLI والتثبيت</strong>
+            <small>الوكيل المحلي و .bat</small>
+          </div>
+          <div class="helper-toc-item" data-scroll="helper-tips">
+            <span class="emoji">💡</span>
+            <strong>نصائح وحيل</strong>
+            <small>أفضل الممارسات</small>
+          </div>
+        </div>
+
+        <!-- الأقسام القابلة للطي -->
+        <div class="accordion" id="helperAccordion">
+
+          <!-- 1. البدء السريع -->
+          <div class="acc-item open" id="helper-start">
+            <div class="acc-head">
+              <span class="acc-num">1</span>
+              <span class="acc-title">🚀 البدء السريع — أول استخدام في 5 دقائق</span>
+              <span class="acc-toggle">▼</span>
+            </div>
+            <div class="acc-body">
+              <div class="helper-section">
+                <h4>الهدف من البرنامج</h4>
+                <p style="line-height:1.8">
+                  هذا البرنامج هو <strong>لوحة تحكم موحدة</strong> تجمع أكثر من <strong>40 منصة ذكاء اصطناعي</strong> في مكان واحد، مع ميزة فريدة: <strong>تربط المهارة/الإضافة بالبرومت تلقائياً</strong> وتولّد لك أمر تشغيلها، ثم ترسل كل شيء (البرومت + المهارة + الصور/الملفات) إلى منصة الذكاء الاصطناعي المختارة.
+                </p>
+              </div>
+
+              <div class="helper-section">
+                <h4>خطوات الاستخدام الأولى</h4>
+                <ol class="step-list">
+                  <li>افتح البرنامج في المتصفح (انقر مزدوجاً على <code>index.html</code>)</li>
+                  <li>اختر <strong>المجال/التخصص</strong> من القائمة العلوية (مثلاً: "جرافيك وتصميم")</li>
+                  <li>اختر <strong>نوع المنصة</strong> (صور، فيديو، نصوص، صوت، 3D)</li>
+                  <li>اكتب <strong>أمرك بالعربي</strong> في مربع النص (مثلاً: "صمّم بوستر طباعة 300 DPI")</li>
+                  <li>أضف <strong>الصور/الملفات</strong> إن وُجدت (زر 🖼️ إضافة صورة)</li>
+                  <li>اختر <strong>المهارة المربوطة</strong> من القائمة المنسدلة (اختياري)</li>
+                  <li>اضغط <strong>⚡ توليد البرومت</strong> → سيتم توليد البرومت الإنجليزي ونسخه تلقائياً</li>
+                  <li>اضغط <strong>🌐 فتح منصة الذكاء الاصطناعي</strong> → ستُفتح المنصة، الصق البرومت بـ <span class="key-badge">Ctrl+V</span> وارفع الملفات</li>
+                </ol>
+              </div>
+
+              <div class="callout success">
+                <strong>💡 نصيحة ذهبية</strong>
+                اختصار <span class="key-badge">Ctrl + Enter</span> داخل مربع الأمر يولّد البرومت مباشرة بدون الضغط على الزر.
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. الهيدر -->
+          <div class="acc-item" id="helper-header">
+            <div class="acc-head">
+              <span class="acc-num">2</span>
+              <span class="acc-title">🎯 الهيدر والتحكم العام — المجال والمنصة ومفتاح API</span>
+              <span class="acc-toggle">▼</span>
+            </div>
+            <div class="acc-body">
+              <div class="helper-section">
+                <h4>شكل الهيدر (لقطة توضيحية)</h4>
+                <div class="mockup">
+                  <span class="mockup-label">الهيدر</span>
+                  <div style="padding-top:20px">
+                    <div class="mockup-row">
+                      <strong style="font-size:14px">🧠 ذكاء اصطناعي لمكتبة التوفير</strong>
+                      <span class="mockup-chip" style="background:rgba(16,185,129,.16);color:#34d399">● متصل</span>
+                      <span class="mockup-btn secondary">🌓</span>
+                    </div>
+                    <div class="mockup-grid" style="margin-top:10px">
+                      <div>
+                        <div class="mockup-label-inline">اختر المجال</div>
+                        <div class="mockup-select">📋 جرافيك وتصميم ▾</div>
+                      </div>
+                      <div>
+                        <div class="mockup-label-inline">نوع المنصة</div>
+                        <div class="mockup-select">🎨 توليد الصور ▾</div>
+                      </div>
+                      <div>
+                        <div class="mockup-label-inline">مفتاح API</div>
+                        <div class="mockup-input">••••••••••••</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="helper-section">
+                <h4>شرح كل عنصر</h4>
+                <div class="feature-grid">
+                  <div class="feature-item">
+                    <span class="emoji">📋</span>
+                    <strong>قائمة المجال/التخصص</strong>
+                    <p style="margin:6px 0 0;font-size:11px;color:var(--muted)">
+                      تحدد نوع العمل: جرافيك، برمجيات، ويب، فيديو، موشن، كتابة، بيانات، أتمتة. تؤثر على: (1) ترتيب المهارات في القائمة، (2) استعلام البحث التلقائي في GitHub، (3) البرومت المولّد.
+                    </p>
+                  </div>
+                  <div class="feature-item">
+                    <span class="emoji">🎨</span>
+                    <strong>نوع المنصة</strong>
+                    <p style="margin:6px 0 0;font-size:11px;color:var(--muted)">
+                      فلتر للمنصات: نصوص، صور، فيديو، صوت، 3D. يفلتر بطاقات المنصات في تبويب "المنصات (40+)" فقط.
+                    </p>
+                  </div>
+                  <div class="feature-item">
+                    <span class="emoji">🔑</span>
+                    <strong>مفتاح API</strong>
+                    <p style="margin:6px 0 0;font-size:11px;color:var(--muted)">
+                      اختياري. يُستخدم فقط عند توليد سكريبت Python لإرسال الملفات فعلياً إلى المنصة. يُحفظ محلياً في المتصفح (localStorage) ولا يُرسل لأي خادم.
+                    </p>
+                  </div>
+                  <div class="feature-item">
+                    <span class="emoji">🌓</span>
+                    <strong>زر تبديل المظهر</strong>
+                    <p style="margin:6px 0 0;font-size:11px;color:var(--muted)">
+                      يبدّل بين الوضع الداكن (افتراضي) والوضع الفاتح. الإعداد يُحفظ محلياً.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="callout info">
+                <strong>🔐 الخصوصية</strong>
+                كل البيانات (المفاتيح، المفضلة، السجل) تُحفظ في <code>localStorage</code> بمتصفحك فقط. لا شيء يُرسل لخوادم خارجية إلا عند استخدام زر "توليد سكريبت إرسال الملفات" (السكريبت يعمل محلياً على جهازك).
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. تبويب الأوامر -->
+          <div class="acc-item" id="helper-chat">
+            <div class="acc-head">
+              <span class="acc-num">3</span>
+              <span class="acc-title">💬 تبويب الأوامر وربط المهارة — قلب البرنامج</span>
+              <span class="acc-toggle">▼</span>
+            </div>
+            <div class="acc-body">
+              <div class="helper-section">
+                <h4>الشكل العام للتبويب</h4>
+                <div class="mockup">
+                  <span class="mockup-label">تبويب الأوامر</span>
+                  <div style="padding-top:20px">
+                    <div style="background:var(--panel-2);border:1px solid rgba(56,189,248,.35);border-radius:8px;padding:10px;margin-bottom:10px">
+                      <div class="mockup-label-inline">🔗 المهارة المربوطة</div>
+                      <div class="mockup-row">
+                        <div class="mockup-select" style="flex:1">★ Anthropic Official Skills [جرافيك]</div>
+                        <span class="mockup-btn secondary">⚙️ نسخ</span>
+                        <span class="mockup-btn warn">🚀 تثبيت</span>
+                      </div>
+                    </div>
+                    <div class="mockup-row" style="margin-bottom:10px">
+                      <span class="mockup-chip">🎨 بوستر 300 DPI</span>
+                      <span class="mockup-chip">🌐 صفحة ويب</span>
+                      <span class="mockup-chip">🐍 Python</span>
+                      <span class="mockup-chip">🎬 فيديو</span>
+                    </div>
+                    <div class="mockup-label-inline">اكتب الأمر بالعربي</div>
+                    <div class="mockup-textarea">صمّم بوستر طباعة 50×70 سم بدقة 300 DPI</div>
+                    <div style="margin-top:10px;padding:10px;background:var(--panel);border:1px solid var(--border);border-radius:8px">
+                      <div class="mockup-label-inline">📎 المرفقات</div>
+                      <div class="mockup-row">
+                        <span class="mockup-btn secondary">🖼️ صورة</span>
+                        <span class="mockup-btn secondary">📎 مرفقات</span>
+                        <span class="mockup-btn secondary">إزالة الكل</span>
+                      </div>
+                    </div>
+                    <div class="mockup-row" style="margin-top:10px">
+                      <span class="mockup-btn">⚡ توليد</span>
+                      <span class="mockup-btn success">📋 نسخ</span>
+                      <span class="mockup-btn" style="background:var(--purple);color:#1e1038">📦 سكريبت</span>
+                      <span class="mockup-btn" style="background:var(--pink);color:#3a0a24">🌐 فتح</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="helper-section">
+                <h4>شرح كل جزء بالتفصيل</h4>
+                <ol class="step-list">
+                  <li>
+                    <strong>🔗 صندوق ربط المهارة</strong><br>
+                    قائمة منسدلة تعرض كل المهارات المتاحة. اختر مهارة → ستُدمَج تعليماتها وأمر تثبيتها داخل البرومت الإنجليزي تلقائياً.
+                    <br><span style="color:var(--muted);font-size:11px">مثال: عند اختيار "Anthropic Official Skills" سيُضاف للبرومت: "Load SKILL.md guidelines for 300 DPI print layout..."</span>
+                  </li>
+                  <li>
+                    <strong>✅ مربع "ربط تلقائي بالبرومت"</strong><br>
+                    إذا كان محدداً (الافتراضي): تُدمج المهارة في البرومت. إذا ألغيته: البرومت يُولَّد بدون ربط مهارة.
+                  </li>
+                  <li>
+                    <strong>⚙️ زر "نسخ أمر التثبيت"</strong><br>
+                    ينسخ أمر تثبيت المهارة المربوطة (مثلاً: <code>git clone https://...</code>) للحافظة.
+                  </li>
+                  <li>
+                    <strong>🚀 زر "تثبيت أوتوماتيك"</strong><br>
+                    يحاول إرسال أمر التثبيت للوكيل المحلي على <code>127.0.0.1:8787</code>. إذا فشل → ينسخ الأمر ويحمّل ملف <code>.bat</code> جاهز.
+                  </li>
+                  <li>
+                    <strong>🎨 القوالب السريعة (Chips)</strong><br>
+                    6 قوالب جاهزة (بوستر، صفحة ويب، Python، فيديو، 3D، موسيقى). انقر على أي قالب → يُملأ مربع الأمر تلقائياً.
+                  </li>
+                  <li>
+                    <strong>📝 مربع الأمر بالعربي</strong><br>
+                    اكتب أمرك بالعربي. البرنامج يحوّله تلقائياً لإنجليزي داخل البرومت، لكن <strong>النتيجة النهائية ستكون بالعربي دائماً</strong> (بسبب السطر الأخير في البرومت: "ALWAYS respond in clear, natural Arabic").
+                  </li>
+                  <li>
+                    <strong>📎 صندوق المرفقات</strong> (مفصّل في القسم 6)
+                  </li>
+                  <li>
+                    <strong>⚡ زر "توليد البرومت"</strong><br>
+                    يولّد البرومت الإنجليزي الكامل ويضعه في الصندوق السفلي + ينسخه للحافظة.
+                  </li>
+                  <li>
+                    <strong>📋 زر "نسخ البرومت + المرفقات"</strong><br>
+                    يعيد نسخ البرومت مع ذكر المرفقات في النص.
+                  </li>
+                  <li>
+                    <strong>📦 زر "توليد سكريبت إرسال الملفات"</strong><br>
+                    يولّد ملف <code>.py</code> (Python) جاهز لإرسال الملفات فعلياً إلى API المنصة (يتطلب مفتاح API).
+                  </li>
+                  <li>
+                    <strong>🌐 زر "فتح منصة الذكاء الاصطناعي"</strong><br>
+                    ينسخ البرومت للحافظة + يفتح المنصة المختارة في تبويب جديد. الصق البرومت بـ <span class="key-badge">Ctrl+V</span> وارفع الملفات يدوياً.
+                  </li>
+                  <li>
+                    <strong>📜 سجل الأوامر</strong><br>
+                    يحفظ آخر 12 أمر. انقر على أي أمر → يُرجع لمربع النص.
+                  </li>
+                </ol>
+              </div>
+
+              <div class="callout warn">
+                <strong>⚠️ تنبيه مهم</strong>
+                البرومت المولّد يكون بالإنجليزية دائماً (لأن منصات الذكاء الاصطناعي تفهم الإنجليزية أفضل)، لكن السطر الأخير فيه يُلزم المنصة بالرد بالعربية.
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. المنصات -->
+          <div class="acc-item" id="helper-providers">
+            <div class="acc-head">
+              <span class="acc-num">4</span>
+              <span class="acc-title">🤖 تبويب المنصات (40+) — Flux, Veo, Kling, Magnific, KREA...</span>
+              <span class="acc-toggle">▼</span>
+            </div>
+            <div class="acc-body">
+              <div class="helper-section">
+                <h4>المنصات المتاحة (مصنفة)</h4>
+                <div class="feature-grid">
+                  <div class="feature-item">
+                    <span class="emoji">📝</span>
+                    <strong>نصوص ومحادثة (17)</strong>
+                    <p style="margin:6px 0 0;font-size:11px;color:var(--muted)">
+                      Gemini, Claude, ChatGPT, DeepSeek, Qwen, Perplexity, Grok, Mistral, Copilot, Meta AI, Kimi, GLM, Together, OpenRouter, Bedrock, OpenCode, HuggingChat
+                    </p>
+                  </div>
+                  <div class="feature-item">
+                    <span class="emoji">🎨</span>
+                    <strong>توليد الصور (17)</strong>
+                    <p style="margin:6px 0 0;font-size:11px;color:var(--muted)">
+                      <strong style="color:var(--pink)">Magnific AI</strong>, <strong style="color:var(--pink)">KREA</strong>, Flux, Imagen 3, Ideogram, Midjourney, DALL-E 3, Stable Diffusion, Leonardo, Firefly, Playground, NightCafe, SeaArt, Tensor.Art, Civitai, Recraft, Clipdrop, Photoroom
+                    </p>
+                  </div>
+                  <div class="feature-item">
+                    <span class="emoji">🎬</span>
+                    <strong>توليد الفيديو (9)</strong>
+                    <p style="margin:6px 0 0;font-size:11px;color:var(--muted)">
+                      <strong style="color:var(--purple)">Veo 2</strong>, <strong style="color:var(--purple)">Kling</strong>, <strong style="color:var(--purple)">Runway Gen-3</strong>, Pika, Luma Dream Machine, Haiper, HeyGen, Synthesia, MiniMax
+                    </p>
+                  </div>
+                  <div class="feature-item">
+                    <span class="emoji">🎵</span>
+                    <strong>توليد الصوت (6)</strong>
+                    <p style="margin:6px 0 0;font-size:11px;color:var(--muted)">
+                      ElevenLabs, Suno, Udio, Murf, Play.ht, AIVA
+                    </p>
+                  </div>
+                  <div class="feature-item">
+                    <span class="emoji">🧊</span>
+                    <strong>نماذج 3D (6)</strong>
+                    <p style="margin:6px 0 0;font-size:11px;color:var(--muted)">
+                      Meshy, Tripo3D, Rodin, CSM, Luma Genie, Trellis
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="helper-section">
+                <h4>شكل بطاقات المنصات</h4>
+                <div class="mockup">
+                  <span class="mockup-label">بطاقة منصة</span>
+                  <div style="padding-top:20px">
+                    <div class="mockup-grid">
+                      <div class="mockup-card selected">
+                        <span class="mockup-chip" style="background:rgba(244,114,182,.2);color:#f9a8d4">🎨 صور</span>
+                        <div style="margin-top:6px"><strong>✨ Magnific AI</strong></div>
+                        <div style="font-size:10px;color:var(--muted);margin:4px 0">تكبير وتحسين الصور</div>
+                        <div class="mockup-row">
+                          <span class="mockup-btn success">✓ مختارة</span>
+                          <span style="font-size:9px;color:var(--accent-2)">✅ يدعم الملفات</span>
+                        </div>
+                      </div>
+                      <div class="mockup-card">
+                        <span class="mockup-chip" style="background:rgba(244,114,182,.2);color:#f9a8d4">🎨 صور</span>
+                        <div style="margin-top:6px"><strong>🎨 KREA AI</strong></div>
+                        <div style="font-size:10px;color:var(--muted);margin:4px 0">توليد صور بالوقت الحقيقي</div>
+                        <div class="mockup-row">
+                          <span class="mockup-btn secondary">فتح ↗</span>
+                          <span style="font-size:9px;color:var(--accent-2)">✅ يدعم الملفات</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="helper-section">
+                <h4>كيفية الاستخدام</h4>
+                <ol class="step-list">
+                  <li>استخدم <strong>أزرار الفلتر</strong> في الأعلى (الكل، نصوص، صور، فيديو، صوت، 3D) لتصفية المنصات حسب النوع</li>
+                  <li>استخدم <strong>مربع البحث</strong> للبحث عن منصة معينة (مثلاً: "Magnific")</li>
+                  <li>انقر على <strong>أي بطاقة</strong> لاختيارها كمنصة نشطة (ستظهر بحدود خضراء)</li>
+                  <li>أو اضغط <strong>زر "فتح ↗"</strong> لفتح المنصة مباشرة في تبويب جديد</li>
+                  <li>المنصة المختارة ستظهر في البرومت المولّد (Target Platform: ...)</li>
+                </ol>
+              </div>
+
+              <div class="callout info">
+                <strong>💡 علامة "✅ يدعم الملفات"</strong>
+                كل المنصات في القائمة تدعم رفع الصور والملفات داخل واجهتها. عند فتح المنصة، ارفع ملفاتك يدوياً ثم الصق البرومت.
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. المهارات -->
+          <div class="acc-item" id="helper-plugins">
+            <div class="acc-head">
+              <span class="acc-num">5</span>
+              <span class="acc-title">🧩 تبويب المهارات والإضافات — الربط والتثبيت</span>
+              <span class="acc-toggle">▼</span>
+            </div>
+            <div class="acc-body">
+              <div class="helper-section">
+                <h4>شكل بطاقات المهارات</h4>
+                <div class="mockup">
+                  <span class="mockup-label">بطاقة مهارة</span>
+                  <div style="padding-top:20px">
+                    <div class="mockup-card" style="max-width:300px">
+                      <div class="mockup-row">
+                        <span class="mockup-chip">جرافيك وتصميم</span>
+                        <span class="mockup-chip" style="background:rgba(16,185,129,.14);color:#6ee7b7">مختبر رسمياً</span>
+                        <span style="margin-right:auto;color:#fbbf24">★</span>
+                      </div>
+                      <div style="margin-top:8px"><strong>Anthropic Official Skills</strong></div>
+                      <div style="font-size:10px;color:var(--muted);margin:4px 0">مهارات رسمية معيارية ومختبرة للتصميم والملفات.</div>
+                      <div style="background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:4px 6px;font-size:9px;color:#7dd3fc;direction:ltr;overflow:hidden;white-space:nowrap">git clone https://github.com/anthropics/skills.git</div>
+                      <div class="mockup-row" style="margin-top:8px">
+                        <span class="mockup-btn success">🔗 ربط بالبرومت</span>
+                        <span class="mockup-btn warn">🚀 تثبيت أوتوماتيك</span>
+                      </div>
+                      <div style="border-top:1px solid var(--border);padding-top:6px;margin-top:6px;display:flex;justify-content:space-between">
+                        <a style="color:var(--accent);font-size:11px">فتح الرابط ↗</a>
+                        <span style="color:var(--danger);font-size:11px">حذف</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="helper-section">
+                <h4>شرح الأزرار</h4>
+                <div class="feature-grid">
+                  <div class="feature-item">
+                    <span class="emoji">🔗</span>
+                    <strong>ربط بالبرومت</strong>
+                    <p style="margin:6px 0 0;font-size:11px;color:var(--muted)">
+                      يربط المهارة بالبرومت. ستُدمج تعليماتها وأمر تشغيلها داخل البرومت الإنجليزي تلقائياً. البطاقة تظهر بحدود خضراء.
+                    </p>
+                  </div>
+                  <div class="feature-item">
+                    <span class="emoji">🚀</span>
+                    <strong>تثبيت أوتوماتيك</strong>
+                    <p style="margin:6px 0 0;font-size:11px;color:var(--muted)">
+                      يربط المهارة + يحاول تثبيتها تلقائياً عبر الوكيل المحلي (127.0.0.1:8787). إذا فشل → ينسخ الأمر ويحمّل ملف .bat.
+                    </p>
+                  </div>
+                  <div class="feature-item">
+                    <span class="emoji">★</span>
+                    <strong>المفضلة</strong>
+                    <p style="margin:6px 0 0;font-size:11px;color:var(--muted)">
+                      يضيف المهارة للمفضلة. استخدم زر "⭐ المفضلة فقط" في الأعلى لعرض المفضلة فقط.
+                    </p>
+                  </div>
+                  <div class="feature-item">
+                    <span class="emoji">➕</span>
+                    <strong>إضافة يدوية</strong>
+                    <p style="margin:6px 0 0;font-size:11px;color:var(--muted)">
+                      يفتح نافذة لإضافة مهارة جديدة (الاسم، رابط GitHub، المجال، أمر التثبيت).
+                    </p>
+                  </div>
+                  <div class="feature-item">
+                    <span class="emoji">⬇️</span>
+                    <strong>تصدير JSON</strong>
+                    <p style="margin:6px 0 0;font-size:11px;color:var(--muted)">
+                      يصدّر كل المهارات كملف JSON للنسخ الاحتياطي أو المشاركة.
+                    </p>
+                  </div>
+                  <div class="feature-item">
+                    <span class="emoji">⬆️</span>
+                    <strong>استيراد JSON</strong>
+                    <p style="margin:6px 0 0;font-size:11px;color:var(--muted)">
+                      يستورد مهارات من ملف JSON. يتجاهل المكرر تلقائياً.
+                    </p>
+                  </div>
+                  <div class="feature-item">
+                    <span class="emoji">↺</span>
+                    <strong>استعادة الافتراضي</strong>
+                    <p style="margin:6px 0 0;font-size:11px;color:var(--muted)">
+                      يعيد قائمة المهارات للقائمة الافتراضية المدمجة (11 مهارة أساسية).
+                    </p>
+                  </div>
+                  <div class="feature-item">
+                    <span class="emoji">🔄</span>
+                    <strong>تحديث</strong>
+                    <p style="margin:6px 0 0;font-size:11px;color:var(--muted)">
+                      يبحث في GitHub عن أحدث المستودعات في المجال المختار ويضيفها للقائمة.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="helper-section">
+                <h4>الإحصائيات</h4>
+                <div class="mockup">
+                  <span class="mockup-label">شريط الإحصائيات</span>
+                  <div style="padding-top:20px">
+                    <div class="mockup-grid" style="grid-template-columns:repeat(5,1fr)">
+                      <div style="background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:8px;text-align:center">
+                        <div style="font-size:20px;font-weight:800;color:var(--accent)">17</div>
+                        <div style="font-size:10px;color:var(--muted)">إجمالي</div>
+                      </div>
+                      <div style="background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:8px;text-align:center">
+                        <div style="font-size:20px;font-weight:800;color:var(--accent)">4</div>
+                        <div style="font-size:10px;color:var(--muted)">مختبر رسمياً</div>
+                      </div>
+                      <div style="background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:8px;text-align:center">
+                        <div style="font-size:20px;font-weight:800;color:var(--accent)">17</div>
+                        <div style="font-size:10px;color:var(--muted)">مفتوح المصدر</div>
+                      </div>
+                      <div style="background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:8px;text-align:center">
+                        <div style="font-size:20px;font-weight:800;color:var(--accent)">4</div>
+                        <div style="font-size:10px;color:var(--muted)">في المفضلة</div>
+                      </div>
+                      <div style="background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:8px;text-align:center">
+                        <div style="font-size:20px;font-weight:800;color:var(--accent)">8</div>
+                        <div style="font-size:10px;color:var(--muted)">مجالات</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. المرفقات -->
+          <div class="acc-item" id="helper-files">
+            <div class="acc-head">
+              <span class="acc-num">6</span>
+              <span class="acc-title">📎 إرسال الصور والملفات فعلياً للذكاء الاصطناعي</span>
+              <span class="acc-toggle">▼</span>
+            </div>
+            <div class="acc-body">
+              <div class="helper-section">
+                <h4>مشكلة المرفقات — والحل</h4>
+                <p style="line-height:1.8">
+                  <strong>المشكلة:</strong> متصفح الويب لا يستطيع رفع الملفات مباشرة إلى منصات الذكاء الاصطناعي (بسبب قيود الأمان CORS).
+                </p>
+                <p style="line-height:1.8">
+                  <strong>الحل الذي يوفّره البرنامج:</strong> طريقتان متكاملتان:
+                </p>
+              </div>
+
+              <div class="helper-section">
+                <h4>الطريقة 1: الرفع اليدوي (الأسهل)</h4>
+                <ol class="step-list">
+                  <li>في تبويب الأوامر، اضغط <strong>🖼️ إضافة صورة</strong> أو <strong>📎 إضافة مرفقات</strong></li>
+                  <li>اختر الملفات من جهازك → ستظهر معايناتها في قائمة المرفقات</li>
+                  <li>اكتب أمرك بالعربي واضغط <strong>⚡ توليد البرومت</strong></li>
+                  <li>اضغط <strong>🌐 فتح منصة الذكاء الاصطناعي</strong> → ستُفتح المنصة</li>
+                  <li>داخل المنصة: <strong>ارفع نفس الملفات يدوياً</strong> (من جهازك) ثم <strong>الصق البرومت</strong> بـ <span class="key-badge">Ctrl+V</span></li>
+                </ol>
+                <div class="callout info">
+                  <strong>💡 لماذا نطلب منك رفع الملفات يدوياً؟</strong>
+                  البرنامج يذكر أسماء الملفات في البرومت (مثلاً: "Attached Items (2): photo.png, design.pdf")، فالمنصة تعرف أن هناك ملفات مرفقة وتعمل عليها مباشرة.
+                </div>
+              </div>
+
+              <div class="helper-section">
+                <h4>الطريقة 2: سكريبت Python للإرسال التلقائي (للمحترفين)</h4>
+                <ol class="step-list">
+                  <li>أضف <strong>مفتاح API</strong> في الهيدر (مثلاً: <code>sk-...</code> من OpenAI)</li>
+                  <li>أضف الصور/الملفات في صندوق المرفقات</li>
+                  <li>اضغط <strong>📦 توليد سكريبت إرسال الملفات</strong></li>
+                  <li>سيُحمَّل ملف <code>.py</code> على جهازك</li>
+                  <li>ضع الملف <strong>في نفس المجلد</strong> مع الصور/الملفات المرفقة</li>
+                  <li>شغّل الملف: <code>python send_to_xxx.py</code></li>
+                  <li>السكريبت يرفع الملفات فعلياً إلى API المنصة ويعيد النتيجة</li>
+                </ol>
+                <div class="callout warn">
+                  <strong>⚠️ متطلبات الطريقة الثانية</strong>
+                  <ul style="margin:6px 0 0;padding-right:20px">
+                    <li>Python مثبت على جهازك</li>
+                    <li>مكتبة <code>requests</code> (<code>pip install requests</code>)</li>
+                    <li>مفتاح API صالح للمنصة المختارة</li>
+                    <li>المنصة يجب أن تدعم API (OpenAI, Anthropic, Stability, ElevenLabs, fal.ai)</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="helper-section">
+                <h4>المنصات التي تدعم API (للطريقة الثانية)</h4>
+                <div class="feature-grid">
+                  <div class="feature-item">
+                    <span class="emoji">🟩</span>
+                    <strong>OpenAI</strong>
+                    <p style="margin:6px 0 0;font-size:11px;color:var(--muted)">ChatGPT, DALL-E, GPT-4o</p>
+                  </div>
+                  <div class="feature-item">
+                    <span class="emoji">🟣</span>
+                    <strong>Anthropic</strong>
+                    <p style="margin:6px 0 0;font-size:11px;color:var(--muted)">Claude</p>
+                  </div>
+                  <div class="feature-item">
+                    <span class="emoji">🎪</span>
+                    <strong>Stability AI</strong>
+                    <p style="margin:6px 0 0;font-size:11px;color:var(--muted)">Stable Diffusion</p>
+                  </div>
+                  <div class="feature-item">
+                    <span class="emoji">🎙️</span>
+                    <strong>ElevenLabs</strong>
+                    <p style="margin:6px 0 0;font-size:11px;color:var(--muted)">توليد الصوت</p>
+                  </div>
+                  <div class="feature-item">
+                    <span class="emoji">🌀</span>
+                    <strong>fal.ai</strong>
+                    <p style="margin:6px 0 0;font-size:11px;color:var(--muted)">Flux, وغيرها</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="helper-section">
+                <h4>شكل صندوق المرفقات</h4>
+                <div class="mockup">
+                  <span class="mockup-label">صندوق المرفقات</span>
+                  <div style="padding-top:20px">
+                    <div style="background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:8px;display:inline-flex;align-items:center;gap:8px;margin:4px">
+                      <div style="width:40px;height:40px;background:linear-gradient(135deg,#f472b6,#a78bfa);border-radius:6px"></div>
+                      <div>
+                        <div style="font-size:11px"><strong>poster-design.png</strong></div>
+                        <div style="font-size:9px;color:var(--muted)">2.4 MB · image/png · ✅ جاهز للإرسال</div>
+                      </div>
+                      <span style="color:var(--danger);font-weight:700;cursor:pointer">✕</span>
+                    </div>
+                    <div style="background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:8px;display:inline-flex;align-items:center;gap:8px;margin:4px">
+                      <div style="width:40px;height:40px;background:var(--panel-2);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:18px">📎</div>
+                      <div>
+                        <div style="font-size:11px"><strong>brief.pdf</strong></div>
+                        <div style="font-size:9px;color:var(--muted)">156 KB · application/pdf · ✅ جاهز للإرسال</div>
+                      </div>
+                      <span style="color:var(--danger);font-weight:700;cursor:pointer">✕</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 7. CLI -->
+          <div class="acc-item" id="helper-cli">
+            <div class="acc-head">
+              <span class="acc-num">7</span>
+              <span class="acc-title">🖥️ تبويب CLI والتثبيت الأوتوماتيك</span>
+              <span class="acc-toggle">▼</span>
+            </div>
+            <div class="acc-body">
+              <div class="helper-section">
+                <h4>أدوات CLI المدعومة</h4>
+                <div class="feature-grid">
+                  <div class="feature-item">
+                    <span class="emoji">⚡</span>
+                    <strong>Gemini CLI</strong>
+                    <p style="margin:6px 0 0;font-size:11px;color:var(--muted)">
+                      الإعدادات: <code>~/.gemini</code><br>
+                      المهارات: <code>~/.gemini/skills/</code>
+                    </p>
+                  </div>
+                  <div class="feature-item">
+                    <span class="emoji">🟣</span>
+                    <strong>Claude Code</strong>
+                    <p style="margin:6px 0 0;font-size:11px;color:var(--muted)">
+                      الإعدادات: <code>~/.claude</code><br>
+                      المهارات: <code>~/.claude/skills/</code>
+                    </p>
+                  </div>
+                  <div class="feature-item">
+                    <span class="emoji">🔷</span>
+                    <strong>OpenCode</strong>
+                    <p style="margin:6px 0 0;font-size:11px;color:var(--muted)">
+                      الإعدادات: <code>~/.config/opencode</code><br>
+                      المهارات: <code>~/.config/opencode/skills/</code>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="helper-section">
+                <h4>كيف يعمل التثبيت الأوتوماتيك؟</h4>
+                <ol class="step-list">
+                  <li>اختر مهارة من تبويب "المهارات" واضغط <strong>🚀 تثبيت أوتوماتيك</strong></li>
+                  <li>البرنامج يحاول الاتصال بالوكيل المحلي على <code>http://127.0.0.1:8787/api/execute</code></li>
+                  <li>إذا نجح → الوكيل ينفذ أمر التثبيت محلياً على جهازك</li>
+                  <li>إذا فشل (الوكيل غير مشغّل) → البرنامج:
+                    <ul style="margin:6px 0;padding-right:20px">
+                      <li>ينسخ أمر التثبيت للحافظة</li>
+                      <li>يحمّل ملف <code>.bat</code> جاهز للتشغيل بنقرة واحدة</li>
+                      <li>يعرض الأمر في سجل الوكيل المحلي</li>
+                    </ul>
+                  </li>
+                </ol>
+              </div>
+
+              <div class="helper-section">
+                <h4>تشغيل الوكيل المحلي (اختياري)</h4>
+                <p style="line-height:1.8">
+                  إذا أردت التثبيت الأوتوماتيك الحقيقي (بدون ملفات .bat)، شغّل الملف <code>web_agent_portal.py</code> محلياً على المنفذ 8787.
+                </p>
+                <div class="callout info">
+                  <strong>📝 ملاحظة</strong>
+                  معظم المستخدمين لا يحتاجون الوكيل المحلي. ملف <code>.bat</code> الذي يُحمَّل تلقائياً يكفي تماماً — انقر عليه مرتين وسيثبّت المهارة في المسارات الصحيحة لكل من Claude Code و Gemini CLI و OpenCode.
+                </div>
+              </div>
+
+              <div class="helper-section">
+                <h4>شكل ملف .bat المولّد</h4>
+                <div class="mockup">
+                  <span class="mockup-label">install_official-skills.bat</span>
+                  <div style="padding-top:20px;background:#000;color:#0f0;font-family:Consolas,monospace;font-size:11px;padding:12px;border-radius:6px;direction:ltr;text-align:left">
+@echo off<br>
+chcp 65001 >nul<br>
+echo ==========================================<br>
+echo Auto-Installing Skill: Anthropic Official Skills<br>
+echo Repository: https://github.com/anthropics/skills<br>
+echo ==========================================<br>
+if not exist "%USERPROFILE%\.claude\skills" mkdir ...<br>
+if not exist "%USERPROFILE%\.gemini\skills" mkdir ...<br>
+git clone https://github.com/anthropics/skills.git ...<br>
+echo Done!<br>
+pause
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 8. نصائح -->
+          <div class="acc-item" id="helper-tips">
+            <div class="acc-head">
+              <span class="acc-num">8</span>
+              <span class="acc-title">💡 نصائح وحيل احترافية</span>
+              <span class="acc-toggle">▼</span>
+            </div>
+            <div class="acc-body">
+              <div class="helper-section">
+                <h4>أفضل الممارسات</h4>
+                <ol class="step-list">
+                  <li>
+                    <strong>اختر المجال الصحيح أولاً</strong><br>
+                    المجال يؤثر على ترتيب المهارات في القائمة وعلى استعلام البحث التلقائي. إذا كنت تعمل على تصميم بوستر → اختر "جرافيك" أولاً.
+                  </li>
+                  <li>
+                    <strong>استخدم القوالب السريعة</strong><br>
+                    الـ 6 قوالب (Chips) توفر وقتك. انقر عليها → يُملأ الأمر → عدّل التفاصيل حسب حاجتك.
+                  </li>
+                  <li>
+                    <strong>اكتب أمراً محدداً بالعربي</strong><br>
+                    بدلاً من "صمّم لي شيء جميل" اكتب "صمّم بوستر طباعة 50×70 سم بدقة 300 DPI بأسلوب عصري بألوان أزرق وأبيض".
+                  </li>
+                  <li>
+                    <strong>اربط المهارة المناسبة دائماً</strong><br>
+                    المهارة المربوطة تُضيف تعليمات احترافية للبرومت (مثل: "اتبع معايير 300 DPI، استخدم SVG بدقة عالية...").
+                  </li>
+                  <li>
+                    <strong>احتفظ بالمفاتيح API في مكان آمن</strong><br>
+                    تُحفظ محلياً في متصفحك. لا تشارك ملف <code>localStorage</code> مع أحد.
+                  </li>
+                  <li>
+                    <strong>صدّر المهارات دورياً</strong><br>
+                    استخدم زر "⬇ تصدير JSON" لحفظ نسخة احتياطية من قائمة مهاراتك.
+                  </li>
+                </ol>
+              </div>
+
+              <div class="helper-section">
+                <h4>اختصارات لوحة المفاتيح</h4>
+                <div class="feature-grid">
+                  <div class="feature-item">
+                    <span class="key-badge">Ctrl + Enter</span>
+                    <p style="margin:8px 0 0;font-size:11px">توليد البرومت فوراً من داخل مربع الأمر</p>
+                  </div>
+                  <div class="feature-item">
+                    <span class="key-badge">Ctrl + V</span>
+                    <p style="margin:8px 0 0;font-size:11px">لصق البرومت داخل منصة الذكاء الاصطناعي</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="helper-section">
+                <h4>سيناريوهات استخدام شائعة</h4>
+                <div class="feature-grid">
+                  <div class="feature-item">
+                    <span class="emoji">🎨</span>
+                    <strong>تصميم بوستر طباعة</strong>
+                    <p style="margin:6px 0 0;font-size:11px;color:var(--muted)">
+                      المجال: جرافيك → المنصة: Magnific/KREA → المهارة: Anthropic Official Skills → الأمر: "بوستر 50×70 سم 300 DPI"
+                    </p>
+                  </div>
+                  <div class="feature-item">
+                    <span class="emoji">🎬</span>
+                    <strong>فيديو تسويقي</strong>
+                    <p style="margin:6px 0 0;font-size:11px;color:var(--muted)">
+                      المجال: فيديو → المنصة: Kling/Runway → المهارة: FFmpeg → الأمر: "فيديو 30 ثانية لمنتج..."
+                    </p>
+                  </div>
+                  <div class="feature-item">
+                    <span class="emoji">🌐</span>
+                    <strong>صفحة ويب</strong>
+                    <p style="margin:6px 0 0;font-size:11px;color:var(--muted)">
+                      المجال: ويب → المنصة: Claude/Gemini → المهارة: OpenCode → الأمر: "صفحة متجاوبة لمتجر..."
+                    </p>
+                  </div>
+                  <div class="feature-item">
+                    <span class="emoji">🧊</span>
+                    <strong>نموذج 3D من صورة</strong>
+                    <p style="margin:6px 0 0;font-size:11px;color:var(--muted)">
+                      المجال: جرافيك → المنصة: Meshy/Tripo → المهارة: None → الأمر: "حوّل هذه الصورة إلى 3D" + أرفق الصورة
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="callout success">
+                <strong>🎉 تهانينا!</strong>
+                الآن أنت تعرف كل شيء عن البرنامج. ابدأ بتجربة بسيطة: اختر مجال "جرافيك" + منصة "Magnific" + اكتب "صمّم بوستر 300 DPI" → اضغط "توليد" → "فتح المنصة" → الصق البرومت.
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
   </div>
 </main>
 
@@ -485,119 +1368,89 @@ footer{background:var(--panel);border-top:1px solid var(--border);padding:16px 2
 <script>
 /* ============ قائمة المنصات الموسعة (40+) ============ */
 const PROVIDERS = {
-  /* ====== نصوص ومحادثة ====== */
-  gemini:     { title:"Google Gemini (جمناي)", url:"https://gemini.google.com/app", type:"text", icon:"🟢", apiType:null, desc:"محادثة متعددة الوسائط من Google", supportsFiles:true },
-  claude:     { title:"Anthropic Claude (كلود)", url:"https://claude.ai/new", type:"text", icon:"🟣", apiType:"anthropic", desc:"محادثة ووكيل برمجي متقدم", supportsFiles:true },
-  chatgpt:    { title:"ChatGPT / OpenAI", url:"https://chatgpt.com/", type:"text", icon:"🟩", apiType:"openai", desc:"GPT-4o مع دعم الصور والملفات", supportsFiles:true },
-  deepseek:   { title:"DeepSeek (ديب سيك)", url:"https://chat.deepseek.com/", type:"text", icon:"🔵", apiType:null, desc:"نموذج صيني قوي ومجاني", supportsFiles:true },
-  qwen:       { title:"Alibaba Qwen (كوين)", url:"https://chat.qwen.ai/", type:"text", icon:"🟪", apiType:null, desc:"نموذج علي بابا متعدد اللغات", supportsFiles:true },
-  perplexity: { title:"Perplexity AI", url:"https://www.perplexity.ai/", type:"text", icon:"🔷", apiType:null, desc:"بحث ذكي مع استشهادات", supportsFiles:true },
-  grok:       { title:"Grok (xAI)", url:"https://grok.com/", type:"text", icon:"⚫", apiType:null, desc:"نموذج xAI من إيلون ماسك", supportsFiles:true },
-  mistral:    { title:"Mistral AI (Le Chat)", url:"https://chat.mistral.ai/", type:"text", icon:"🟠", apiType:"mistral", desc:"نموذج أوروبي مفتوح", supportsFiles:true },
-  copilot:    { title:"Microsoft Copilot", url:"https://copilot.microsoft.com/", type:"text", icon:"🟦", apiType:null, desc:"مساعد مايكروسوفت الذكي", supportsFiles:true },
-  metaai:     { title:"Meta AI (Llama)", url:"https://www.meta.ai/", type:"text", icon:"🔹", apiType:null, desc:"نموذج Meta مفتوح المصدر", supportsFiles:true },
-  kimi:       { title:"Kimi (Moonshot)", url:"https://kimi.moonshot.cn/", type:"text", icon:"🌙", apiType:null, desc:"نموذج صيني طويل السياق", supportsFiles:true },
-  glm:        { title:"Zhipu GLM (ChatGLM)", url:"https://chatglm.cn/", type:"text", icon:"🔸", apiType:null, desc:"نموذج Zhipu AI", supportsFiles:true },
-  together:   { title:"Together AI", url:"https://api.together.xyz/playground", type:"text", icon:"🤝", apiType:"together", desc:"واجهة موحدة لمئات النماذج", supportsFiles:true },
-  openrouter: { title:"OpenRouter", url:"https://openrouter.ai/chat", type:"text", icon:"🔀", apiType:"openrouter", desc:"بوابة موحدة لكل النماذج", supportsFiles:true },
-  amazon:     { title:"Amazon Bedrock", url:"https://aws.amazon.com/bedrock/", type:"text", icon:"📦", apiType:null, desc:"منصة AWS السحابية", supportsFiles:true },
-  opencode:   { title:"OpenCode (أوبن كود)", url:"https://opencode.ai", type:"text", icon:"💻", apiType:null, desc:"بيئة تطوير وكيلة مفتوحة", supportsFiles:true },
-  huggingchat:{ title:"HuggingChat", url:"https://huggingface.co/chat/", type:"text", icon:"🤗", apiType:null, desc:"محادثة مفتوحة المصدر", supportsFiles:true },
-
-  /* ====== توليد الصور ====== */
-  magnific:   { title:"Magnific AI", url:"https://magnific.ai/", type:"image", icon:"✨", apiType:null, desc:"تكبير وتحسين الصور بالذكاء الاصطناعي — Magnific One", supportsFiles:true },
-  krea:       { title:"KREA AI", url:"https://www.krea.ai/", type:"image", icon:"🎨", apiType:null, desc:"توليد وتحسين الصور بالوقت الحقيقي", supportsFiles:true },
-  flux:       { title:"Flux (Black Forest Labs)", url:"https://bfl.ai/flux", type:"image", icon:"🌀", apiType:"fal", desc:"نموذج Flux Pro/Dev/Schnell للصور", supportsFiles:true },
-  imagen:     { title:"Google Imagen 3", url:"https://imagen.google.com/", type:"image", icon:"🖼️", apiType:null, desc:"مولد صور Google المتقدم", supportsFiles:true },
-  ideogram:   { title:"Ideogram", url:"https://ideogram.ai/", type:"image", icon:"🔣", apiType:null, desc:"توليد صور مع نصوص دقيقة", supportsFiles:true },
-  midjourney: { title:"Midjourney", url:"https://www.midjourney.com/", type:"image", icon:"🌌", apiType:null, desc:"أشهر مولد صور فنية", supportsFiles:true },
-  dalle:      { title:"DALL-E 3 (OpenAI)", url:"https://openai.com/dall-e-3", type:"image", icon:"🎭", apiType:"openai", desc:"مولد صور OpenAI الرسمي", supportsFiles:true },
-  stability:  { title:"Stable Diffusion (Stability)", url:"https://platform.stability.ai/", type:"image", icon:"🎪", apiType:"stability", desc:"منصة Stability AI الرسمية", supportsFiles:true },
-  leonardo:   { title:"Leonardo AI", url:"https://leonardo.ai/", type:"image", icon:"🦁", apiType:null, desc:"منصة إبداعية متكاملة", supportsFiles:true },
-  firefly:    { title:"Adobe Firefly", url:"https://firefly.adobe.com/", type:"image", icon:"🔥", apiType:null, desc:"مولد صور Adobe التجاري", supportsFiles:true },
-  playground: { title:"Playground AI", url:"https://playground.com/", type:"image", icon:"🎠", apiType:null, desc:"منصة توليد وتعديل الصور", supportsFiles:true },
-  nightcafe:  { title:"NightCafe", url:"https://nightcafe.studio/", type:"image", icon:"🌃", apiType:null, desc:"استوديو فني مجتمعي", supportsFiles:true },
-  seaart:     { title:"SeaArt AI", url:"https://www.seaart.ai/", type:"image", icon:"🌊", apiType:null, desc:"منصة آسيوية قوية", supportsFiles:true },
-  tensor:     { title:"Tensor.Art", url:"https://tensor.art/", type:"image", icon:"📐", apiType:null, desc:"مجتمع نماذج Stable Diffusion", supportsFiles:true },
-  civitai:    { title:"Civitai", url:"https://civitai.com/", type:"image", icon:"🏛️", apiType:null, desc:"أكبر مكتبة نماذج مفتوحة", supportsFiles:true },
-  recraft:    { title:"Recraft AI", url:"https://www.recraft.ai/", type:"image", icon:"✏️", apiType:null, desc:"تصميم فيكتور وصور احترافية", supportsFiles:true },
-  clipdrop:   { title:"Clipdrop (by Stability)", url:"https://clipdrop.co/", type:"image", icon:"📎", apiType:null, desc:"أدوات تحرير صور متعددة", supportsFiles:true },
-  photoroom:  { title:"Photoroom", url:"https://www.photoroom.com/", type:"image", icon:"📸", apiType:null, desc:"عزل خلفيات وتصميم منتجات", supportsFiles:true },
-
-  /* ====== توليد الفيديو ====== */
-  veo:        { title:"Google Veo 2", url:"https://deepmind.google/technologies/veo/", type:"video", icon:"🎥", apiType:null, desc:"مولد فيديو Google المتقدم", supportsFiles:true },
-  kling:      { title:"Kling AI", url:"https://klingai.com/", type:"video", icon:"🎞️", apiType:null, desc:"مولد فيديو صيني قوي", supportsFiles:true },
-  runway:     { title:"Runway Gen-3", url:"https://runwayml.com/", type:"video", icon:"🛫", apiType:null, desc:"رائد توليد الفيديو الاحترافي", supportsFiles:true },
-  pika:       { title:"Pika", url:"https://pika.art/", type:"video", icon:"⚡", apiType:null, desc:"توليد وتعديل فيديو سريع", supportsFiles:true },
-  luma:       { title:"Luma Dream Machine", url:"https://lumalabs.ai/dream-machine", type:"video", icon:"💭", apiType:null, desc:"مولد فيديو ثلاثي الأبعاد", supportsFiles:true },
-  haiper:     { title:"Haiper AI", url:"https://haiper.ai/", type:"video", icon:"🚁", apiType:null, desc:"توليد فيديو عالي الجودة", supportsFiles:true },
-  heygen:     { title:"HeyGen", url:"https://www.heygen.com/", type:"video", icon:"👤", apiType:null, desc:"فيديو بشخصيات أفاتار", supportsFiles:true },
-  synthesia:  { title:"Synthesia", url:"https://www.synthesia.io/", type:"video", icon:"🎭", apiType:null, desc:"فيديو تعليمي بأفاتار", supportsFiles:true },
-  minimax:    { title:"MiniMax (Hailuo)", url:"https://hailuoai.video/", type:"video", icon:"🎬", apiType:null, desc:"مولد فيديو صيني متقدم", supportsFiles:true },
-
-  /* ====== توليد الصوت ====== */
-  elevenlabs: { title:"ElevenLabs", url:"https://elevenlabs.io/", type:"audio", icon:"🎙️", apiType:"elevenlabs", desc:"استنساخ وتوليد صوت واقعي", supportsFiles:true },
-  suno:       { title:"Suno AI", url:"https://suno.com/", type:"audio", icon:"🎶", apiType:null, desc:"توليد موسيقى وأغانٍ كاملة", supportsFiles:true },
-  udio:       { title:"Udio", url:"https://www.udio.com/", type:"audio", icon:"🎵", apiType:null, desc:"مولد موسيقى احترافي", supportsFiles:true },
-  murf:       { title:"Murf AI", url:"https://murf.ai/", type:"audio", icon:"🔊", apiType:null, desc:"تعليق صوتي AI متعدد اللغات", supportsFiles:true },
-  playht:     { title:"Play.ht", url:"https://play.ht/", type:"audio", icon:"▶️", apiType:null, desc:"تحويل نص إلى صوت", supportsFiles:true },
-  aiva:       { title:"AIVA", url:"https://www.aiva.ai/", type:"audio", icon:"🎼", apiType:null, desc:"مؤلف موسيقي AI", supportsFiles:true },
-
-  /* ====== نماذج 3D ====== */
-  meshy:      { title:"Meshy AI", url:"https://www.meshy.ai/", type:"3d", icon:"🧊", apiType:null, desc:"توليد نماذج 3D من نص/صورة", supportsFiles:true },
-  tripo:      { title:"Tripo3D", url:"https://www.tripo3d.ai/", type:"3d", icon:"🔺", apiType:null, desc:"نماذج 3D سريعة ودقيقة", supportsFiles:true },
-  rodin:      { title:"Rodin by HyperHuman", url:"https://hyperhuman.deemos.com/", type:"3d", icon:"🗿", apiType:null, desc:"نماذج 3D بشرية واقعية", supportsFiles:true },
-  csm:        { title:"CSM (Common Sense Machines)", url:"https://www.csm.ai/", type:"3d", icon:"🧠", apiType:null, desc:"تحويل الصور إلى 3D", supportsFiles:true },
-  lumaGenie:  { title:"Luma Genie", url:"https://lumalabs.ai/", type:"3d", icon:"🪄", apiType:null, desc:"مولد نماذج 3D من Luma", supportsFiles:true },
-  trellis:    { title:"Trellis (Microsoft)", url:"https://trellis3d.github.io/", type:"3d", icon:"🌳", apiType:null, desc:"نماذج 3D مفتوح من مايكروسوفت", supportsFiles:true }
+  gemini:{title:"Google Gemini (جمناي)",url:"https://gemini.google.com/app",type:"text",icon:"🟢",apiType:null,desc:"محادثة متعددة الوسائط من Google",supportsFiles:true},
+  claude:{title:"Anthropic Claude (كلود)",url:"https://claude.ai/new",type:"text",icon:"🟣",apiType:"anthropic",desc:"محادثة ووكيل برمجي متقدم",supportsFiles:true},
+  chatgpt:{title:"ChatGPT / OpenAI",url:"https://chatgpt.com/",type:"text",icon:"🟩",apiType:"openai",desc:"GPT-4o مع دعم الصور والملفات",supportsFiles:true},
+  deepseek:{title:"DeepSeek (ديب سيك)",url:"https://chat.deepseek.com/",type:"text",icon:"🔵",apiType:null,desc:"نموذج صيني قوي ومجاني",supportsFiles:true},
+  qwen:{title:"Alibaba Qwen (كوين)",url:"https://chat.qwen.ai/",type:"text",icon:"🟪",apiType:null,desc:"نموذج علي بابا متعدد اللغات",supportsFiles:true},
+  perplexity:{title:"Perplexity AI",url:"https://www.perplexity.ai/",type:"text",icon:"🔷",apiType:null,desc:"بحث ذكي مع استشهادات",supportsFiles:true},
+  grok:{title:"Grok (xAI)",url:"https://grok.com/",type:"text",icon:"⚫",apiType:null,desc:"نموذج xAI من إيلون ماسك",supportsFiles:true},
+  mistral:{title:"Mistral AI (Le Chat)",url:"https://chat.mistral.ai/",type:"text",icon:"🟠",apiType:"mistral",desc:"نموذج أوروبي مفتوح",supportsFiles:true},
+  copilot:{title:"Microsoft Copilot",url:"https://copilot.microsoft.com/",type:"text",icon:"🟦",apiType:null,desc:"مساعد مايكروسوفت الذكي",supportsFiles:true},
+  metaai:{title:"Meta AI (Llama)",url:"https://www.meta.ai/",type:"text",icon:"🔹",apiType:null,desc:"نموذج Meta مفتوح المصدر",supportsFiles:true},
+  kimi:{title:"Kimi (Moonshot)",url:"https://kimi.moonshot.cn/",type:"text",icon:"🌙",apiType:null,desc:"نموذج صيني طويل السياق",supportsFiles:true},
+  glm:{title:"Zhipu GLM (ChatGLM)",url:"https://chatglm.cn/",type:"text",icon:"🔸",apiType:null,desc:"نموذج Zhipu AI",supportsFiles:true},
+  together:{title:"Together AI",url:"https://api.together.xyz/playground",type:"text",icon:"🤝",apiType:"together",desc:"واجهة موحدة لمئات النماذج",supportsFiles:true},
+  openrouter:{title:"OpenRouter",url:"https://openrouter.ai/chat",type:"text",icon:"🔀",apiType:"openrouter",desc:"بوابة موحدة لكل النماذج",supportsFiles:true},
+  amazon:{title:"Amazon Bedrock",url:"https://aws.amazon.com/bedrock/",type:"text",icon:"📦",apiType:null,desc:"منصة AWS السحابية",supportsFiles:true},
+  opencode:{title:"OpenCode (أوبن كود)",url:"https://opencode.ai",type:"text",icon:"💻",apiType:null,desc:"بيئة تطوير وكيلة مفتوحة",supportsFiles:true},
+  huggingchat:{title:"HuggingChat",url:"https://huggingface.co/chat/",type:"text",icon:"🤗",apiType:null,desc:"محادثة مفتوحة المصدر",supportsFiles:true},
+  magnific:{title:"Magnific AI",url:"https://magnific.ai/",type:"image",icon:"✨",apiType:null,desc:"تكبير وتحسين الصور بالذكاء الاصطناعي — Magnific One",supportsFiles:true},
+  krea:{title:"KREA AI",url:"https://www.krea.ai/",type:"image",icon:"🎨",apiType:null,desc:"توليد وتحسين الصور بالوقت الحقيقي",supportsFiles:true},
+  flux:{title:"Flux (Black Forest Labs)",url:"https://bfl.ai/flux",type:"image",icon:"🌀",apiType:"fal",desc:"نموذج Flux Pro/Dev/Schnell للصور",supportsFiles:true},
+  imagen:{title:"Google Imagen 3",url:"https://imagen.google.com/",type:"image",icon:"🖼️",apiType:null,desc:"مولد صور Google المتقدم",supportsFiles:true},
+  ideogram:{title:"Ideogram",url:"https://ideogram.ai/",type:"image",icon:"🔣",apiType:null,desc:"توليد صور مع نصوص دقيقة",supportsFiles:true},
+  midjourney:{title:"Midjourney",url:"https://www.midjourney.com/",type:"image",icon:"🌌",apiType:null,desc:"أشهر مولد صور فنية",supportsFiles:true},
+  dalle:{title:"DALL-E 3 (OpenAI)",url:"https://openai.com/dall-e-3",type:"image",icon:"🎭",apiType:"openai",desc:"مولد صور OpenAI الرسمي",supportsFiles:true},
+  stability:{title:"Stable Diffusion (Stability)",url:"https://platform.stability.ai/",type:"image",icon:"🎪",apiType:"stability",desc:"منصة Stability AI الرسمية",supportsFiles:true},
+  leonardo:{title:"Leonardo AI",url:"https://leonardo.ai/",type:"image",icon:"🦁",apiType:null,desc:"منصة إبداعية متكاملة",supportsFiles:true},
+  firefly:{title:"Adobe Firefly",url:"https://firefly.adobe.com/",type:"image",icon:"🔥",apiType:null,desc:"مولد صور Adobe التجاري",supportsFiles:true},
+  playground:{title:"Playground AI",url:"https://playground.com/",type:"image",icon:"🎠",apiType:null,desc:"منصة توليد وتعديل الصور",supportsFiles:true},
+  nightcafe:{title:"NightCafe",url:"https://nightcafe.studio/",type:"image",icon:"🌃",apiType:null,desc:"استوديو فني مجتمعي",supportsFiles:true},
+  seaart:{title:"SeaArt AI",url:"https://www.seaart.ai/",type:"image",icon:"🌊",apiType:null,desc:"منصة آسيوية قوية",supportsFiles:true},
+  tensor:{title:"Tensor.Art",url:"https://tensor.art/",type:"image",icon:"📐",apiType:null,desc:"مجتمع نماذج Stable Diffusion",supportsFiles:true},
+  civitai:{title:"Civitai",url:"https://civitai.com/",type:"image",icon:"🏛️",apiType:null,desc:"أكبر مكتبة نماذج مفتوحة",supportsFiles:true},
+  recraft:{title:"Recraft AI",url:"https://www.recraft.ai/",type:"image",icon:"✏️",apiType:null,desc:"تصميم فيكتور وصور احترافية",supportsFiles:true},
+  clipdrop:{title:"Clipdrop (by Stability)",url:"https://clipdrop.co/",type:"image",icon:"📎",apiType:null,desc:"أدوات تحرير صور متعددة",supportsFiles:true},
+  photoroom:{title:"Photoroom",url:"https://www.photoroom.com/",type:"image",icon:"📸",apiType:null,desc:"عزل خلفيات وتصميم منتجات",supportsFiles:true},
+  veo:{title:"Google Veo 2",url:"https://deepmind.google/technologies/veo/",type:"video",icon:"🎥",apiType:null,desc:"مولد فيديو Google المتقدم",supportsFiles:true},
+  kling:{title:"Kling AI",url:"https://klingai.com/",type:"video",icon:"🎞️",apiType:null,desc:"مولد فيديو صيني قوي",supportsFiles:true},
+  runway:{title:"Runway Gen-3",url:"https://runwayml.com/",type:"video",icon:"🛫",apiType:null,desc:"رائد توليد الفيديو الاحترافي",supportsFiles:true},
+  pika:{title:"Pika",url:"https://pika.art/",type:"video",icon:"⚡",apiType:null,desc:"توليد وتعديل فيديو سريع",supportsFiles:true},
+  luma:{title:"Luma Dream Machine",url:"https://lumalabs.ai/dream-machine",type:"video",icon:"💭",apiType:null,desc:"مولد فيديو ثلاثي الأبعاد",supportsFiles:true},
+  haiper:{title:"Haiper AI",url:"https://haiper.ai/",type:"video",icon:"🚁",apiType:null,desc:"توليد فيديو عالي الجودة",supportsFiles:true},
+  heygen:{title:"HeyGen",url:"https://www.heygen.com/",type:"video",icon:"👤",apiType:null,desc:"فيديو بشخصيات أفاتار",supportsFiles:true},
+  synthesia:{title:"Synthesia",url:"https://www.synthesia.io/",type:"video",icon:"🎭",apiType:null,desc:"فيديو تعليمي بأفاتار",supportsFiles:true},
+  minimax:{title:"MiniMax (Hailuo)",url:"https://hailuoai.video/",type:"video",icon:"🎬",apiType:null,desc:"مولد فيديو صيني متقدم",supportsFiles:true},
+  elevenlabs:{title:"ElevenLabs",url:"https://elevenlabs.io/",type:"audio",icon:"🎙️",apiType:"elevenlabs",desc:"استنساخ وتوليد صوت واقعي",supportsFiles:true},
+  suno:{title:"Suno AI",url:"https://suno.com/",type:"audio",icon:"🎶",apiType:null,desc:"توليد موسيقى وأغانٍ كاملة",supportsFiles:true},
+  udio:{title:"Udio",url:"https://www.udio.com/",type:"audio",icon:"🎵",apiType:null,desc:"مولد موسيقى احترافي",supportsFiles:true},
+  murf:{title:"Murf AI",url:"https://murf.ai/",type:"audio",icon:"🔊",apiType:null,desc:"تعليق صوتي AI متعدد اللغات",supportsFiles:true},
+  playht:{title:"Play.ht",url:"https://play.ht/",type:"audio",icon:"▶️",apiType:null,desc:"تحويل نص إلى صوت",supportsFiles:true},
+  aiva:{title:"AIVA",url:"https://www.aiva.ai/",type:"audio",icon:"🎼",apiType:null,desc:"مؤلف موسيقي AI",supportsFiles:true},
+  meshy:{title:"Meshy AI",url:"https://www.meshy.ai/",type:"3d",icon:"🧊",apiType:null,desc:"توليد نماذج 3D من نص/صورة",supportsFiles:true},
+  tripo:{title:"Tripo3D",url:"https://www.tripo3d.ai/",type:"3d",icon:"🔺",apiType:null,desc:"نماذج 3D سريعة ودقيقة",supportsFiles:true},
+  rodin:{title:"Rodin by HyperHuman",url:"https://hyperhuman.deemos.com/",type:"3d",icon:"🗿",apiType:null,desc:"نماذج 3D بشرية واقعية",supportsFiles:true},
+  csm:{title:"CSM (Common Sense Machines)",url:"https://www.csm.ai/",type:"3d",icon:"🧠",apiType:null,desc:"تحويل الصور إلى 3D",supportsFiles:true},
+  lumaGenie:{title:"Luma Genie",url:"https://lumalabs.ai/",type:"3d",icon:"🪄",apiType:null,desc:"مولد نماذج 3D من Luma",supportsFiles:true},
+  trellis:{title:"Trellis (Microsoft)",url:"https://trellis3d.github.io/",type:"3d",icon:"🌳",apiType:null,desc:"نماذج 3D مفتوح من مايكروسوفت",supportsFiles:true}
 };
 
-const DOMAIN_LABELS = {
-  all:"جميع المجالات", graphics:"جرافيك وتصميم وطباعة", software:"برمجيات وتطوير تطبيقات",
-  webdev:"عمل صفحات إنترنت وتطوير ويب", video:"إنتاج فيديو وصناعة محتوى",
-  motion:"موشن جرافيك وأنيميشن", writing:"كتابة ومحتوى", data:"بيانات وتحليل", automation:"أتمتة ووكلاء"
-};
-const DOMAIN_EN_LABELS = {
-  all:"All Domains", graphics:"Graphic Design & Commercial Print",
-  software:"Software & App Development", webdev:"Web Pages & Frontend Development",
-  video:"Video Production & Content Creation", motion:"Motion Graphics & Animation",
-  writing:"Writing & Editorial Content", data:"Data & Analytics", automation:"Automation & AI Agents"
-};
-const DOMAIN_QUERIES = {
-  all:"claude code skill OR gemini cli skill OR opencode plugin mcp",
-  graphics:"graphic design svg print skill claude gemini",
-  software:"claude code skill gemini cli opencode software tool",
-  webdev:"frontend web builder react html skill claude gemini",
-  video:"remotion ffmpeg video skill claude gemini",
-  motion:"manim motion graphics animation skill claude",
-  writing:"writing assistant skill claude gemini",
-  data:"data analysis python skill claude gemini",
-  automation:"automation agent mcp skill opencode"
-};
-const TYPE_LABELS = {
-  text:"📝 نصوص", image:"🎨 صور", video:"🎬 فيديو", audio:"🎵 صوت", "3d":"🧊 3D"
-};
-const TYPE_TAG_CLASS = { text:"txt", image:"img", video:"vid", audio:"aud", "3d":"thr" };
+const DOMAIN_LABELS={all:"جميع المجالات",graphics:"جرافيك وتصميم وطباعة",software:"برمجيات وتطوير تطبيقات",webdev:"عمل صفحات إنترنت وتطوير ويب",video:"إنتاج فيديو وصناعة محتوى",motion:"موشن جرافيك وأنيميشن",writing:"كتابة ومحتوى",data:"بيانات وتحليل",automation:"أتمتة ووكلاء"};
+const DOMAIN_EN_LABELS={all:"All Domains",graphics:"Graphic Design & Commercial Print",software:"Software & App Development",webdev:"Web Pages & Frontend Development",video:"Video Production & Content Creation",motion:"Motion Graphics & Animation",writing:"Writing & Editorial Content",data:"Data & Analytics",automation:"Automation & AI Agents"};
+const DOMAIN_QUERIES={all:"claude code skill OR gemini cli skill OR opencode plugin mcp",graphics:"graphic design svg print skill claude gemini",software:"claude code skill gemini cli opencode software tool",webdev:"frontend web builder react html skill claude gemini",video:"remotion ffmpeg video skill claude gemini",motion:"manim motion graphics animation skill claude",writing:"writing assistant skill claude gemini",data:"data analysis python skill claude gemini",automation:"automation agent mcp skill opencode"};
+const TYPE_LABELS={text:"📝 نصوص",image:"🎨 صور",video:"🎬 فيديو",audio:"🎵 صوت","3d":"🧊 3D"};
+const TYPE_TAG_CLASS={text:"txt",image:"img",video:"vid",audio:"aud","3d":"thr"};
 
-const ARABIC_TO_ENGLISH_PHRASES = [
-  [/صمّم\s*بوستر\s*طباعة\s*\d+[×x*]\d+\s*سم\s*بدقة\s*\d+\s*DPI/gi, "Design a commercial print poster at specified DPI"],
-  [/بوستر\s*طباعة\s*\d+\s*DPI/gi, "commercial print poster at specified DPI"],
-  [/صفحة\s*ويب\s*متجاوبة/gi, "responsive web page"],
-  [/سكربت\s*بايثون/gi, "Python script"],
-  [/أتمتة/gi, "automation"],
-  [/موشن\s*جرافيك/gi, "motion graphics"],
-  [/فيديو/gi, "video"],
-  [/تصميم/gi, "design"],
-  [/طباعة/gi, "print"],
-  [/برمجة/gi, "programming"],
-  [/موقع|صفحة/gi, "web page"],
-  [/تحليل\s*بيانات/gi, "data analysis"],
-  [/مهارات|إضافات/gi, "skills and plugins"],
-  [/نموذج\s*ثلاثي\s*الأبعاد|3D/gi, "3D model"],
-  [/موسيقى|صوت/gi, "audio/music"]
+const ARABIC_TO_ENGLISH_PHRASES=[
+  [/صمّم\s*بوستر\s*طباعة\s*\d+[×x*]\d+\s*سم\s*بدقة\s*\d+\s*DPI/gi,"Design a commercial print poster at specified DPI"],
+  [/بوستر\s*طباعة\s*\d+\s*DPI/gi,"commercial print poster at specified DPI"],
+  [/صفحة\s*ويب\s*متجاوبة/gi,"responsive web page"],
+  [/سكربت\s*بايثون/gi,"Python script"],
+  [/أتمتة/gi,"automation"],
+  [/موشن\s*جرافيك/gi,"motion graphics"],
+  [/فيديو/gi,"video"],
+  [/تصميم/gi,"design"],
+  [/طباعة/gi,"print"],
+  [/برمجة/gi,"programming"],
+  [/موقع|صفحة/gi,"web page"],
+  [/تحليل\s*بيانات/gi,"data analysis"],
+  [/مهارات|إضافات/gi,"skills and plugins"],
+  [/نموذج\s*ثلاثي\s*الأبعاد|3D/gi,"3D model"],
+  [/موسيقى|صوت/gi,"audio/music"]
 ];
 
-const EMBEDDED_DEFAULT_PLUGINS = [
+const EMBEDDED_DEFAULT_PLUGINS=[
   {"name":"Model Context Protocol (MCP) Servers","repo":"https://github.com/modelcontextprotocol/servers","category":"software","domain_label":"برمجيات وتطوير تطبيقات","status":"مجاني ومفتوح المصدر ومختبر رسمياً","safety_note":"مستودع رسمي من منظومة MCP مع مراجعة مجتمعية واسعة.","install_cmd":"npx -y @modelcontextprotocol/server-filesystem .","run_instruction":"Connect MCP servers in Claude Code / Gemini CLI / OpenCode settings and invoke the required MCP tool directly.","favorite":true},
   {"name":"Gemini CLI","repo":"https://github.com/google-gemini/gemini-cli","category":"software","domain_label":"برمجيات وتطوير تطبيقات","status":"مجاني ومفتوح المصدر ومختبر رسمياً","safety_note":"عميل سطر أوامر مفتوح المصدر من Google.","install_cmd":"npm install -g @google/gemini-cli","run_instruction":"Install skill into ~/.gemini/skills/<skill-name>/SKILL.md and run `gemini` in the project directory.","favorite":true},
   {"name":"Claude Code","repo":"https://github.com/anthropics/claude-code","category":"software","domain_label":"برمجيات وتطوير تطبيقات","status":"مفتوح المصدر ومختبر رسمياً","safety_note":"أداة برمجة وكيلة من Anthropic.","install_cmd":"npm install -g @anthropic-ai/claude-code","run_instruction":"Install skill into ~/.claude/skills/<skill-name>/SKILL.md and trigger `/skill-name` or natural prompt inside `claude`.","favorite":true},
@@ -611,919 +1464,127 @@ const EMBEDDED_DEFAULT_PLUGINS = [
   {"name":"Polars","repo":"https://github.com/pola-rs/polars","category":"data","domain_label":"بيانات وتحليل","status":"مجاني ومفتوح المصدر ومختبر","safety_note":"مكتبة تحليل بيانات سريعة بلغة Rust/Python.","install_cmd":"pip install polars","run_instruction":"Write high-speed Polars lazy data pipelines to clean, aggregate, and export CSV/Excel reports.","favorite":false}
 ];
 
-const STORAGE_KEYS = {
-  plugins:"eltawfer_plugins_v10", theme:"eltawfer_theme",
-  history:"eltawfer_prompt_history_v2", linkedSkill:"eltawfer_linked_skill_repo_v2",
-  selectedProvider:"eltawfer_selected_provider_v1"
-};
+const STORAGE_KEYS={plugins:"eltawfer_plugins_v10",theme:"eltawfer_theme",history:"eltawfer_prompt_history_v2",linkedSkill:"eltawfer_linked_skill_repo_v2",selectedProvider:"eltawfer_selected_provider_v1"};
 
-let PLUGINS = [];
-let DEFAULT_PLUGINS = [...EMBEDDED_DEFAULT_PLUGINS];
-let PROMPT_HISTORY = [];
-let ATTACHMENTS = []; // {id, name, size, type, isImage, previewUrl, base64Data, dataUrl}
-let selectedSkillRepo = "";
-let selectedProviderKey = "gemini";
-let lastGeneratedPrompt = "";
-let onlyFavorites = false;
-let providerTypeFilter = "all";
+let PLUGINS=[];
+let DEFAULT_PLUGINS=[...EMBEDDED_DEFAULT_PLUGINS];
+let PROMPT_HISTORY=[];
+let ATTACHMENTS=[];
+let selectedSkillRepo="";
+let selectedProviderKey="gemini";
+let lastGeneratedPrompt="";
+let onlyFavorites=false;
+let providerTypeFilter="all";
 
-const $ = (id) => document.getElementById(id);
-const toast = (msg) => {
-  const t = $("toast"); if (!t) return;
-  t.textContent = msg; t.classList.add("show");
-  setTimeout(() => t.classList.remove("show"), 2300);
-};
+const $=(id)=>document.getElementById(id);
+const toast=(msg)=>{const t=$("toast");if(!t)return;t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2300);};
 
-function isSafeHttpUrl(raw) {
-  try { const u = new URL(String(raw||"").trim()); return u.protocol==="https:"||u.protocol==="http:"; }
-  catch { return false; }
-}
-function escapeHtml(s) {
-  return String(s||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
-}
-function formatBytes(bytes) {
-  if (!bytes || bytes <= 0) return "0 B";
-  const units = ["B","KB","MB","GB"];
-  const idx = Math.min(Math.floor(Math.log(bytes)/Math.log(1024)), units.length-1);
-  return `${(bytes/Math.pow(1024,idx)).toFixed(idx===0?0:1)} ${units[idx]}`;
-}
-function deriveInstallCommand(repo, name) {
-  const cleanRepo = String(repo||"").trim();
-  const slug = String(name||"custom-skill").toLowerCase().replace(/[^a-z0-9_-]+/g,"-").replace(/^-+|-+$/g,"") || "custom-skill";
-  if (/github.com\//i.test(cleanRepo)) {
-    const gitUrl = cleanRepo.endsWith(".git") ? cleanRepo : `${cleanRepo}.git`;
-    return `git clone ${gitUrl} ~/.claude/skills/${slug}`;
-  }
-  return `# Open and configure skill from: ${cleanRepo}`;
-}
-function normalizePluginRecord(item) {
-  if (!item || typeof item !== "object") return null;
-  const name = String(item.name||"").trim();
-  const repo = String(item.repo||"").trim();
-  if (!name || !isSafeHttpUrl(repo)) return null;
-  const cat = String(item.category||"software").trim();
-  const installCmd = String(item.install_cmd||"").trim() || deriveInstallCommand(repo, name);
-  const runInst = String(item.run_instruction||"").trim() || `Apply the workflow, standards, and capabilities of "${name}" (${repo}) to execute the task accurately.`;
-  return {
-    name, repo, category: cat,
-    domain_label: String(item.domain_label||DOMAIN_LABELS[cat]||"برمجيات وتطوير تطبيقات").trim(),
-    status: String(item.status||"مجاني ومفتوح ومختبر").trim(),
-    safety_note: String(item.safety_note||"").trim(),
-    install_cmd: installCmd, run_instruction: runInst,
-    favorite: Boolean(item.favorite)
-  };
-}
+function isSafeHttpUrl(raw){try{const u=new URL(String(raw||"").trim());return u.protocol==="https:"||u.protocol==="http:";}catch{return false;}}
+function escapeHtml(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));}
+function formatBytes(bytes){if(!bytes||bytes<=0)return"0 B";const units=["B","KB","MB","GB"];const idx=Math.min(Math.floor(Math.log(bytes)/Math.log(1024)),units.length-1);return`${(bytes/Math.pow(1024,idx)).toFixed(idx===0?0:1)} ${units[idx]}`;}
+function deriveInstallCommand(repo,name){const cleanRepo=String(repo||"").trim();const slug=String(name||"custom-skill").toLowerCase().replace(/[^a-z0-9_-]+/g,"-").replace(/^-+|-+$/g,"")||"custom-skill";if(/github.com\//i.test(cleanRepo)){const gitUrl=cleanRepo.endsWith(".git")?cleanRepo:`${cleanRepo}.git`;return`git clone ${gitUrl} ~/.claude/skills/${slug}`;}return`# Open and configure skill from: ${cleanRepo}`;}
+function normalizePluginRecord(item){if(!item||typeof item!=="object")return null;const name=String(item.name||"").trim();const repo=String(item.repo||"").trim();if(!name||!isSafeHttpUrl(repo))return null;const cat=String(item.category||"software").trim();const installCmd=String(item.install_cmd||"").trim()||deriveInstallCommand(repo,name);const runInst=String(item.run_instruction||"").trim()||`Apply the workflow, standards, and capabilities of "${name}" (${repo}) to execute the task accurately.`;return{name,repo,category:cat,domain_label:String(item.domain_label||DOMAIN_LABELS[cat]||"برمجيات وتطوير تطبيقات").trim(),status:String(item.status||"مجاني ومفتوح ومختبر").trim(),safety_note:String(item.safety_note||"").trim(),install_cmd:installCmd,run_instruction:runInst,favorite:Boolean(item.favorite)};}
 
-/* ============ إدارة المرفقات مع تحويل إلى base64 للإرسال ============ */
-function fileToBase64(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
+function fileToBase64(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});}
 
-async function handleFilesAdded(fileList, forceImageMode=false) {
-  const files = Array.from(fileList||[]);
-  if (!files.length) return;
-  for (const file of files) {
-    const isImg = forceImageMode || /^image\//i.test(file.type||"");
-    const item = {
-      id: `${Date.now()}_${Math.random().toString(36).slice(2,8)}`,
-      name: file.name, size: file.size,
-      type: file.type || (isImg ? "image/*" : "application/octet-stream"),
-      isImage: isImg, previewUrl: "", dataUrl: ""
-    };
-    if (typeof URL !== "undefined" && URL.createObjectURL) {
-      try { item.previewUrl = URL.createObjectURL(file); } catch {}
-    }
-    // تحويل إلى base64 للإرسال الفعلي للذكاء الاصطناعي
-    try { item.dataUrl = await fileToBase64(file); } catch {}
-    ATTACHMENTS.push(item);
-  }
-  renderAttachments();
-  toast(`تمت إضافة ${files.length} مرفق — جاهز للإرسال للذكاء الاصطناعي`);
-}
+async function handleFilesAdded(fileList,forceImageMode=false){const files=Array.from(fileList||[]);if(!files.length)return;for(const file of files){const isImg=forceImageMode||/^image\//i.test(file.type||"");const item={id:`${Date.now()}_${Math.random().toString(36).slice(2,8)}`,name:file.name,size:file.size,type:file.type||(isImg?"image/*":"application/octet-stream"),isImage:isImg,previewUrl:"",dataUrl:""};if(typeof URL!=="undefined"&&URL.createObjectURL){try{item.previewUrl=URL.createObjectURL(file);}catch{}}try{item.dataUrl=await fileToBase64(file);}catch{}ATTACHMENTS.push(item);}renderAttachments();toast(`تمت إضافة ${files.length} مرفق — جاهز للإرسال للذكاء الاصطناعي`);}
 
-function renderAttachments() {
-  const box = $("attachmentsPreview"); if (!box) return;
-  if (!ATTACHMENTS.length) {
-    box.innerHTML = '<div class="muted-sm">لا توجد صور أو مرفقات مضافة حالياً. عند الإضافة، سيتم تجهيزها للإرسال الفعلي.</div>';
-    return;
-  }
-  box.innerHTML = ATTACHMENTS.map(att => `
-    <div class="attach-chip">
-      ${att.isImage && att.previewUrl ? `<img src="${escapeHtml(att.previewUrl)}" alt="${escapeHtml(att.name)}" />` : `<span style="font-size:20px">${att.isImage?"🖼️":"📎"}</span>`}
-      <div>
-        <div><strong>${escapeHtml(att.name)}</strong></div>
-        <div class="muted-sm">${escapeHtml(formatBytes(att.size))} · ${escapeHtml(att.type)} · ${att.dataUrl?"✅ جاهز للإرسال":"⏳ جاري التجهيز"}</div>
-      </div>
-      <button type="button" class="attach-remove" title="إزالة" data-att-id="${escapeHtml(att.id)}">✕</button>
-    </div>
-  `).join("");
-  box.querySelectorAll(".attach-remove").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const target = ATTACHMENTS.find(a => a.id === btn.dataset.attId);
-      if (target && target.previewUrl && typeof URL !== "undefined" && URL.revokeObjectURL) {
-        try { URL.revokeObjectURL(target.previewUrl); } catch {}
-      }
-      ATTACHMENTS = ATTACHMENTS.filter(a => a.id !== btn.dataset.attId);
-      renderAttachments();
-      toast("تمت إزالة المرفق");
+function renderAttachments(){const box=$("attachmentsPreview");if(!box)return;if(!ATTACHMENTS.length){box.innerHTML='<div class="muted-sm">لا توجد صور أو مرفقات مضافة حالياً. عند الإضافة، سيتم تجهيزها للإرسال الفعلي.</div>';return;}box.innerHTML=ATTACHMENTS.map(att=>`<div class="attach-chip">${att.isImage&&att.previewUrl?`<img src="${escapeHtml(att.previewUrl)}" alt="${escapeHtml(att.name)}" />`:`<span style="font-size:20px">${att.isImage?"🖼️":"📎"}</span>`}<div><div><strong>${escapeHtml(att.name)}</strong></div><div class="muted-sm">${escapeHtml(formatBytes(att.size))} · ${escapeHtml(att.type)} · ${att.dataUrl?"✅ جاهز للإرسال":"⏳ جاري التجهيز"}</div></div><button type="button" class="attach-remove" title="إزالة" data-att-id="${escapeHtml(att.id)}">✕</button></div>`).join("");box.querySelectorAll(".attach-remove").forEach(btn=>{btn.addEventListener("click",()=>{const target=ATTACHMENTS.find(a=>a.id===btn.dataset.attId);if(target&&target.previewUrl&&typeof URL!=="undefined"&&URL.revokeObjectURL){try{URL.revokeObjectURL(target.previewUrl);}catch{}}ATTACHMENTS=ATTACHMENTS.filter(a=>a.id!==btn.dataset.attId);renderAttachments();toast("تمت إزالة المرفق");});});}
+
+function clearAllAttachments(){ATTACHMENTS.forEach(a=>{if(a.previewUrl&&typeof URL!=="undefined"&&URL.revokeObjectURL){try{URL.revokeObjectURL(a.previewUrl);}catch{}}});ATTACHMENTS=[];if($("extraTextInput"))$("extraTextInput").value="";renderAttachments();toast("تم مسح النص الإضافي والمرفقات");}
+
+function getLinkedSkill(){if(!selectedSkillRepo)return null;return PLUGINS.find(p=>p.repo===selectedSkillRepo)||null;}
+function buildSkillExecutionCommand(skill){if(!skill)return"";const slug=skill.name.toLowerCase().replace(/[^a-z0-9_-]+/g,"-").replace(/^-+|-+$/g,"")||"linked-skill";return[`# === Auto-Install & Sync Skill: ${skill.name} ===`,skill.install_cmd,`# Sync across Claude Code, Gemini CLI, and OpenCode:`,`mkdir -p ~/.claude/skills/${slug} ~/.gemini/skills/${slug} ~/.config/opencode/skills/${slug}`].join("\n");}
+
+function updateLinkedSkillSelector(){const sel=$("linkedSkillSelect");if(!sel)return;const dKey=$("domainSelect").value;const domainMatched=PLUGINS.filter(p=>dKey==="all"||p.category===dKey);const ordered=[...domainMatched,...PLUGINS.filter(p=>!domainMatched.some(m=>m.repo===p.repo))];const options=['<option value="">— بدون ربط مهارة محددة (تلقائي عام) —</option>'].concat(ordered.map(p=>{const prefix=(dKey!=="all"&&p.category===dKey)?"★ ":"";return`<option value="${escapeHtml(p.repo)}">${prefix}${escapeHtml(p.name)} [${escapeHtml(p.domain_label)}]</option>`;}));sel.innerHTML=options.join("");if(selectedSkillRepo&&ordered.some(p=>p.repo===selectedSkillRepo))sel.value=selectedSkillRepo;else if(domainMatched.length){selectedSkillRepo=domainMatched[0].repo;sel.value=selectedSkillRepo;}else if(ordered.length){selectedSkillRepo=ordered[0].repo;sel.value=selectedSkillRepo;}else{selectedSkillRepo="";sel.value="";}renderLinkedSkillMeta();}
+
+function renderLinkedSkillMeta(){const info=$("linkedSkillInfo");if(!info)return;const skill=getLinkedSkill();if(!skill){info.innerHTML="لم يتم تحديد مهارة بعد — اختر مهارة لربطها مباشرة بالبرومت وأمر التشغيل.";return;}info.innerHTML=`المهارة المربوطة: <strong>${escapeHtml(skill.name)}</strong> · أمر التثبيت: <code>${escapeHtml(skill.install_cmd)}</code>`;}
+
+function bindSkillByRepo(repo,switchToChat=true){const target=PLUGINS.find(p=>p.repo===repo);if(!target)return;selectedSkillRepo=target.repo;try{localStorage.setItem(STORAGE_KEYS.linkedSkill,selectedSkillRepo);}catch{}updateLinkedSkillSelector();renderPlugins();if(switchToChat)switchTab("chatTab");toast(`تم ربط المهارة: ${target.name}`);}
+
+function convertRequestToEnglish(rawText){const trimmed=String(rawText||"").trim();if(!trimmed)return"Execute the requested task with high quality using verified free and open-source tools/skills.";let converted=trimmed;for(const[rx,en]of ARABIC_TO_ENGLISH_PHRASES)converted=converted.replace(rx,en);const hasArabic=/[\u0600-\u06FF]/.test(converted);if(!hasArabic)return converted;const asciiParts=converted.match(/[A-Za-z0-9._:/+-]+(?:\s+[A-Za-z0-9._:/+-]+)*/g)||[];const extracted=asciiParts.join(" ").trim();if(extracted)return`Fulfill the Arabic request accurately (${extracted}). Follow all instructions strictly.`;return"Fulfill the user's Arabic task request accurately with practical, verified free and open-source solutions.";}
+
+function buildFullPromptText(){const pKey=selectedProviderKey;const dKey=$("domainSelect").value;const provider=PROVIDERS[pKey]||PROVIDERS.gemini;const rawTask=$("taskInput").value.trim()||"Execute the task with high quality using verified free and open-source tools/skills.";const extraText=$("extraTextInput")?$("extraTextInput").value.trim():"";const englishTask=convertRequestToEnglish(rawTask);const englishDomain=DOMAIN_EN_LABELS[dKey]||DOMAIN_EN_LABELS.all;const shouldBind=$("autoBindSkillCheck")?$("autoBindSkillCheck").checked:true;const linkedSkill=shouldBind?getLinkedSkill():null;const lines=[`Target Platform: ${provider.title} (${TYPE_LABELS[provider.type]||""})`,`Domain: ${englishDomain} (Eltawfer Bookstore - Afif)`,`Task (English): ${englishTask}`,`Source Arabic Command: ${rawTask}`];if(linkedSkill){const slug=linkedSkill.name.toLowerCase().replace(/[^a-z0-9_-]+/g,"-").replace(/^-+|-+$/g,"")||"linked-skill";lines.push(`--- LINKED SKILL & EXECUTION DIRECTIVE ---`);lines.push(`Active Skill / Plugin: ${linkedSkill.name} (${linkedSkill.repo})`);lines.push(`Skill Activation Instruction: ${linkedSkill.run_instruction}`);lines.push(`CLI / Local Execution Command: ${linkedSkill.install_cmd}`);}if(ATTACHMENTS.length){const attSummary=ATTACHMENTS.map((a,i)=>`${i+1}. ${a.name} (${a.isImage?"Image":"Attachment"}, ${a.type}, ${formatBytes(a.size)})`).join(" | ");lines.push(`--- ATTACHED FILES (will be uploaded to the platform) ---`);lines.push(`Attached Items (${ATTACHMENTS.length}): ${attSummary}`);lines.push(`Attachment Handling: The user will upload these EXACT files directly into the ${provider.title} chat interface. Work directly on the attached image/file context first.`);if(provider.type==="image")lines.push(`Image Processing: Use the attached image as the primary input/reference for generation or enhancement.`);else if(provider.type==="3d")lines.push(`3D Generation: Use the attached image as reference to generate a 3D model.`);else if(provider.type==="video")lines.push(`Video Generation: Use the attached image/clip as input for video generation or extension.`);}if(extraText)lines.push(`Additional Text / Context: ${extraText}`);lines.push("Output Language Rule: ALWAYS respond in clear, natural Arabic regardless of this English prompt.");lines.push("Constraint: Be direct, practical, and focused on fulfilling the exact request without unnecessary filler.");return{rawTask,provider,linkedSkill,text:lines.join("\n")};}
+
+function buildFileUploadScript(){const provider=PROVIDERS[selectedProviderKey]||PROVIDERS.gemini;const apiKey=($("apiKeyInput").value||"").trim();const prompt=$("taskInput").value.trim()||"Process the attached files as requested.";const englishPrompt=convertRequestToEnglish(prompt);if(!apiKey){return`# ⚠️ لا يوجد مفتاح API — استخدم الواجهة اليدوية\n# افتح ${provider.url} وارفع الملفات يدوياً ثم الصق البرومت.\n\n# البرومت الجاهز:\n# ${englishPrompt.replace(/\n/g,'\n# ')}\n\n# الملفات المرفقة (${ATTACHMENTS.length}):\n${ATTACHMENTS.map((a,i)=>`# ${i+1}. ${a.name} (${formatBytes(a.size)})`).join('\n')}\n`;}const attachmentsList=ATTACHMENTS.map(a=>({name:a.name,type:a.type,dataUrl:a.dataUrl,size:a.size,isImage:a.isImage}));let script=`#!/usr/bin/env python3\n# -*- coding: utf-8 -*-\n"""\nسكريبت إرسال الملفات فعلياً إلى ${provider.title}\nعدد المرفقات: ${ATTACHMENTS.length}\n"""\nimport base64, json, os, sys\ntry:\n    import requests\nexcept ImportError:\n    print("ثبّت requests أولاً: pip install requests")\n    sys.exit(1)\n\nAPI_KEY = "${apiKey}"\nPROMPT = """${englishPrompt.replace(/"/g,'\\"').replace(/\n/g,'\\n')}"""\nORIGINAL_ARABIC = """${prompt.replace(/"/g,'\\"').replace(/\n/g,'\\n')}"""\n\nATTACHMENTS = [\n${attachmentsList.map(a=>`    {"name": ${JSON.stringify(a.name)}, "type": ${JSON.stringify(a.type)}, "data_url": ${JSON.stringify((a.dataUrl||"").substring(0,100))+"...[TRUNCATED]"}, "is_image": ${a.isImage?"True":"False"}},`).join('\n')}\n]\n\n`;if(provider.apiType==="openai"){script+=`\n# ===== OpenAI =====\ndef send_to_openai():\n    url = "https://api.openai.com/v1/chat/completions"\n    headers = {"Authorization": f"Bearer {API_KEY}", "Content-Type": "application/json"}\n    content = [{"type": "text", "text": f"{PROMPT}\\n\\n(Arabic: {ORIGINAL_ARABIC})"}]\n    for att in ATTACHMENTS:\n        file_path = att["name"]\n        if not os.path.exists(file_path): continue\n        with open(file_path, "rb") as f:\n            b64 = base64.standard_b64encode(f.read()).decode("utf-8")\n        if att["is_image"]:\n            content.append({"type": "image_url", "image_url": {"url": f"data:{att['type']};base64,{b64}"}})\n    payload = {"model": "gpt-4o", "messages": [{"role": "user", "content": content}], "max_tokens": 4096}\n    resp = requests.post(url, headers=headers, json=payload, timeout=120)\n    print("Status:", resp.status_code)\n    print(resp.json())\n\nsend_to_openai()\n`;}else if(provider.apiType==="anthropic"){script+=`\n# ===== Anthropic Claude =====\ndef send_to_claude():\n    url = "https://api.anthropic.com/v1/messages"\n    headers = {"x-api-key": API_KEY, "anthropic-version": "2023-06-01", "Content-Type": "application/json"}\n    content = [{"type": "text", "text": f"{PROMPT}\\n\\n(Arabic: {ORIGINAL_ARABIC})"}]\n    for att in ATTACHMENTS:\n        file_path = att["name"]\n        if not os.path.exists(file_path): continue\n        with open(file_path, "rb") as f:\n            b64 = base64.standard_b64encode(f.read()).decode("utf-8")\n        media_type = att["type"] if att["type"] != "image/*" else "image/png"\n        content.append({"type": "image", "source": {"type": "base64", "media_type": media_type, "data": b64}})\n    payload = {"model": "claude-sonnet-4-5", "max_tokens": 8000, "messages": [{"role": "user", "content": content}]}\n    resp = requests.post(url, headers=headers, json=payload, timeout=120)\n    print("Status:", resp.status_code)\n    print(resp.json())\n\nsend_to_claude()\n`;}else if(provider.apiType==="stability"){script+=`\n# ===== Stability AI =====\ndef send_to_stability():\n    url = "https://api.stability.ai/v2beta/stable-image/edit/search-and-replace"\n    headers = {"Authorization": f"Bearer {API_KEY}", "Accept": "application/json"}\n    for att in ATTACHMENTS:\n        if not att["is_image"]: continue\n        file_path = att["name"]\n        if not os.path.exists(file_path): continue\n        with open(file_path, "rb") as f:\n            files = {"image": (file_path, f.read(), "image/png")}\n            data = {"prompt": PROMPT, "output_format": "png"}\n            resp = requests.post(url, headers=headers, files=files, data=data, timeout=120)\n            if resp.status_code == 200:\n                with open("output.png", "wb") as out: out.write(resp.content)\n                print("✅ تم الحفظ: output.png")\n            else: print("Error:", resp.status_code, resp.text)\n\nsend_to_stability()\n`;}else if(provider.apiType==="elevenlabs"){script+=`\n# ===== ElevenLabs =====\ndef send_to_elevenlabs():\n    url = "https://api.elevenlabs.io/v1/text-to-speech/21m00Tcm4TlvDq8ikWAM"\n    headers = {"xi-api-key": API_KEY, "Content-Type": "application/json"}\n    payload = {"text": PROMPT, "model_id": "eleven_multilingual_v2", "voice_settings": {"stability": 0.5, "similarity_boost": 0.75}}\n    resp = requests.post(url, headers=headers, json=payload, timeout=120)\n    if resp.status_code == 200:\n        with open("output.mp3", "wb") as f: f.write(resp.content)\n        print("✅ تم الحفظ: output.mp3")\n    else: print("Error:", resp.status_code, resp.text)\n\nsend_to_elevenlabs()\n`;}else if(provider.apiType==="fal"){script+=`\n# ===== fal.ai (Flux) =====\nasync def send_to_fal():\n    import fal_client, asyncio\n    image_url = None\n    for att in ATTACHMENTS:\n        if att["is_image"]: image_url = att["data_url"]; break\n    result = await fal_client.subscribe_async("fal-ai/flux-pro/v1.1/img2img", arguments={"image_url": image_url, "prompt": PROMPT, "num_inference_steps": 28, "strength": 0.85})\n    print("Result:", result)\nimport asyncio\nasyncio.run(send_to_fal())\n`;}else{script+=`\n# ===== ${provider.title} =====\nprint("البرومت:"); print(PROMPT)\nprint("\\nافتح المنصة:", "${provider.url}")\nprint("وارفع الملفات التالية:")\nfor att in ATTACHMENTS: print(f"  - {att['name']}")\n`;}script+=`\nprint("\\n✅ تم التنفيذ")\n`;return script;}
+
+function downloadFileUploadScript(){const script=buildFileUploadScript();const blob=new Blob([script],{type:"text/x-python;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=`send_to_${selectedProviderKey}_${Date.now()}.py`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("تم تحميل سكريبت إرسال الملفات — شغّله بعد وضع الملفات بجانبه");}
+
+async function generateAndDispatchPrompt(openBrowserTab=false){const built=buildFullPromptText();lastGeneratedPrompt=built.text;$("promptOutput").textContent=built.text;const copied=await copyTextToClipboard(built.text);PROMPT_HISTORY=[built.rawTask,...PROMPT_HISTORY.filter(x=>x!==built.rawTask)].slice(0,12);try{localStorage.setItem(STORAGE_KEYS.history,JSON.stringify(PROMPT_HISTORY));}catch{}renderHistory();const skillNote=built.linkedSkill?` مع ربط مهارة [${built.linkedSkill.name}]`:"";const attachNote=ATTACHMENTS.length?` و${ATTACHMENTS.length} مرفق جاهز للإرسال`:"";const providerNote=` — المنصة: ${built.provider.title}`;if(openBrowserTab&&isSafeHttpUrl(built.provider.url)){const win=window.open(built.provider.url,"_blank","noopener,noreferrer");$("dispatchNotice").innerHTML=`${copied?"✅ تم نسخ البرومت":"البرومت جاهز"}${skillNote}${attachNote}${providerNote}.`+(ATTACHMENTS.length?`<br>⚠️ <strong>ارفع الملفات (${ATTACHMENTS.map(a=>a.name).join("، ")}) يدوياً داخل ${built.provider.title}</strong> ثم الصق البرومت بـ Ctrl+V.`:"");}else{$("dispatchNotice").innerHTML=`${copied?"✅ تم توليد ونسخ البرومت":"تم توليد البرومت"}${skillNote}${attachNote}${providerNote}.`;}toast("تم توليد البرومت وأمر التشغيل بنجاح");}
+
+async function copyPromptAndAttachments(){const built=buildFullPromptText();lastGeneratedPrompt=built.text;$("promptOutput").textContent=built.text;const copied=await copyTextToClipboard(built.text);const skillLabel=built.linkedSkill?` + مهارة ${built.linkedSkill.name}`:"";const attachInfo=ATTACHMENTS.length?` + ${ATTACHMENTS.length} مرفق`:"";const msg=copied?`✅ تم نسخ البرومت${skillLabel}${attachInfo}`:"تعذر النسخ التلقائي — حدد النص من الصندوق وانسخه";$("dispatchNotice").textContent=msg;toast(msg);}
+
+async function openProviderWithPrompt(){const currentText=lastGeneratedPrompt||buildFullPromptText().text;await copyTextToClipboard(currentText);const p=PROVIDERS[selectedProviderKey]||PROVIDERS.gemini;if(isSafeHttpUrl(p.url)){window.open(p.url,"_blank","noopener,noreferrer");$("dispatchNotice").innerHTML=ATTACHMENTS.length?`✅ تم نسخ البرومت وفتح ${p.title} — <strong>⚠️ ارفع الملفات (${ATTACHMENTS.map(a=>a.name).join("، ")}) يدوياً داخل المحادثة ثم الصق البرومت بـ Ctrl+V.</strong>`:`✅ تم نسخ البرومت وفتح ${p.title} — الصقه بـ Ctrl+V.`;}}
+
+function renderProviders(){const grid=$("providerGrid");if(!grid)return;const search=($("providerSearch").value||"").trim().toLowerCase();const typeFilter=providerTypeFilter;const entries=Object.entries(PROVIDERS).filter(([k,p])=>{if(typeFilter!=="all"&&p.type!==typeFilter)return false;if(search&&!(`${p.title} ${p.desc} ${k}`.toLowerCase().includes(search)))return false;return true;});if(!entries.length){grid.innerHTML='<div class="muted-sm">لا توجد منصات مطابقة.</div>';return;}grid.innerHTML=entries.map(([k,p])=>{const isSelected=k===selectedProviderKey;const tagClass=TYPE_TAG_CLASS[p.type]||"txt";return`<div class="provider-card ${isSelected?"selected":""}" data-pkey="${escapeHtml(k)}"><span class="ptype-tag ${tagClass}">${TYPE_LABELS[p.type]||""}</span><h4>${p.icon} ${escapeHtml(p.title)}</h4><small>${escapeHtml(p.desc)}</small><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="mini-action-btn ${isSelected?"success":"secondary"}" data-open="${escapeHtml(k)}">${isSelected?"✓ مختارة":"فتح ↗"}</button>${p.supportsFiles?'<span style="font-size:10px;color:var(--accent-2)">✅ يدعم الملفات</span>':''}</div></div>`;}).join("");grid.querySelectorAll(".provider-card").forEach(card=>{card.addEventListener("click",(e)=>{if(e.target.closest("button"))return;selectedProviderKey=card.dataset.pkey;try{localStorage.setItem(STORAGE_KEYS.selectedProvider,selectedProviderKey);}catch{}renderProviders();toast(`تم اختيار: ${PROVIDERS[selectedProviderKey].title}`);});});grid.querySelectorAll("[data-open]").forEach(btn=>{btn.addEventListener("click",(e)=>{e.stopPropagation();const k=btn.dataset.open;selectedProviderKey=k;try{localStorage.setItem(STORAGE_KEYS.selectedProvider,k);}catch{}renderProviders();window.open(PROVIDERS[k].url,"_blank","noopener,noreferrer");});});}
+
+async function copyTextToClipboard(text){if(!text)return false;if(navigator.clipboard&&navigator.clipboard.writeText){try{await navigator.clipboard.writeText(text);return true;}catch{}}try{const helper=document.createElement("textarea");helper.value=text;helper.setAttribute("readonly","");helper.style.position="fixed";helper.style.opacity="0";document.body.appendChild(helper);helper.select();const ok=document.execCommand("copy");document.body.removeChild(helper);return Boolean(ok);}catch{return false;}}
+
+function downloadSkillInstallerBat(skill){const target=skill||getLinkedSkill();if(!target){toast("اختر مهارة أولاً");return;}const slug=target.name.toLowerCase().replace(/[^a-z0-9_-]+/g,"-").replace(/^-+|-+$/g,"")||"linked-skill";const batContent=["@echo off","chcp 65001 >nul",`echo ==========================================`,`echo Auto-Installing Skill: ${target.name}`,`echo Repository: ${target.repo}`,`echo ==========================================`,`if not exist "%USERPROFILE%\\.claude\\skills" mkdir "%USERPROFILE%\\.claude\\skills"`,`if not exist "%USERPROFILE%\\.gemini\\skills" mkdir "%USERPROFILE%\\.gemini\\skills"`,`if not exist "%USERPROFILE%\\.config\\opencode\\skills" mkdir "%USERPROFILE%\\.config\\opencode\\skills"`,target.install_cmd,`echo.`,`echo Done! Skill "${target.name}" (${slug}) is ready.`,`pause`].join("\r\n");const blob=new Blob([batContent],{type:"application/bat;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=`install_${slug}.bat`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast(`تم تحميل سكربت التثبيت: install_${slug}.bat`);}
+
+async function autoInstallSkill(skill){const target=skill||getLinkedSkill();if(!target){toast("اختر مهارة أولاً");return;}const slug=target.name.toLowerCase().replace(/[^a-z0-9_-]+/g,"-").replace(/^-+|-+$/g,"")||"linked-skill";const installPrompt=`Install and sync skill "${target.name}" (${slug}) from ${target.repo} using command: ${target.install_cmd}`;$("localAgentPrompt").value=installPrompt;const logBox=$("localAgentLog");logBox.textContent=`جاري محاولة التثبيت الأوتوماتيك لمهارة "${target.name}" عبر الوكيل المحلي (127.0.0.1:8787)...`;try{const res=await fetch("http://127.0.0.1:8787/api/execute",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"install_skill",skill_name:target.name,skill_slug:slug,repo:target.repo,install_cmd:target.install_cmd,prompt:installPrompt})});if(!res.ok)throw new Error(`HTTP ${res.status}`);const data=await res.json();logBox.textContent=JSON.stringify(data,null,2);switchTab("cliTab");toast(`تم إرسال طلب التثبيت لمهارة ${target.name}`);}catch{await copyTextToClipboard(buildSkillExecutionCommand(target));logBox.textContent=[`الوكيل المحلي (127.0.0.1:8787) غير مشغّل حالياً.`,`تم نسخ أوامر التثبيت للحافظة تلقائياً، وسيتم تحميل ملف التثبيت التلقائي:`,``,buildSkillExecutionCommand(target)].join("\n");downloadSkillInstallerBat(target);switchTab("cliTab");}}
+
+function renderHistory(){const box=$("historyList");if(!box)return;if(!PROMPT_HISTORY.length){box.innerHTML='<div class="muted-sm">لا يوجد سجل محفوظ بعد.</div>';return;}box.innerHTML=PROMPT_HISTORY.map((item,idx)=>`<button type="button" class="history-item" title="${escapeHtml(item)}" data-idx="${idx}">${escapeHtml(item)}</button>`).join("");box.querySelectorAll(".history-item").forEach(btn=>{btn.addEventListener("click",()=>{const i=Number(btn.dataset.idx);if(!Number.isNaN(i)&&PROMPT_HISTORY[i]){$("taskInput").value=PROMPT_HISTORY[i];toast("تم استرجاع الأمر");});});}
+
+function buildSummaryText(dKey,newlyAdded,totalMatched){const domainAr=DOMAIN_LABELS[dKey]||DOMAIN_LABELS.all;const linked=getLinkedSkill();const topNames=(newlyAdded.length?newlyAdded:PLUGINS.filter(p=>dKey==="all"||p.category===dKey).slice(0,4)).slice(0,4).map(p=>`- ${p.name} (${p.repo})`);return[`الملخص التلقائي للمجال: ${domainAr}`,`المهارة المربوطة: ${linked?linked.name:"تلقائي"}`,`الإجمالي: ${PLUGINS.length} | المطابقة: ${totalMatched} | الجديدة: ${newlyAdded.length}`,newlyAdded.length?`أحدث الإضافات:`:`أبرز الإضافات:`,...topNames,`المنصات المتاحة: ${Object.keys(PROVIDERS).length} منصة (نصوص، صور، فيديو، صوت، 3D)`].join("\n");}
+
+async function runAutoPluginUpdate(showToast){const dKey=$("domainSelect").value;const q=encodeURIComponent(DOMAIN_QUERIES[dKey]||DOMAIN_QUERIES.all);const newlyAdded=[];let totalMatched=0;try{const resp=await fetch(`https://api.github.com/search/repositories?q=${q}&sort=updated&order=desc&per_page=6`);if(resp.ok){const data=await resp.json();const repos=Array.isArray(data.items)?data.items:[];totalMatched=repos.length;const existingUrls=new Set(PLUGINS.map(x=>x.repo));for(const r of repos){const entry=normalizePluginRecord({name:r.full_name,repo:r.html_url,category:dKey==="all"?"software":dKey,domain_label:DOMAIN_LABELS[dKey]||"برمجيات وتطوير تطبيقات",status:`مفتوح المصدر (★ ${Number(r.stargazers_count||0)})`,safety_note:r.description||"مستودع مفتوح على GitHub — راجع الترخيص.",favorite:false});if(entry&&!existingUrls.has(entry.repo)){PLUGINS.unshift(entry);existingUrls.add(entry.repo);newlyAdded.push(entry);}}}}catch{}updateLinkedSkillSelector();const summary=buildSummaryText(dKey,newlyAdded,totalMatched);$("tabAddedSkillBox").value=summary;persistPlugins();renderPlugins();if(showToast)toast("تم تحديث البحث والملخص");}
+
+function renderPlugins(){const dKey=$("domainSelect").value;const q=($("searchPlugin").value||"").trim().toLowerCase();const sort=$("sortPlugin").value;let filtered=PLUGINS.filter(item=>{const matchDomain=(dKey==="all")||(item.category===dKey);const matchFav=!onlyFavorites||Boolean(item.favorite);const matchSearch=!q||JSON.stringify(item).toLowerCase().includes(q);return matchDomain&&matchFav&&matchSearch;});if(sort==="name")filtered.sort((a,b)=>a.name.localeCompare(b.name,"ar"));else if(sort==="category")filtered.sort((a,b)=>(a.domain_label||"").localeCompare(b.domain_label||"","ar"));else if(sort==="status")filtered.sort((a,b)=>(a.status||"").localeCompare(b.status||"","ar"));$("pluginsCount").textContent=filtered.length;$("statTotal").textContent=PLUGINS.length;$("statSafe").textContent=PLUGINS.filter(p=>/رسمي|مختبر/i.test(p.status||"")).length;$("statOpen").textContent=PLUGINS.filter(p=>/مفتوح/i.test(p.status||"")).length;$("statFavs").textContent=PLUGINS.filter(p=>Boolean(p.favorite)).length;$("statDomains").textContent=new Set(PLUGINS.map(p=>p.category)).size;const grid=$("pluginsGrid");if(!filtered.length){grid.innerHTML='<div class="muted-sm">لا توجد عناصر مطابقة.</div>';return;}grid.innerHTML=filtered.map(item=>{const isLinked=item.repo===selectedSkillRepo;return`<div class="plugin-card ${isLinked?"linked-active":""}"><div><div class="card-top-row"><div><span class="tag">${escapeHtml(item.domain_label||item.category)}</span><span class="tag safe">${escapeHtml(item.status||"مجاني ومفتوح ومختبر")}</span></div><button type="button" class="fav-btn ${item.favorite?"active":""}" title="المفضلة" data-fav="${escapeHtml(item.repo)}">★</button></div><h3 style="margin:10px 0 6px;font-size:15.5px">${escapeHtml(item.name)}</h3><p style="margin:0 0 8px;font-size:12.5px;line-height:1.6;opacity:.85">${escapeHtml(item.safety_note||"")}</p><div class="card-cmd-preview" title="أمر التثبيت">${escapeHtml(item.install_cmd)}</div></div><div class="card-actions-bar"><button type="button" class="success mini-action-btn" data-bind-repo="${escapeHtml(item.repo)}">${isLinked?"✓ مربوطة":"🔗 ربط بالبرومت"}</button><button type="button" class="warn mini-action-btn" data-auto-install="${escapeHtml(item.repo)}">🚀 تثبيت أوتوماتيك</button></div><div class="card-footer"><a href="${escapeHtml(item.repo)}" target="_blank" rel="noopener noreferrer">فتح الرابط ↗</a><button type="button" class="del-btn" data-del="${escapeHtml(item.repo)}">حذف</button></div></div>`;}).join("");grid.querySelectorAll("[data-bind-repo]").forEach(btn=>{btn.addEventListener("click",()=>bindSkillByRepo(btn.dataset.bindRepo,true));});grid.querySelectorAll("[data-auto-install]").forEach(btn=>{btn.addEventListener("click",()=>{const target=PLUGINS.find(p=>p.repo===btn.dataset.autoInstall);if(target){bindSkillByRepo(target.repo,false);autoInstallSkill(target);}});});grid.querySelectorAll(".fav-btn").forEach(btn=>{btn.addEventListener("click",()=>{const target=PLUGINS.find(p=>p.repo===btn.dataset.fav);if(target){target.favorite=!target.favorite;persistPlugins();renderPlugins();}});});grid.querySelectorAll(".del-btn").forEach(btn=>{btn.addEventListener("click",()=>{PLUGINS=PLUGINS.filter(p=>p.repo!==btn.dataset.del);if(selectedSkillRepo===btn.dataset.del)selectedSkillRepo="";persistPlugins();updateLinkedSkillSelector();renderPlugins();toast("تم حذف العنصر");});});}
+
+function persistPlugins(){try{localStorage.setItem(STORAGE_KEYS.plugins,JSON.stringify(PLUGINS));}catch{}}
+
+function saveNewPlugin(){const name=$("newName").value.trim();const repo=$("newRepo").value.trim();if(!name||!repo){toast("الاسم والرابط مطلوبان");return;}if(!isSafeHttpUrl(repo)){toast("يجب أن يبدأ الرابط بـ https:// أو http://");return;}const cat=$("newCategory").value;const entry=normalizePluginRecord({name,repo,category:cat,domain_label:DOMAIN_LABELS[cat]||"برمجيات وتطوير تطبيقات",install_cmd:$("newInstallCmd").value.trim(),status:$("newStatus").value.trim()||"مضاف يدوياً",safety_note:$("newSafety").value.trim()||"أضيف يدوياً بواسطة المستخدم.",favorite:false});if(!entry){toast("تعذر حفظ العنصر");return;}PLUGINS.unshift(entry);selectedSkillRepo=entry.repo;persistPlugins();updateLinkedSkillSelector();renderPlugins();$("addModal").classList.remove("open");["newName","newRepo","newInstallCmd","newStatus","newSafety"].forEach(id=>$(id).value="");toast("تمت إضافة المهارة وربطها بالبرومت");}
+
+function exportPlugins(){const blob=new Blob([JSON.stringify(PLUGINS,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=`plugins_${Date.now()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("تم تصدير الملف");}
+
+function importPlugins(ev){const file=ev.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=(e)=>{try{const arr=JSON.parse(e.target.result);if(!Array.isArray(arr))throw new Error("صيغة غير صحيحة");const existing=new Set(PLUGINS.map(p=>p.repo));let added=0;arr.forEach(raw=>{const p=normalizePluginRecord(raw);if(p&&!existing.has(p.repo)){PLUGINS.push(p);existing.add(p.repo);added++;}});persistPlugins();updateLinkedSkillSelector();renderPlugins();toast(`تم استيراد ${added} عنصر`);}catch{toast("ملف JSON غير صالح");}};reader.readAsText(file);ev.target.value="";}
+
+async function sendToLocalAgent(){const prompt=$("localAgentPrompt").value.trim();const logBox=$("localAgentLog");if(!prompt)return;logBox.textContent="جاري الإرسال إلى http://127.0.0.1:8787 ...";try{const res=await fetch("http://127.0.0.1:8787/api/execute",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});if(!res.ok)throw new Error(`HTTP ${res.status}`);const data=await res.json();logBox.textContent=JSON.stringify(data,null,2);toast("تم إرسال الطلب للوكيل المحلي");}catch{logBox.textContent="تعذر الاتصال — تأكد من تشغيل web_agent_portal.py محلياً على المنفذ 8787 أو استخدم ملف التثبيت (.bat).";toast("فشل الاتصال بالوكيل المحلي");}}
+
+function switchTab(tabId){if(!$(tabId))return;document.querySelectorAll(".tab-panel").forEach(p=>p.classList.remove("active"));document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));$(tabId).classList.add("active");const activeBtn=document.querySelector(`.tab-btn[data-tab="${tabId}"]`);if(activeBtn)activeBtn.classList.add("active");if(tabId==="pluginsTab")renderPlugins();if(tabId==="providersTab")renderProviders();}
+
+/* ============ تبويب المساعد — Accordion ============ */
+function initHelperAccordion(){
+  document.querySelectorAll("#helperAccordion .acc-head").forEach(head=>{
+    head.addEventListener("click",()=>{
+      const item=head.parentElement;
+      item.classList.toggle("open");
     });
   });
-}
-
-function clearAllAttachments() {
-  ATTACHMENTS.forEach(a => {
-    if (a.previewUrl && typeof URL !== "undefined" && URL.revokeObjectURL) {
-      try { URL.revokeObjectURL(a.previewUrl); } catch {}
-    }
-  });
-  ATTACHMENTS = [];
-  if ($("extraTextInput")) $("extraTextInput").value = "";
-  renderAttachments();
-  toast("تم مسح النص الإضافي والمرفقات");
-}
-
-/* ============ المهارات ============ */
-function getLinkedSkill() {
-  if (!selectedSkillRepo) return null;
-  return PLUGINS.find(p => p.repo === selectedSkillRepo) || null;
-}
-function buildSkillExecutionCommand(skill) {
-  if (!skill) return "";
-  const slug = skill.name.toLowerCase().replace(/[^a-z0-9_-]+/g,"-").replace(/^-+|-+$/g,"") || "linked-skill";
-  return [
-    `# === Auto-Install & Sync Skill: ${skill.name} ===`,
-    skill.install_cmd,
-    `# Sync across Claude Code, Gemini CLI, and OpenCode:`,
-    `mkdir -p ~/.claude/skills/${slug} ~/.gemini/skills/${slug} ~/.config/opencode/skills/${slug}`
-  ].join("\n");
-}
-function updateLinkedSkillSelector() {
-  const sel = $("linkedSkillSelect"); if (!sel) return;
-  const dKey = $("domainSelect").value;
-  const domainMatched = PLUGINS.filter(p => dKey==="all" || p.category===dKey);
-  const ordered = [...domainMatched, ...PLUGINS.filter(p => !domainMatched.some(m => m.repo===p.repo))];
-  const options = ['<option value="">— بدون ربط مهارة محددة (تلقائي عام) —</option>']
-    .concat(ordered.map(p => {
-      const prefix = (dKey!=="all" && p.category===dKey) ? "★ " : "";
-      return `<option value="${escapeHtml(p.repo)}">${prefix}${escapeHtml(p.name)} [${escapeHtml(p.domain_label)}]</option>`;
-    }));
-  sel.innerHTML = options.join("");
-  if (selectedSkillRepo && ordered.some(p => p.repo===selectedSkillRepo)) sel.value = selectedSkillRepo;
-  else if (domainMatched.length) { selectedSkillRepo = domainMatched[0].repo; sel.value = selectedSkillRepo; }
-  else if (ordered.length) { selectedSkillRepo = ordered[0].repo; sel.value = selectedSkillRepo; }
-  else { selectedSkillRepo = ""; sel.value = ""; }
-  renderLinkedSkillMeta();
-}
-function renderLinkedSkillMeta() {
-  const info = $("linkedSkillInfo"); if (!info) return;
-  const skill = getLinkedSkill();
-  if (!skill) { info.innerHTML = "لم يتم تحديد مهارة بعد — اختر مهارة لربطها مباشرة بالبرومت وأمر التشغيل."; return; }
-  info.innerHTML = `المهارة المربوطة: <strong>${escapeHtml(skill.name)}</strong> · أمر التثبيت: <code>${escapeHtml(skill.install_cmd)}</code>`;
-}
-function bindSkillByRepo(repo, switchToChat=true) {
-  const target = PLUGINS.find(p => p.repo === repo); if (!target) return;
-  selectedSkillRepo = target.repo;
-  try { localStorage.setItem(STORAGE_KEYS.linkedSkill, selectedSkillRepo); } catch {}
-  updateLinkedSkillSelector(); renderPlugins();
-  if (switchToChat) switchTab("chatTab");
-  toast(`تم ربط المهارة: ${target.name}`);
-}
-
-/* ============ توليد البرومت ============ */
-function convertRequestToEnglish(rawText) {
-  const trimmed = String(rawText||"").trim();
-  if (!trimmed) return "Execute the requested task with high quality using verified free and open-source tools/skills.";
-  let converted = trimmed;
-  for (const [rx, en] of ARABIC_TO_ENGLISH_PHRASES) converted = converted.replace(rx, en);
-  const hasArabic = /[\u0600-\u06FF]/.test(converted);
-  if (!hasArabic) return converted;
-  const asciiParts = converted.match(/[A-Za-z0-9._:/+-]+(?:\s+[A-Za-z0-9._:/+-]+)*/g) || [];
-  const extracted = asciiParts.join(" ").trim();
-  if (extracted) return `Fulfill the Arabic request accurately (${extracted}). Follow all instructions strictly.`;
-  return "Fulfill the user's Arabic task request accurately with practical, verified free and open-source solutions.";
-}
-
-function buildFullPromptText() {
-  const pKey = selectedProviderKey;
-  const dKey = $("domainSelect").value;
-  const provider = PROVIDERS[pKey] || PROVIDERS.gemini;
-  const rawTask = $("taskInput").value.trim() || "Execute the task with high quality using verified free and open-source tools/skills.";
-  const extraText = $("extraTextInput") ? $("extraTextInput").value.trim() : "";
-  const englishTask = convertRequestToEnglish(rawTask);
-  const englishDomain = DOMAIN_EN_LABELS[dKey] || DOMAIN_EN_LABELS.all;
-  const shouldBind = $("autoBindSkillCheck") ? $("autoBindSkillCheck").checked : true;
-  const linkedSkill = shouldBind ? getLinkedSkill() : null;
-
-  const lines = [
-    `Target Platform: ${provider.title} (${TYPE_LABELS[provider.type]||""})`,
-    `Domain: ${englishDomain} (Eltawfer Bookstore - Afif)`,
-    `Task (English): ${englishTask}`,
-    `Source Arabic Command: ${rawTask}`
-  ];
-
-  if (linkedSkill) {
-    const slug = linkedSkill.name.toLowerCase().replace(/[^a-z0-9_-]+/g,"-").replace(/^-+|-+$/g,"") || "linked-skill";
-    lines.push(`--- LINKED SKILL & EXECUTION DIRECTIVE ---`);
-    lines.push(`Active Skill / Plugin: ${linkedSkill.name} (${linkedSkill.repo})`);
-    lines.push(`Skill Activation Instruction: ${linkedSkill.run_instruction}`);
-    lines.push(`CLI / Local Execution Command: ${linkedSkill.install_cmd}`);
-  }
-
-  if (ATTACHMENTS.length) {
-    const attSummary = ATTACHMENTS.map((a,i) =>
-      `${i+1}. ${a.name} (${a.isImage?"Image":"Attachment"}, ${a.type}, ${formatBytes(a.size)})`
-    ).join(" | ");
-    lines.push(`--- ATTACHED FILES (will be uploaded to the platform) ---`);
-    lines.push(`Attached Items (${ATTACHMENTS.length}): ${attSummary}`);
-    lines.push(`Attachment Handling: The user will upload these EXACT files directly into the ${provider.title} chat interface. Work directly on the attached image/file context first.`);
-    if (provider.type === "image") {
-      lines.push(`Image Processing: Use the attached image as the primary input/reference for generation or enhancement.`);
-    } else if (provider.type === "3d") {
-      lines.push(`3D Generation: Use the attached image as reference to generate a 3D model.`);
-    } else if (provider.type === "video") {
-      lines.push(`Video Generation: Use the attached image/clip as input for video generation or extension.`);
-    }
-  }
-
-  if (extraText) lines.push(`Additional Text / Context: ${extraText}`);
-
-  lines.push("Output Language Rule: ALWAYS respond in clear, natural Arabic regardless of this English prompt.");
-  lines.push("Constraint: Be direct, practical, and focused on fulfilling the exact request without unnecessary filler.");
-
-  return { rawTask, provider, linkedSkill, text: lines.join("\n") };
-}
-
-/* ============ سكريبت إرسال الملفات فعلياً ============ */
-function buildFileUploadScript() {
-  const provider = PROVIDERS[selectedProviderKey] || PROVIDERS.gemini;
-  const apiKey = ($("apiKeyInput").value||"").trim();
-  const prompt = $("taskInput").value.trim() || "Process the attached files as requested.";
-  const englishPrompt = convertRequestToEnglish(prompt);
-
-  if (!apiKey) {
-    return `# ⚠️ لا يوجد مفتاح API — استخدم الواجهة اليدوية
-# افتح ${provider.url} وارفع الملفات يدوياً ثم الصق البرومت.
-
-# البرومت الجاهز:
-# ${englishPrompt.replace(/\n/g,'\n# ')}
-
-# الملفات المرفقة (${ATTACHMENTS.length}):
-${ATTACHMENTS.map((a,i) => `# ${i+1}. ${a.name} (${formatBytes(a.size)})`).join('\n')}
-`;
-  }
-
-  // توليد سكريبت Python حسب نوع المنصة
-  const attachmentsList = ATTACHMENTS.map(a => ({
-    name: a.name, type: a.type, dataUrl: a.dataUrl, size: a.size, isImage: a.isImage
-  }));
-
-  let script = `#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""
-سكريبت إرسال الملفات فعلياً إلى ${provider.title}
-تم التوليد تلقائياً من موقع مكتبة التوفير
-عدد المرفقات: ${ATTACHMENTS.length}
-"""
-import base64, json, os, sys
-try:
-    import requests
-except ImportError:
-    print("ثبّت requests أولاً: pip install requests")
-    sys.exit(1)
-
-API_KEY = "${apiKey}"
-PROMPT = """${englishPrompt.replace(/"/g,'\\"').replace(/\n/g,'\\n')}"""
-ORIGINAL_ARABIC = """${prompt.replace(/"/g,'\\"').replace(/\n/g,'\\n')}"""
-
-# المرفقات (base64 data URLs)
-ATTACHMENTS = [
-${attachmentsList.map(a => `    {"name": ${JSON.stringify(a.name)}, "type": ${JSON.stringify(a.type)}, "data_url": ${JSON.stringify((a.dataUrl||"").substring(0,100))+"...[TRUNCATED - load from file]"}, "is_image": ${a.isImage?"True":"False"}},`).join('\n')}
-]
-
-`;
-
-  if (provider.apiType === "openai") {
-    script += `
-# ===== OpenAI (ChatGPT / DALL-E / GPT-4o) =====
-def send_to_openai():
-    url = "https://api.openai.com/v1/chat/completions"
-    headers = {"Authorization": f"Bearer {API_KEY}", "Content-Type": "application/json"}
-    
-    content = [{"type": "text", "text": f"{PROMPT}\\n\\n(Original Arabic: {ORIGINAL_ARABIC})"}]
-    
-    # تحميل الملفات من المسار الحالي
-    for att in ATTACHMENTS:
-        file_path = att["name"]
-        if not os.path.exists(file_path):
-            print(f"⚠️ الملف غير موجود: {file_path}")
-            continue
-        with open(file_path, "rb") as f:
-            b64 = base64.standard_b64encode(f.read()).decode("utf-8")
-        if att["is_image"]:
-            content.append({
-                "type": "image_url",
-                "image_url": {"url": f"data:{att['type']};base64,{b64}"}
-            })
-        else:
-            # للملفات الأخرى: ارفعها عبر File API أولاً
-            print(f"📎 ارفع الملف {file_path} عبر File API ثم أرفق ID")
-    
-    payload = {"model": "gpt-4o", "messages": [{"role": "user", "content": content}], "max_tokens": 4096}
-    resp = requests.post(url, headers=headers, json=payload, timeout=120)
-    print("Status:", resp.status_code)
-    print(resp.json())
-
-send_to_openai()
-`;
-  } else if (provider.apiType === "anthropic") {
-    script += `
-# ===== Anthropic Claude =====
-def send_to_claude():
-    url = "https://api.anthropic.com/v1/messages"
-    headers = {
-        "x-api-key": API_KEY,
-        "anthropic-version": "2023-06-01",
-        "Content-Type": "application/json"
-    }
-    content = [{"type": "text", "text": f"{PROMPT}\\n\\n(Arabic: {ORIGINAL_ARABIC})"}]
-    for att in ATTACHMENTS:
-        file_path = att["name"]
-        if not os.path.exists(file_path): continue
-        with open(file_path, "rb") as f:
-            b64 = base64.standard_b64encode(f.read()).decode("utf-8")
-        media_type = att["type"] if att["type"] != "image/*" else "image/png"
-        content.append({
-            "type": "image",
-            "source": {"type": "base64", "media_type": media_type, "data": b64}
-        })
-    payload = {"model": "claude-sonnet-4-5", "max_tokens": 8000, "messages": [{"role": "user", "content": content}]}
-    resp = requests.post(url, headers=headers, json=payload, timeout=120)
-    print("Status:", resp.status_code)
-    print(resp.json())
-
-send_to_claude()
-`;
-  } else if (provider.apiType === "stability") {
-    script += `
-# ===== Stability AI (Stable Diffusion) =====
-def send_to_stability():
-    url = "https://api.stability.ai/v2beta/stable-image/edit/search-and-replace"
-    headers = {"Authorization": f"Bearer {API_KEY}", "Accept": "application/json"}
-    for att in ATTACHMENTS:
-        if not att["is_image"]: continue
-        file_path = att["name"]
-        if not os.path.exists(file_path): continue
-        with open(file_path, "rb") as f:
-            files = {"image": (file_path, f.read(), "image/png")}
-            data = {"prompt": PROMPT, "output_format": "png"}
-            resp = requests.post(url, headers=headers, files=files, data=data, timeout=120)
-            if resp.status_code == 200:
-                with open("output.png", "wb") as out:
-                    out.write(resp.content)
-                print("✅ تم الحفظ: output.png")
-            else:
-                print("Error:", resp.status_code, resp.text)
-
-send_to_stability()
-`;
-  } else if (provider.apiType === "elevenlabs") {
-    script += `
-# ===== ElevenLabs (Audio) =====
-def send_to_elevenlabs():
-    url = "https://api.elevenlabs.io/v1/text-to-speech/21m00Tcm4TlvDq8ikWAM"
-    headers = {"xi-api-key": API_KEY, "Content-Type": "application/json"}
-    payload = {
-        "text": PROMPT,
-        "model_id": "eleven_multilingual_v2",
-        "voice_settings": {"stability": 0.5, "similarity_boost": 0.75}
-    }
-    resp = requests.post(url, headers=headers, json=payload, timeout=120)
-    if resp.status_code == 200:
-        with open("output.mp3", "wb") as f:
-            f.write(resp.content)
-        print("✅ تم الحفظ: output.mp3")
-    else:
-        print("Error:", resp.status_code, resp.text)
-
-send_to_elevenlabs()
-`;
-  } else if (provider.apiType === "fal") {
-    script += `
-# ===== fal.ai (Flux, etc.) =====
-def send_to_fal():
-    # تأكد من تثبيت: pip install fal-client
-    import fal_client
-    import asyncio
-    
-    async def run():
-        image_url = None
-        for att in ATTACHMENTS:
-            if att["is_image"]:
-                image_url = att["data_url"]
-                break
-        result = await fal_client.subscribe_async(
-            "fal-ai/flux-pro/v1.1/img2img",
-            arguments={
-                "image_url": image_url,
-                "prompt": PROMPT,
-                "num_inference_steps": 28,
-                "strength": 0.85
-            }
-        )
-        print("Result:", result)
-    
-    asyncio.run(run())
-
-send_to_fal()
-`;
-  } else {
-    script += `
-# ===== إرسال عام عبر curl =====
-# المنصة ${provider.title} لا تملك API مباشر — استخدم الواجهة:
-# 1. افتح: ${provider.url}
-# 2. ارفع الملفات يدوياً
-# 3. الصق البرومت التالي:
-
-print("البرومت:")
-print(PROMPT)
-print("\\nافتح المنصة:", "${provider.url}")
-print("وارفع الملفات التالية:")
-for att in ATTACHMENTS:
-    print(f"  - {att['name']}")
-`;
-  }
-
-  script += `
-print("\\n✅ تم التنفيذ")
-`;
-
-  return script;
-}
-
-function downloadFileUploadScript() {
-  const script = buildFileUploadScript();
-  const blob = new Blob([script], { type:"text/x-python;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `send_to_${selectedProviderKey}_${Date.now()}.py`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  toast("تم تحميل سكريبت إرسال الملفات — شغّله بعد وضع الملفات بجانبه");
-}
-
-/* ============ توليد البرومت الرئيسي ============ */
-async function generateAndDispatchPrompt(openBrowserTab=false) {
-  const built = buildFullPromptText();
-  lastGeneratedPrompt = built.text;
-  $("promptOutput").textContent = built.text;
-  const copied = await copyTextToClipboard(built.text);
-  PROMPT_HISTORY = [built.rawTask, ...PROMPT_HISTORY.filter(x => x !== built.rawTask)].slice(0, 12);
-  try { localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(PROMPT_HISTORY)); } catch {}
-  renderHistory();
-
-  const skillNote = built.linkedSkill ? ` مع ربط مهارة [${built.linkedSkill.name}]` : "";
-  const attachNote = ATTACHMENTS.length ? ` و${ATTACHMENTS.length} مرفق جاهز للإرسال` : "";
-  const providerNote = ` — المنصة: ${built.provider.title}`;
-
-  if (openBrowserTab && isSafeHttpUrl(built.provider.url)) {
-    const win = window.open(built.provider.url, "_blank", "noopener,noreferrer");
-    $("dispatchNotice").innerHTML = `${copied?"✅ تم نسخ البرومت":"البرومت جاهز"}${skillNote}${attachNote}${providerNote}.`
-      + (ATTACHMENTS.length ? `<br>⚠️ <strong>ارفع الملفات (${ATTACHMENTS.map(a=>a.name).join("، ")}) يدوياً داخل ${built.provider.title}</strong> ثم الصق البرومت بـ Ctrl+V.` : "");
-  } else {
-    $("dispatchNotice").innerHTML = `${copied?"✅ تم توليد ونسخ البرومت":"تم توليد البرومت"}${skillNote}${attachNote}${providerNote}.`;
-  }
-  toast("تم توليد البرومت وأمر التشغيل بنجاح");
-}
-
-async function copyPromptAndAttachments() {
-  const built = buildFullPromptText();
-  lastGeneratedPrompt = built.text;
-  $("promptOutput").textContent = built.text;
-  const copied = await copyTextToClipboard(built.text);
-  const skillLabel = built.linkedSkill ? ` + مهارة ${built.linkedSkill.name}` : "";
-  const attachInfo = ATTACHMENTS.length ? ` + ${ATTACHMENTS.length} مرفق` : "";
-  const msg = copied
-    ? `✅ تم نسخ البرومت${skillLabel}${attachInfo}`
-    : "تعذر النسخ التلقائي — حدد النص من الصندوق وانسخه";
-  $("dispatchNotice").textContent = msg;
-  toast(msg);
-}
-
-async function openProviderWithPrompt() {
-  const currentText = lastGeneratedPrompt || buildFullPromptText().text;
-  await copyTextToClipboard(currentText);
-  const p = PROVIDERS[selectedProviderKey] || PROVIDERS.gemini;
-  if (isSafeHttpUrl(p.url)) {
-    window.open(p.url, "_blank", "noopener,noreferrer");
-    $("dispatchNotice").innerHTML = ATTACHMENTS.length
-      ? `✅ تم نسخ البرومت وفتح ${p.title} — <strong>⚠️ ارفع الملفات (${ATTACHMENTS.map(a=>a.name).join("، ")}) يدوياً داخل المحادثة ثم الصق البرومت بـ Ctrl+V.</strong>`
-      : `✅ تم نسخ البرومت وفتح ${p.title} — الصقه بـ Ctrl+V.`;
-  }
-}
-
-/* ============ المنصات ============ */
-function renderProviders() {
-  const grid = $("providerGrid"); if (!grid) return;
-  const search = ($("providerSearch").value||"").trim().toLowerCase();
-  const typeFilter = providerTypeFilter;
-
-  const entries = Object.entries(PROVIDERS).filter(([k,p]) => {
-    if (typeFilter !== "all" && p.type !== typeFilter) return false;
-    if (search && !(`${p.title} ${p.desc} ${k}`.toLowerCase().includes(search))) return false;
-    return true;
-  });
-
-  if (!entries.length) {
-    grid.innerHTML = '<div class="muted-sm">لا توجد منصات مطابقة.</div>';
-    return;
-  }
-
-  grid.innerHTML = entries.map(([k,p]) => {
-    const isSelected = k === selectedProviderKey;
-    const tagClass = TYPE_TAG_CLASS[p.type] || "txt";
-    return `
-      <div class="provider-card ${isSelected?"selected":""}" data-pkey="${escapeHtml(k)}">
-        <span class="ptype-tag ${tagClass}">${TYPE_LABELS[p.type]||""}</span>
-        <h4>${p.icon} ${escapeHtml(p.title)}</h4>
-        <small>${escapeHtml(p.desc)}</small>
-        <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
-          <button class="mini-action-btn ${isSelected?"success":"secondary"}" data-open="${escapeHtml(k)}">${isSelected?"✓ مختارة":"فتح ↗"}</button>
-          ${p.supportsFiles?'<span style="font-size:10px;color:var(--accent-2)">✅ يدعم الملفات</span>':''}
-        </div>
-      </div>
-    `;
-  }).join("");
-
-  grid.querySelectorAll(".provider-card").forEach(card => {
-    card.addEventListener("click", (e) => {
-      if (e.target.closest("button")) return;
-      selectedProviderKey = card.dataset.pkey;
-      try { localStorage.setItem(STORAGE_KEYS.selectedProvider, selectedProviderKey); } catch {}
-      renderProviders();
-      toast(`تم اختيار: ${PROVIDERS[selectedProviderKey].title}`);
-    });
-  });
-  grid.querySelectorAll("[data-open]").forEach(btn => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const k = btn.dataset.open;
-      selectedProviderKey = k;
-      try { localStorage.setItem(STORAGE_KEYS.selectedProvider, k); } catch {}
-      renderProviders();
-      window.open(PROVIDERS[k].url, "_blank", "noopener,noreferrer");
-    });
-  });
-}
-
-/* ============ أدوات مساعدة ============ */
-async function copyTextToClipboard(text) {
-  if (!text) return false;
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    try { await navigator.clipboard.writeText(text); return true; } catch {}
-  }
-  try {
-    const helper = document.createElement("textarea");
-    helper.value = text; helper.setAttribute("readonly","");
-    helper.style.position = "fixed"; helper.style.opacity = "0";
-    document.body.appendChild(helper); helper.select();
-    const ok = document.execCommand("copy");
-    document.body.removeChild(helper);
-    return Boolean(ok);
-  } catch { return false; }
-}
-
-function downloadSkillInstallerBat(skill) {
-  const target = skill || getLinkedSkill();
-  if (!target) { toast("اختر مهارة أولاً"); return; }
-  const slug = target.name.toLowerCase().replace(/[^a-z0-9_-]+/g,"-").replace(/^-+|-+$/g,"") || "linked-skill";
-  const batContent = [
-    "@echo off","chcp 65001 >nul",
-    `echo ==========================================`,
-    `echo Auto-Installing Skill: ${target.name}`,
-    `echo Repository: ${target.repo}`,
-    `echo ==========================================`,
-    `if not exist "%USERPROFILE%\\.claude\\skills" mkdir "%USERPROFILE%\\.claude\\skills"`,
-    `if not exist "%USERPROFILE%\\.gemini\\skills" mkdir "%USERPROFILE%\\.gemini\\skills"`,
-    `if not exist "%USERPROFILE%\\.config\\opencode\\skills" mkdir "%USERPROFILE%\\.config\\opencode\\skills"`,
-    target.install_cmd,
-    `echo.`,
-    `echo Done! Skill "${target.name}" (${slug}) is ready.`,
-    `pause`
-  ].join("\r\n");
-  const blob = new Blob([batContent], { type:"application/bat;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a"); a.href = url;
-  a.download = `install_${slug}.bat`; a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  toast(`تم تحميل سكربت التثبيت: install_${slug}.bat`);
-}
-
-async function autoInstallSkill(skill) {
-  const target = skill || getLinkedSkill();
-  if (!target) { toast("اختر مهارة أولاً"); return; }
-  const slug = target.name.toLowerCase().replace(/[^a-z0-9_-]+/g,"-").replace(/^-+|-+$/g,"") || "linked-skill";
-  const installPrompt = `Install and sync skill "${target.name}" (${slug}) from ${target.repo} using command: ${target.install_cmd}`;
-  $("localAgentPrompt").value = installPrompt;
-  const logBox = $("localAgentLog");
-  logBox.textContent = `جاري محاولة التثبيت الأوتوماتيك لمهارة "${target.name}" عبر الوكيل المحلي (127.0.0.1:8787)...`;
-  try {
-    const res = await fetch("http://127.0.0.1:8787/api/execute", {
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({ action:"install_skill", skill_name:target.name, skill_slug:slug, repo:target.repo, install_cmd:target.install_cmd, prompt:installPrompt })
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    logBox.textContent = JSON.stringify(data, null, 2);
-    switchTab("cliTab");
-    toast(`تم إرسال طلب التثبيت لمهارة ${target.name}`);
-  } catch {
-    await copyTextToClipboard(buildSkillExecutionCommand(target));
-    logBox.textContent = [
-      `الوكيل المحلي (127.0.0.1:8787) غير مشغّل حالياً.`,
-      `تم نسخ أوامر التثبيت للحافظة تلقائياً، وسيتم تحميل ملف التثبيت التلقائي:`,
-      ``, buildSkillExecutionCommand(target)
-    ].join("\n");
-    downloadSkillInstallerBat(target);
-    switchTab("cliTab");
-  }
-}
-
-function renderHistory() {
-  const box = $("historyList"); if (!box) return;
-  if (!PROMPT_HISTORY.length) { box.innerHTML = '<div class="muted-sm">لا يوجد سجل محفوظ بعد.</div>'; return; }
-  box.innerHTML = PROMPT_HISTORY.map((item, idx) =>
-    `<button type="button" class="history-item" title="${escapeHtml(item)}" data-idx="${idx}">${escapeHtml(item)}</button>`
-  ).join("");
-  box.querySelectorAll(".history-item").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const i = Number(btn.dataset.idx);
-      if (!Number.isNaN(i) && PROMPT_HISTORY[i]) {
-        $("taskInput").value = PROMPT_HISTORY[i];
-        toast("تم استرجاع الأمر");
+  document.querySelectorAll(".helper-toc-item").forEach(item=>{
+    item.addEventListener("click",()=>{
+      const targetId=item.dataset.scroll;
+      const target=document.getElementById(targetId);
+      if(target){
+        // فتح القسم
+        if(!target.classList.contains("open"))target.classList.add("open");
+        // التمرير إليه
+        setTimeout(()=>{
+          target.scrollIntoView({behavior:"smooth",block:"start"});
+        },100);
+        toast(`📖 ${target.querySelector(".acc-title").textContent}`);
       }
     });
   });
 }
 
-function buildSummaryText(dKey, newlyAdded, totalMatched) {
-  const domainAr = DOMAIN_LABELS[dKey] || DOMAIN_LABELS.all;
-  const linked = getLinkedSkill();
-  const topNames = (newlyAdded.length ? newlyAdded : PLUGINS.filter(p => dKey==="all" || p.category===dKey).slice(0,4))
-    .slice(0,4).map(p => `- ${p.name} (${p.repo})`);
-  return [
-    `الملخص التلقائي للمجال: ${domainAr}`,
-    `المهارة المربوطة: ${linked?linked.name:"تلقائي"}`,
-    `الإجمالي: ${PLUGINS.length} | المطابقة: ${totalMatched} | الجديدة: ${newlyAdded.length}`,
-    newlyAdded.length ? `أحدث الإضافات:` : `أبرز الإضافات:`,
-    ...topNames,
-    `المنصات المتاحة: ${Object.keys(PROVIDERS).length} منصة (نصوص، صور، فيديو، صوت، 3D)`
-  ].join("\n");
-}
+async function init(){
+  try{const savedTheme=localStorage.getItem(STORAGE_KEYS.theme);if(savedTheme==="light")document.documentElement.setAttribute("data-theme","light");}catch{}
+  try{$("apiKeyInput").value=localStorage.getItem("eltawfer_ai_key")||"";}catch{}
+  $("apiKeyInput").addEventListener("change",()=>{const v=$("apiKeyInput").value.trim();try{v?localStorage.setItem("eltawfer_ai_key",v):localStorage.removeItem("eltawfer_ai_key");}catch{}});
 
-async function runAutoPluginUpdate(showToast) {
-  const dKey = $("domainSelect").value;
-  const q = encodeURIComponent(DOMAIN_QUERIES[dKey] || DOMAIN_QUERIES.all);
-  const newlyAdded = [];
-  let totalMatched = 0;
-  try {
-    const resp = await fetch(`https://api.github.com/search/repositories?q=${q}&sort=updated&order=desc&per_page=6`);
-    if (resp.ok) {
-      const data = await resp.json();
-      const repos = Array.isArray(data.items) ? data.items : [];
-      totalMatched = repos.length;
-      const existingUrls = new Set(PLUGINS.map(x => x.repo));
-      for (const r of repos) {
-        const entry = normalizePluginRecord({
-          name: r.full_name, repo: r.html_url,
-          category: dKey==="all"?"software":dKey,
-          domain_label: DOMAIN_LABELS[dKey]||"برمجيات وتطوير تطبيقات",
-          status: `مفتوح المصدر (★ ${Number(r.stargazers_count||0)})`,
-          safety_note: r.description || "مستودع مفتوح على GitHub — راجع الترخيص.",
-          favorite: false
-        });
-        if (entry && !existingUrls.has(entry.repo)) {
-          PLUGINS.unshift(entry); existingUrls.add(entry.repo); newlyAdded.push(entry);
-        }
-      }
-    }
-  } catch {}
-  updateLinkedSkillSelector();
-  const summary = buildSummaryText(dKey, newlyAdded, totalMatched);
-  $("tabAddedSkillBox").value = summary;
-  persistPlugins(); renderPlugins();
-  if (showToast) toast("تم تحديث البحث والملخص");
-}
+  try{const res=await fetch("./verified_plugins.json");if(res.ok){const loaded=await res.json();if(Array.isArray(loaded)&&loaded.length){const cleaned=loaded.map(normalizePluginRecord).filter(Boolean);if(cleaned.length)DEFAULT_PLUGINS=cleaned;}}}catch{}
 
-function renderPlugins() {
-  const dKey = $("domainSelect").value;
-  const q = ($("searchPlugin").value||"").trim().toLowerCase();
-  const sort = $("sortPlugin").value;
-  let filtered = PLUGINS.filter(item => {
-    const matchDomain = (dKey==="all") || (item.category===dKey);
-    const matchFav = !onlyFavorites || Boolean(item.favorite);
-    const matchSearch = !q || JSON.stringify(item).toLowerCase().includes(q);
-    return matchDomain && matchFav && matchSearch;
-  });
-  if (sort==="name") filtered.sort((a,b) => a.name.localeCompare(b.name,"ar"));
-  else if (sort==="category") filtered.sort((a,b) => (a.domain_label||"").localeCompare(b.domain_label||"","ar"));
-  else if (sort==="status") filtered.sort((a,b) => (a.status||"").localeCompare(b.status||"","ar"));
+  let loadedSaved=[];
+  try{const saved=localStorage.getItem(STORAGE_KEYS.plugins);if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed))loadedSaved=parsed.map(normalizePluginRecord).filter(Boolean);}}catch{}
+  PLUGINS=loadedSaved.length?loadedSaved:DEFAULT_PLUGINS.map(normalizePluginRecord).filter(Boolean);
 
-  $("pluginsCount").textContent = filtered.length;
-  $("statTotal").textContent = PLUGINS.length;
-  $("statSafe").textContent = PLUGINS.filter(p => /رسمي|مختبر/i.test(p.status||"")).length;
-  $("statOpen").textContent = PLUGINS.filter(p => /مفتوح/i.test(p.status||"")).length;
-  $("statFavs").textContent = PLUGINS.filter(p => Boolean(p.favorite)).length;
-  $("statDomains").textContent = new Set(PLUGINS.map(p => p.category)).size;
+  try{selectedSkillRepo=localStorage.getItem(STORAGE_KEYS.linkedSkill)||"";}catch{}
+  try{selectedProviderKey=localStorage.getItem(STORAGE_KEYS.selectedProvider)||"gemini";}catch{}
+  if(!PROVIDERS[selectedProviderKey])selectedProviderKey="gemini";
 
-  const grid = $("pluginsGrid");
-  if (!filtered.length) { grid.innerHTML = '<div class="muted-sm">لا توجد عناصر مطابقة.</div>'; return; }
-  grid.innerHTML = filtered.map(item => {
-    const isLinked = item.repo === selectedSkillRepo;
-    return `
-      <div class="plugin-card ${isLinked?"linked-active":""}">
-        <div>
-          <div class="card-top-row">
-            <div>
-              <span class="tag">${escapeHtml(item.domain_label||item.category)}</span>
-              <span class="tag safe">${escapeHtml(item.status||"مجاني ومفتوح ومختبر")}</span>
-            </div>
-            <button type="button" class="fav-btn ${item.favorite?"active":""}" title="المفضلة" data-fav="${escapeHtml(item.repo)}">★</button>
-          </div>
-          <h3 style="margin:10px 0 6px;font-size:15.5px">${escapeHtml(item.name)}</h3>
-          <p style="margin:0 0 8px;font-size:12.5px;line-height:1.6;opacity:.85">${escapeHtml(item.safety_note||"")}</p>
-          <div class="card-cmd-preview" title="أمر التثبيت">${escapeHtml(item.install_cmd)}</div>
-        </div>
-        <div class="card-actions-bar">
-          <button type="button" class="success mini-action-btn" data-bind-repo="${escapeHtml(item.repo)}">${isLinked?"✓ مربوطة":"🔗 ربط بالبرومت"}</button>
-          <button type="button" class="warn mini-action-btn" data-auto-install="${escapeHtml(item.repo)}">🚀 تثبيت أوتوماتيك</button>
-        </div>
-        <div class="card-footer">
-          <a href="${escapeHtml(item.repo)}" target="_blank" rel="noopener noreferrer">فتح الرابط ↗</a>
-          <button type="button" class="del-btn" data-del="${escapeHtml(item.repo)}">حذف</button>
-        </div>
-      </div>
-    `;
-  }).join("");
-
-  grid.querySelectorAll("[data-bind-repo]").forEach(btn => {
-    btn.addEventListener("click", () => bindSkillByRepo(btn.dataset.bindRepo, true));
-  });
-  grid.querySelectorAll("[data-auto-install]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const target = PLUGINS.find(p => p.repo === btn.dataset.autoInstall);
-      if (target) { bindSkillByRepo(target.repo, false); autoInstallSkill(target); }
-    });
-  });
-  grid.querySelectorAll(".fav-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const target = PLUGINS.find(p => p.repo === btn.dataset.fav);
-      if (target) { target.favorite = !target.favorite; persistPlugins(); renderPlugins(); }
-    });
-  });
-  grid.querySelectorAll(".del-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      PLUGINS = PLUGINS.filter(p => p.repo !== btn.dataset.del);
-      if (selectedSkillRepo === btn.dataset.del) selectedSkillRepo = "";
-      persistPlugins(); updateLinkedSkillSelector(); renderPlugins();
-      toast("تم حذف العنصر");
-    });
-  });
-}
-
-function persistPlugins() {
-  try { localStorage.setItem(STORAGE_KEYS.plugins, JSON.stringify(PLUGINS)); } catch {}
-}
-
-function saveNewPlugin() {
-  const name = $("newName").value.trim();
-  const repo = $("newRepo").value.trim();
-  if (!name || !repo) { toast("الاسم والرابط مطلوبان"); return; }
-  if (!isSafeHttpUrl(repo)) { toast("يجب أن يبدأ الرابط بـ https:// أو http://"); return; }
-  const cat = $("newCategory").value;
-  const entry = normalizePluginRecord({
-    name, repo, category: cat,
-    domain_label: DOMAIN_LABELS[cat]||"برمجيات وتطوير تطبيقات",
-    install_cmd: $("newInstallCmd").value.trim(),
-    status: $("newStatus").value.trim() || "مضاف يدوياً",
-    safety_note: $("newSafety").value.trim() || "أضيف يدوياً بواسطة المستخدم.",
-    favorite: false
-  });
-  if (!entry) { toast("تعذر حفظ العنصر"); return; }
-  PLUGINS.unshift(entry); selectedSkillRepo = entry.repo;
-  persistPlugins(); updateLinkedSkillSelector(); renderPlugins();
-  $("addModal").classList.remove("open");
-  ["newName","newRepo","newInstallCmd","newStatus","newSafety"].forEach(id => $(id).value = "");
-  toast("تمت إضافة المهارة وربطها بالبرومت");
-}
-
-function exportPlugins() {
-  const blob = new Blob([JSON.stringify(PLUGINS, null, 2)], { type:"application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a"); a.href = url;
-  a.download = `plugins_${Date.now()}.json`; a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  toast("تم تصدير الملف");
-}
-
-function importPlugins(ev) {
-  const file = ev.target.files[0]; if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    try {
-      const arr = JSON.parse(e.target.result);
-      if (!Array.isArray(arr)) throw new Error("صيغة غير صحيحة");
-      const existing = new Set(PLUGINS.map(p => p.repo));
-      let added = 0;
-      arr.forEach(raw => {
-        const p = normalizePluginRecord(raw);
-        if (p && !existing.has(p.repo)) { PLUGINS.push(p); existing.add(p.repo); added++; }
-      });
-      persistPlugins(); updateLinkedSkillSelector(); renderPlugins();
-      toast(`تم استيراد ${added} عنصر`);
-    } catch { toast("ملف JSON غير صالح"); }
-  };
-  reader.readAsText(file);
-  ev.target.value = "";
-}
-
-async function sendToLocalAgent() {
-  const prompt = $("localAgentPrompt").value.trim();
-  const logBox = $("localAgentLog");
-  if (!prompt) return;
-  logBox.textContent = "جاري الإرسال إلى http://127.0.0.1:8787 ...";
-  try {
-    const res = await fetch("http://127.0.0.1:8787/api/execute", {
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({ prompt })
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    logBox.textContent = JSON.stringify(data, null, 2);
-    toast("تم إرسال الطلب للوكيل المحلي");
-  } catch {
-    logBox.textContent = "تعذر الاتصال — تأكد من تشغيل web_agent_portal.py محلياً على المنفذ 8787 أو استخدم ملف التثبيت (.bat).";
-    toast("فشل الاتصال بالوكيل المحلي");
-  }
-}
-
-function switchTab(tabId) {
-  if (!$(tabId)) return;
-  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-  $(tabId).classList.add("active");
-  const activeBtn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
-  if (activeBtn) activeBtn.classList.add("active");
-  if (tabId === "pluginsTab") renderPlugins();
-  if (tabId === "providersTab") renderProviders();
-}
-
-/* ============ التهيئة ============ */
-async function init() {
-  try {
-    const savedTheme = localStorage.getItem(STORAGE_KEYS.theme);
-    if (savedTheme === "light") document.documentElement.setAttribute("data-theme","light");
-  } catch {}
-  try { $("apiKeyInput").value = localStorage.getItem("eltawfer_ai_key") || ""; } catch {}
-  $("apiKeyInput").addEventListener("change", () => {
-    const v = $("apiKeyInput").value.trim();
-    try { v ? localStorage.setItem("eltawfer_ai_key", v) : localStorage.removeItem("eltawfer_ai_key"); } catch {}
-  });
-
-  try {
-    const res = await fetch("./verified_plugins.json");
-    if (res.ok) {
-      const loaded = await res.json();
-      if (Array.isArray(loaded) && loaded.length) {
-        const cleaned = loaded.map(normalizePluginRecord).filter(Boolean);
-        if (cleaned.length) DEFAULT_PLUGINS = cleaned;
-      }
-    }
-  } catch {}
-
-  let loadedSaved = [];
-  try {
-    const saved = localStorage.getItem(STORAGE_KEYS.plugins);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed)) loadedSaved = parsed.map(normalizePluginRecord).filter(Boolean);
-    }
-  } catch {}
-  PLUGINS = loadedSaved.length ? loadedSaved : DEFAULT_PLUGINS.map(normalizePluginRecord).filter(Boolean);
-
-  try { selectedSkillRepo = localStorage.getItem(STORAGE_KEYS.linkedSkill) || ""; } catch {}
-  try { selectedProviderKey = localStorage.getItem(STORAGE_KEYS.selectedProvider) || "gemini"; } catch {}
-  if (!PROVIDERS[selectedProviderKey]) selectedProviderKey = "gemini";
-
-  try {
-    const hist = JSON.parse(localStorage.getItem(STORAGE_KEYS.history) || "[]");
-    if (Array.isArray(hist)) PROMPT_HISTORY = hist.map(x => String(x||"").trim()).filter(Boolean);
-  } catch { PROMPT_HISTORY = []; }
+  try{const hist=JSON.parse(localStorage.getItem(STORAGE_KEYS.history)||"[]");if(Array.isArray(hist))PROMPT_HISTORY=hist.map(x=>String(x||"").trim()).filter(Boolean);}catch{PROMPT_HISTORY=[];}
 
   bindEvents();
   updateLinkedSkillSelector();
@@ -1531,121 +1592,56 @@ async function init() {
   renderAttachments();
   renderPlugins();
   renderProviders();
+  initHelperAccordion();
   await runAutoPluginUpdate(false);
 }
 
-function bindEvents() {
-  $("themeToggle").addEventListener("click", () => {
-    const cur = document.documentElement.getAttribute("data-theme");
-    const next = cur === "light" ? "" : "light";
-    if (next) document.documentElement.setAttribute("data-theme","light");
-    else document.documentElement.removeAttribute("data-theme");
-    try { localStorage.setItem(STORAGE_KEYS.theme, next||"dark"); } catch {}
-  });
-  document.querySelectorAll(".tab-btn").forEach(btn => {
-    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-  });
-  $("linkedSkillSelect").addEventListener("change", () => {
-    selectedSkillRepo = $("linkedSkillSelect").value;
-    try { localStorage.setItem(STORAGE_KEYS.linkedSkill, selectedSkillRepo); } catch {}
-    renderLinkedSkillMeta(); renderPlugins();
-  });
-  $("copySkillRunCmdBtn").addEventListener("click", async () => {
-    const skill = getLinkedSkill();
-    if (!skill) { toast("اختر مهارة أولاً"); return; }
-    const cmd = buildSkillExecutionCommand(skill);
-    const ok = await copyTextToClipboard(cmd);
-    toast(ok ? `تم نسخ أمر تثبيت ${skill.name}` : "تعذر النسخ");
-  });
-  $("autoInstallSkillBtn").addEventListener("click", () => autoInstallSkill(getLinkedSkill()));
-  $("downloadInstallerBtn").addEventListener("click", () => downloadSkillInstallerBat(getLinkedSkill()));
-  $("downloadInstallerBtn2").addEventListener("click", () => downloadSkillInstallerBat(getLinkedSkill()));
+function bindEvents(){
+  $("themeToggle").addEventListener("click",()=>{const cur=document.documentElement.getAttribute("data-theme");const next=cur==="light"?"":"light";if(next)document.documentElement.setAttribute("data-theme","light");else document.documentElement.removeAttribute("data-theme");try{localStorage.setItem(STORAGE_KEYS.theme,next||"dark");}catch{}});
+  document.querySelectorAll(".tab-btn").forEach(btn=>{btn.addEventListener("click",()=>switchTab(btn.dataset.tab));});
+  $("linkedSkillSelect").addEventListener("change",()=>{selectedSkillRepo=$("linkedSkillSelect").value;try{localStorage.setItem(STORAGE_KEYS.linkedSkill,selectedSkillRepo);}catch{}renderLinkedSkillMeta();renderPlugins();});
+  $("copySkillRunCmdBtn").addEventListener("click",async()=>{const skill=getLinkedSkill();if(!skill){toast("اختر مهارة أولاً");return;}const cmd=buildSkillExecutionCommand(skill);const ok=await copyTextToClipboard(cmd);toast(ok?`تم نسخ أمر تثبيت ${skill.name}`:"تعذر النسخ");});
+  $("autoInstallSkillBtn").addEventListener("click",()=>autoInstallSkill(getLinkedSkill()));
+  $("downloadInstallerBtn").addEventListener("click",()=>downloadSkillInstallerBat(getLinkedSkill()));
+  $("downloadInstallerBtn2").addEventListener("click",()=>downloadSkillInstallerBat(getLinkedSkill()));
 
-  document.querySelectorAll(".preset-chip").forEach(chip => {
-    chip.addEventListener("click", () => {
-      $("taskInput").value = chip.dataset.preset || "";
-      $("taskInput").focus();
-      toast("تم تطبيق القالب السريع");
-    });
-  });
+  document.querySelectorAll(".preset-chip").forEach(chip=>{chip.addEventListener("click",()=>{$("taskInput").value=chip.dataset.preset||"";$("taskInput").focus();toast("تم تطبيق القالب السريع");});});
 
-  $("taskInput").addEventListener("keydown", (e) => {
-    if (e.ctrlKey && e.key === "Enter") generateAndDispatchPrompt(false);
-  });
-  $("imageAttachInput").addEventListener("change", (e) => {
-    handleFilesAdded(e.target.files, true); e.target.value = "";
-  });
-  $("multiAttachInput").addEventListener("change", (e) => {
-    handleFilesAdded(e.target.files, false); e.target.value = "";
-  });
-  $("clearAttachmentsBtn").addEventListener("click", clearAllAttachments);
-  $("clearHistoryBtn").addEventListener("click", () => {
-    PROMPT_HISTORY = [];
-    try { localStorage.removeItem(STORAGE_KEYS.history); } catch {}
-    renderHistory(); toast("تم مسح سجل الأوامر");
-  });
+  $("taskInput").addEventListener("keydown",(e)=>{if(e.ctrlKey&&e.key==="Enter")generateAndDispatchPrompt(false);});
+  $("imageAttachInput").addEventListener("change",(e)=>{handleFilesAdded(e.target.files,true);e.target.value="";});
+  $("multiAttachInput").addEventListener("change",(e)=>{handleFilesAdded(e.target.files,false);e.target.value="";});
+  $("clearAttachmentsBtn").addEventListener("click",clearAllAttachments);
+  $("clearHistoryBtn").addEventListener("click",()=>{PROMPT_HISTORY=[];try{localStorage.removeItem(STORAGE_KEYS.history);}catch{}renderHistory();toast("تم مسح سجل الأوامر");});
 
-  $("domainSelect").addEventListener("change", async () => {
-    updateLinkedSkillSelector(); renderPlugins(); await runAutoPluginUpdate(false);
-  });
-  $("providerTypeSelect").addEventListener("change", () => {
-    providerTypeFilter = $("providerTypeSelect").value;
-    // مزامنة مع أزرار التبويب
-    document.querySelectorAll("#providerTypeTabs .ptype-btn").forEach(b => {
-      b.classList.toggle("active", b.dataset.ptype === providerTypeFilter);
-    });
-    renderProviders();
-  });
-  $("providerSearch").addEventListener("input", renderProviders);
+  $("domainSelect").addEventListener("change",async()=>{updateLinkedSkillSelector();renderPlugins();await runAutoPluginUpdate(false);});
+  $("providerTypeSelect").addEventListener("change",()=>{providerTypeFilter=$("providerTypeSelect").value;document.querySelectorAll("#providerTypeTabs .ptype-btn").forEach(b=>{b.classList.toggle("active",b.dataset.ptype===providerTypeFilter);});renderProviders();});
+  $("providerSearch").addEventListener("input",renderProviders);
 
-  document.querySelectorAll("#providerTypeTabs .ptype-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      providerTypeFilter = btn.dataset.ptype;
-      document.querySelectorAll("#providerTypeTabs .ptype-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      $("providerTypeSelect").value = providerTypeFilter;
-      renderProviders();
-    });
-  });
+  document.querySelectorAll("#providerTypeTabs .ptype-btn").forEach(btn=>{btn.addEventListener("click",()=>{providerTypeFilter=btn.dataset.ptype;document.querySelectorAll("#providerTypeTabs .ptype-btn").forEach(b=>b.classList.remove("active"));btn.classList.add("active");$("providerTypeSelect").value=providerTypeFilter;renderProviders();});});
 
-  $("searchPlugin").addEventListener("input", renderPlugins);
-  $("sortPlugin").addEventListener("change", renderPlugins);
-  $("favFilterBtn").addEventListener("click", () => {
-    onlyFavorites = !onlyFavorites;
-    $("favFilterBtn").classList.toggle("active-filter", onlyFavorites);
-    renderPlugins();
-  });
+  $("searchPlugin").addEventListener("input",renderPlugins);
+  $("sortPlugin").addEventListener("change",renderPlugins);
+  $("favFilterBtn").addEventListener("click",()=>{onlyFavorites=!onlyFavorites;$("favFilterBtn").classList.toggle("active-filter",onlyFavorites);renderPlugins();});
 
-  $("generateBtn").addEventListener("click", () => generateAndDispatchPrompt(false));
-  $("copyPromptWithAttachBtn").addEventListener("click", copyPromptAndAttachments);
-  $("generateFileScriptBtn").addEventListener("click", () => {
-    if (!ATTACHMENTS.length) { toast("أضف ملفات أولاً لتوليد سكريبت الإرسال"); return; }
-    downloadFileUploadScript();
-  });
-  $("openTabBtn").addEventListener("click", openProviderWithPrompt);
+  $("generateBtn").addEventListener("click",()=>generateAndDispatchPrompt(false));
+  $("copyPromptWithAttachBtn").addEventListener("click",copyPromptAndAttachments);
+  $("generateFileScriptBtn").addEventListener("click",()=>{if(!ATTACHMENTS.length){toast("أضف ملفات أولاً لتوليد سكريبت الإرسال");return;}downloadFileUploadScript();});
+  $("openTabBtn").addEventListener("click",openProviderWithPrompt);
 
-  $("refreshPluginsBtn").addEventListener("click", () => runAutoPluginUpdate(true));
-  $("refreshPluginsBtn2").addEventListener("click", () => runAutoPluginUpdate(true));
-  $("openAddModalBtn").addEventListener("click", () => $("addModal").classList.add("open"));
-  $("closeModalBtn").addEventListener("click", () => $("addModal").classList.remove("open"));
-  $("cancelNewPluginBtn").addEventListener("click", () => $("addModal").classList.remove("open"));
-  $("addModal").addEventListener("click", (e) => { if (e.target === $("addModal")) $("addModal").classList.remove("open"); });
-  $("saveNewPluginBtn").addEventListener("click", saveNewPlugin);
-  $("exportPluginsBtn").addEventListener("click", exportPlugins);
-  $("importPluginsInput").addEventListener("change", importPlugins);
-  $("resetDefaultsBtn").addEventListener("click", () => {
-    PLUGINS = DEFAULT_PLUGINS.map(normalizePluginRecord).filter(Boolean);
-    persistPlugins(); updateLinkedSkillSelector(); renderPlugins();
-    toast("تمت استعادة القائمة الافتراضية");
-  });
-  $("sendLocalAgentBtn").addEventListener("click", sendToLocalAgent);
+  $("refreshPluginsBtn").addEventListener("click",()=>runAutoPluginUpdate(true));
+  $("refreshPluginsBtn2").addEventListener("click",()=>runAutoPluginUpdate(true));
+  $("openAddModalBtn").addEventListener("click",()=>$("addModal").classList.add("open"));
+  $("closeModalBtn").addEventListener("click",()=>$("addModal").classList.remove("open"));
+  $("cancelNewPluginBtn").addEventListener("click",()=>$("addModal").classList.remove("open"));
+  $("addModal").addEventListener("click",(e)=>{if(e.target===$("addModal"))$("addModal").classList.remove("open");});
+  $("saveNewPluginBtn").addEventListener("click",saveNewPlugin);
+  $("exportPluginsBtn").addEventListener("click",exportPlugins);
+  $("importPluginsInput").addEventListener("change",importPlugins);
+  $("resetDefaultsBtn").addEventListener("click",()=>{PLUGINS=DEFAULT_PLUGINS.map(normalizePluginRecord).filter(Boolean);persistPlugins();updateLinkedSkillSelector();renderPlugins();toast("تمت استعادة القائمة الافتراضية");});
+  $("sendLocalAgentBtn").addEventListener("click",sendToLocalAgent);
 }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", init);
-} else {
-  init();
-}
+if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",init);}else{init();}
 </script>
 </body>
 </html>
