@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ذكاء اصطناعي لمكتبة التوفير</title>
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="header-top">
+        <h1>ذكاء اصطناعي لمكتبة التوفير</h1>
+        <div class="header-actions">
+          <span class="badge-live">● متصل</span>
+          <button id="themeToggle" class="icon-btn" title="تبديل المظهر">🌓</button>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div>
+          <label for="providerSelect">اختر منصة الذكاء الاصطناعي (تُفتح تلقائياً)</label>
+          <select id="providerSelect"></select>
+        </div>
+
+        <div>
+          <label for="domainSelect">اختر التخصص / المجال</label>
+          <select id="domainSelect">
+            <option value="all">جميع المجالات</option>
+            <option value="graphics">جرافيك وتصميم وطباعة</option>
+            <option value="software">برمجيات وتطوير تطبيقات</option>
+            <option value="webdev">عمل صفحات إنترنت وتطوير ويب</option>
+            <option value="video">إنتاج فيديو وصناعة محتوى</option>
+            <option value="motion">موشن جرافيك وأنيميشن</option>
+            <option value="writing">كتابة ومحتوى</option>
+            <option value="data">بيانات وتحليل</option>
+            <option value="automation">أتمتة ووكلاء</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="apiKeyInput">مفتاح API اختياري (يُحفظ محلياً فقط)</label>
+          <input id="apiKeyInput" type="password" placeholder="localStorage على جهازك فقط" />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="chatTab">💬 الشات والأوامر</button>
+        <button class="tab-btn" data-tab="pluginsTab">🧩 المهارات والإضافات</button>
+        <button class="tab-btn" data-tab="cliTab">🖥️ أدوات CLI والوكيل المحلي</button>
+      </div>
+
+      <!-- تبويب الشات -->
+      <section id="chatTab" class="tab-panel active">
+        <div class="grid-2">
+          <div class="card">
+            <h2>توليد الأمر وإرساله تلقائياً</h2>
+            <p class="muted-sm">المنصة النشطة: <strong id="activeProviderLabel" class="accent"></strong></p>
+
+            <div class="presets-row" title="قوالب سريعة للمهام الشائعة">
+              <button type="button" class="preset-chip" data-preset="صمّم بوستر عرض طباعة 50×70 سم بدقة 300 DPI بألوان متناسقة ووضوح عالٍ للطباعة التجارية.">🎨 بوستر طباعة 300 DPI</button>
+              <button type="button" class="preset-chip" data-preset="أنشئ صفحة ويب متجاوبة حديثة تعرض المنتجات والعروض مع سرعة تحميل عالية وتوافق كامل مع الجوال.">🌐 صفحة ويب متجاوبة</button>
+              <button type="button" class="preset-chip" data-preset="اكتب سكربت بايثون نظيف وموثّق لأتمتة معالجة الملفات والتحقق من الأخطاء تلقائياً.">🐍 سكربت أتمتة Python</button>
+              <button type="button" class="preset-chip" data-preset="اقترح سيناريو ومشاهد فيديو أو موشن جرافيك مع أوامر برمجية مفتوحة المصدر للتنفيذ.">🎬 سيناريو فيديو وموشن</button>
+            </div>
+
+            <label for="taskInput">اكتب طلبك بلغة بسيطة (اختصار: Ctrl + Enter للتوليد والإرسال)</label>
+            <textarea id="taskInput" placeholder="مثال: صمّم بوستر عرض طباعة 50×70 سم بدقة 300 DPI..."></textarea>
+            <div class="btn-row">
+              <button class="success" id="generateBtn">⚡ توليد الأمر وإرساله</button>
+              <button class="secondary" id="openTabBtn">فتح المنصة في نافذة جديدة</button>
+            </div>
+            <div id="dispatchNotice" class="notice"></div>
+            <div id="promptOutput" class="output-box">جاهز لتوليد الأمر...</div>
+
+            <div class="history-box">
+              <div class="history-head">
+                <small class="muted-sm">سجل آخر الأوامر المولّدة (انقر لإعادة التحميل)</small>
+                <button type="button" class="link-btn" id="clearHistoryBtn">مسح السجل</button>
+              </div>
+              <div id="historyList" class="history-list"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>آخر مهارة / إضافة تمت إضافتها</h3>
+            <label for="addedSkillBox">سجل الإضافات التلقائية</label>
+            <textarea id="addedSkillBox" readonly class="readonly-box"></textarea>
+            <div class="btn-row">
+              <button class="warn" id="refreshPluginsBtn">🔄 تحديث فوري</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="chat-embed-box">
+            <div class="chat-embed-head">
+              <span>نافذة الشات المدمجة: <strong id="embedTitle"></strong></span>
+              <span id="embedNote" class="muted-sm"></span>
+            </div>
+            <iframe id="chatIframe" class="chat-frame" src="about:blank"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+          </div>
+        </div>
+      </section>
+
+      <!-- تبويب المهارات -->
+      <section id="pluginsTab" class="tab-panel">
+        <div class="card">
+          <div class="plugins-toolbar">
+            <div>
+              <h2>المهارات والإضافات (<span id="pluginsCount">0</span>)</h2>
+              <small class="muted-sm">تحديث تلقائي عند فتح التبويب + مفضلة + إضافة يدوية + استيراد/تصدير.</small>
+            </div>
+            <div class="toolbar-actions">
+              <input id="searchPlugin" type="text" placeholder="ابحث بالاسم أو الوصف..." />
+              <select id="sortPlugin">
+                <option value="default">ترتيب افتراضي</option>
+                <option value="name">الاسم (أ-ي)</option>
+                <option value="category">المجال</option>
+                <option value="status">الحالة</option>
+              </select>
+              <button class="secondary" id="favFilterBtn" data-active="0">⭐ المفضلة فقط</button>
+              <button class="success" id="refreshPluginsBtn2">تحديث</button>
+              <button class="secondary" id="openAddModalBtn">➕ إضافة يدوية</button>
+              <button class="secondary" id="exportPluginsBtn">⬇ تصدير JSON</button>
+              <label class="file-btn">
+                ⬆ استيراد JSON
+                <input type="file" id="importPluginsInput" accept="application/json" hidden />
+              </label>
+              <button class="secondary" id="resetDefaultsBtn" title="استعادة القائمة الافتراضية">↺ استعادة الافتراضي</button>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-card"><span id="statTotal">0</span><small>إجمالي</small></div>
+            <div class="stat-card"><span id="statSafe">0</span><small>مختبرة رسمياً</small></div>
+            <div class="stat-card"><span id="statOpen">0</span><small>مفتوحة المصدر</small></div>
+            <div class="stat-card"><span id="statFavs">0</span><small>في المفضلة</small></div>
+            <div class="stat-card"><span id="statDomains">0</span><small>مجالات</small></div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <label for="tabAddedSkillBox">آخر إضافة تلقائية</label>
+            <textarea id="tabAddedSkillBox" readonly class="readonly-box"></textarea>
+          </div>
+
+          <div id="pluginsGrid" class="plugins-grid"></div>
+        </div>
+      </section>
+
+      <!-- تبويب CLI -->
+      <section id="cliTab" class="tab-panel">
+        <div class="card">
+          <h2>حالة أدوات CLI</h2>
+          <div class="cli-grid">
+            <div class="cli-box">
+              <h3>Gemini CLI</h3>
+              <p>الإعدادات: <code>~/.gemini</code></p>
+              <p>المهارات: <code>~/.gemini/skills</code></p>
+              <p class="ok">الحالة: مهيأ للمزامنة</p>
+            </div>
+            <div class="cli-box">
+              <h3>Claude Code</h3>
+              <p>الإعدادات: <code>~/.claude</code></p>
+              <p>المهارات: <code>~/.claude/skills</code></p>
+              <p class="ok">الحالة: مهيأ للمزامنة</p>
+            </div>
+            <div class="cli-box">
+              <h3>OpenCode</h3>
+              <p>الإعدادات: <code>~/.config/opencode</code></p>
+              <p>المهارات: <code>~/.config/opencode/skills</code></p>
+              <p class="ok">الحالة: مهيأ للمزامنة</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>الوكيل المحلي (127.0.0.1:8787)</h3>
+          <p class="muted-sm">شغّل <code>web_agent_portal.py</code> محلياً لإرسال الأوامر للخادم.</p>
+          <label for="localAgentPrompt">أمر للوكيل المحلي</label>
+          <textarea id="localAgentPrompt" placeholder="مثال: حدّث مهارات البرمجة وزامن مع Gemini وClaude..."></textarea>
+          <div class="btn-row">
+            <button id="sendLocalAgentBtn">إرسال للوكيل المحلي</button>
+          </div>
+          <div id="localAgentLog" class="output-box">سجل الوكيل يظهر هنا...</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    حقوق محمد عبد الحميد حسن - مكتبة التوفير عفيف
+  </footer>
+
+  <!-- نافذة إضافة مهارة يدوياً -->
+  <div id="addModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-head">
+        <h3>إضافة مهارة / إضافة جديدة</h3>
+        <button class="icon-btn" id="closeModalBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <label>الاسم *</label>
+        <input id="newName" type="text" placeholder="اسم المهارة أو الإضافة" />
+        <label>الرابط *</label>
+        <input id="newRepo" type="url" placeholder="https://github.com/..." />
+        <label>المجال</label>
+        <select id="newCategory">
+          <option value="software">برمجيات وتطوير تطبيقات</option>
+          <option value="graphics">جرافيك وتصميم وطباعة</option>
+          <option value="webdev">عمل صفحات إنترنت وتطوير ويب</option>
+          <option value="video">إنتاج فيديو وصناعة محتوى</option>
+          <option value="motion">موشن جرافيك وأنيميشن</option>
+          <option value="writing">كتابة ومحتوى</option>
+          <option value="data">بيانات وتحليل</option>
+          <option value="automation">أتمتة ووكلاء</option>
+        </select>
+        <label>الحالة</label>
+        <input id="newStatus" type="text" placeholder="مثال: مجاني ومفتوح المصدر ومختبر" />
+        <label>ملاحظة الأمان</label>
+        <textarea id="newSafety" placeholder="وصف موجز للسلامة والترخيص"></textarea>
+        <div class="btn-row">
+          <button class="success" id="saveNewPluginBtn">💾 حفظ</button>
+          <button class="secondary" id="cancelNewPluginBtn">إلغاء</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script src="./assets/app.js"></script>
+</body>
+</html>
