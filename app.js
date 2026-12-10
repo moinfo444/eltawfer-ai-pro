@@ -73,7 +73,7 @@ const ARABIC_TO_ENGLISH_PHRASES = [
 const EMBEDDED_DEFAULT_PLUGINS = [{"name": "Model Context Protocol (MCP) Servers", "repo": "https://github.com/modelcontextprotocol/servers", "category": "software", "domain_label": "برمجيات وتطوير تطبيقات", "status": "مجاني ومفتوح المصدر ومختبر رسمياً", "safety_note": "مستودع رسمي من منظومة MCP مع مراجعة مجتمعية واسعة.", "favorite": true}, {"name": "Gemini CLI", "repo": "https://github.com/google-gemini/gemini-cli", "category": "software", "domain_label": "برمجيات وتطوير تطبيقات", "status": "مجاني ومفتوح المصدر ومختبر رسمياً", "safety_note": "عميل سطر أوامر مفتوح المصدر من Google.", "favorite": true}, {"name": "Claude Code", "repo": "https://github.com/anthropics/claude-code", "category": "software", "domain_label": "برمجيات وتطوير تطبيقات", "status": "مفتوح المصدر ومختبر رسمياً", "safety_note": "أداة برمجة وكيلة من Anthropic.", "favorite": true}, {"name": "Anthropic Official Skills", "repo": "https://github.com/anthropics/skills", "category": "graphics", "domain_label": "جرافيك وتصميم وطباعة", "status": "مجاني ومفتوح المصدر ومختبر رسمياً", "safety_note": "مهارات رسمية معيارية ومختبرة.", "favorite": false}, {"name": "OpenCode", "repo": "https://github.com/sst/opencode", "category": "webdev", "domain_label": "عمل صفحات إنترنت وتطوير ويب", "status": "مجاني ومفتوح المصدر ومختبر رسمياً", "safety_note": "بيئة تطوير وكيلة مفتوحة المصدر.", "favorite": false}, {"name": "FFmpeg Multimedia Framework", "repo": "https://github.com/FFmpeg/FFmpeg", "category": "video", "domain_label": "إنتاج فيديو وصناعة محتوى", "status": "مجاني ومفتوح المصدر ومختبر على نطاق واسع", "safety_note": "معيار عالمي مفتوح لمعالجة الفيديو والصوت.", "favorite": false}, {"name": "Manim Community Animation Engine", "repo": "https://github.com/ManimCommunity/manim", "category": "motion", "domain_label": "موشن جرافيك وأنيميشن", "status": "مجاني ومفتوح المصدر ومختبر مجتمعياً", "safety_note": "مكتبة بايثون لإنتاج الرسوم المتحركة برمجياً.", "favorite": false}, {"name": "LangChain", "repo": "https://github.com/langchain-ai/langchain", "category": "automation", "domain_label": "أتمتة ووكلاء", "status": "مجاني ومفتوح المصدر ومختبر على نطاق واسع", "safety_note": "إطار بناء تطبيقات LLM والوكلاء الأذكياء.", "favorite": false}, {"name": "Pandoc", "repo": "https://github.com/jgm/pandoc", "category": "writing", "domain_label": "كتابة ومحتوى", "status": "مجاني ومفتوح المصدر ومختبر على نطاق واسع", "safety_note": "محوّل مستندات عالمي للكتابة والنشر.", "favorite": false}, {"name": "Polars", "repo": "https://github.com/pola-rs/polars", "category": "data", "domain_label": "بيانات وتحليل", "status": "مجاني ومفتوح المصدر ومختبر", "safety_note": "مكتبة تحليل بيانات سريعة بلغة Rust/Python.", "favorite": false}];
 
 const STORAGE_KEYS = {
-  plugins: "eltawfer_plugins_v6",
+  plugins: "eltawfer_plugins_v8",
   theme: "eltawfer_theme",
   history: "eltawfer_prompt_history_v1"
 };
@@ -81,6 +81,8 @@ const STORAGE_KEYS = {
 let PLUGINS = [];
 let DEFAULT_PLUGINS = [...EMBEDDED_DEFAULT_PLUGINS];
 let PROMPT_HISTORY = [];
+let ATTACHMENTS = [];
+let lastGeneratedPrompt = "";
 let onlyFavorites = false;
 
 const $ = (id) => document.getElementById(id);
@@ -133,9 +135,86 @@ function convertRequestToEnglish(rawText) {
   const asciiParts = converted.match(/[A-Za-z0-9._:/+-]+(?:\s+[A-Za-z0-9._:/+-]+)*/g) || [];
   const extracted = asciiParts.join(" ").trim();
   if (extracted) {
-    return `Fulfill the user request accurately (${extracted}). Original Arabic intent included; follow all instructions strictly.`;
+    return `Fulfill the Arabic request accurately (${extracted}). Follow all instructions strictly.`;
   }
   return "Fulfill the user's Arabic task request accurately with practical, verified free and open-source solutions.";
+}
+
+function formatBytes(bytes) {
+  if (!bytes || bytes <= 0) return "0 B";
+  const units = ["B", "KB", "MB", "GB"];
+  const idx = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+  return `${(bytes / Math.pow(1024, idx)).toFixed(idx === 0 ? 0 : 1)} ${units[idx]}`;
+}
+
+function handleFilesAdded(fileList, forceImageMode = false) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+
+  files.forEach(file => {
+    const isImg = forceImageMode || /^image\//i.test(file.type || "");
+    const item = {
+      id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+      name: file.name,
+      size: file.size,
+      type: file.type || (isImg ? "image/*" : "application/octet-stream"),
+      isImage: isImg,
+      previewUrl: ""
+    };
+
+    if (isImg && typeof URL !== "undefined" && URL.createObjectURL) {
+      try { item.previewUrl = URL.createObjectURL(file); } catch {}
+    }
+
+    ATTACHMENTS.push(item);
+  });
+
+  renderAttachments();
+  toast(`تمت إضافة ${files.length} مرفق`);
+}
+
+function renderAttachments() {
+  const box = $("attachmentsPreview");
+  if (!box) return;
+  if (!ATTACHMENTS.length) {
+    box.innerHTML = '<div class="muted-sm">لا توجد صور أو مرفقات مضافة حالياً.</div>';
+    return;
+  }
+
+  box.innerHTML = ATTACHMENTS.map(att => `
+    <div class="attach-chip">
+      ${att.isImage && att.previewUrl ? `<img src="${escapeHtml(att.previewUrl)}" alt="${escapeHtml(att.name)}" />` : `<span>${att.isImage ? "🖼️" : "📎"}</span>`}
+      <div>
+        <div><strong>${escapeHtml(att.name)}</strong></div>
+        <div class="muted-sm">${escapeHtml(formatBytes(att.size))} · ${escapeHtml(att.type)}</div>
+      </div>
+      <button type="button" class="attach-remove" title="إزالة المرفق" data-att-id="${escapeHtml(att.id)}">✕</button>
+    </div>
+  `).join("");
+
+  box.querySelectorAll(".attach-remove").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const target = ATTACHMENTS.find(a => a.id === btn.dataset.attId);
+      if (target && target.previewUrl && typeof URL !== "undefined" && URL.revokeObjectURL) {
+        try { URL.revokeObjectURL(target.previewUrl); } catch {}
+      }
+      ATTACHMENTS = ATTACHMENTS.filter(a => a.id !== btn.dataset.attId);
+      renderAttachments();
+      toast("تمت إزالة المرفق");
+    });
+  });
+}
+
+function clearAllAttachments() {
+  ATTACHMENTS.forEach(a => {
+    if (a.previewUrl && typeof URL !== "undefined" && URL.revokeObjectURL) {
+      try { URL.revokeObjectURL(a.previewUrl); } catch {}
+    }
+  });
+  ATTACHMENTS = [];
+  if ($("extraTextInput")) $("extraTextInput").value = "";
+  renderAttachments();
+  toast("تم مسح النص الإضافي والمرفقات");
 }
 
 async function init() {
@@ -168,9 +247,7 @@ async function init() {
         if (cleaned.length) DEFAULT_PLUGINS = cleaned;
       }
     }
-  } catch {
-    // استخدام النسخة المدمجة عند التعذر أو الفتح المباشر
-  }
+  } catch {}
 
   let loadedSaved = [];
   try {
@@ -191,9 +268,9 @@ async function init() {
   bindEvents();
   updateProviderLabel();
   renderHistory();
+  renderAttachments();
   renderPlugins();
 
-  // بحث تلقائي فوري عند فتح الصفحة عن كل ما هو مرتبط وجديد وإنتاج الملخص
   await runAutoPluginUpdate(false);
 }
 
@@ -219,8 +296,20 @@ function bindEvents() {
   });
 
   $("taskInput").addEventListener("keydown", (e) => {
-    if (e.ctrlKey && e.key === "Enter") generateAndDispatchPrompt();
+    if (e.ctrlKey && e.key === "Enter") generateAndDispatchPrompt(false);
   });
+
+  $("imageAttachInput").addEventListener("change", (e) => {
+    handleFilesAdded(e.target.files, true);
+    e.target.value = "";
+  });
+
+  $("multiAttachInput").addEventListener("change", (e) => {
+    handleFilesAdded(e.target.files, false);
+    e.target.value = "";
+  });
+
+  $("clearAttachmentsBtn").addEventListener("click", clearAllAttachments);
 
   $("clearHistoryBtn").addEventListener("click", () => {
     PROMPT_HISTORY = [];
@@ -243,8 +332,9 @@ function bindEvents() {
     renderPlugins();
   });
 
-  $("generateBtn").addEventListener("click", generateAndDispatchPrompt);
-  $("openTabBtn").addEventListener("click", openProviderNewTab);
+  $("generateBtn").addEventListener("click", () => generateAndDispatchPrompt(false));
+  $("copyPromptWithAttachBtn").addEventListener("click", copyPromptAndAttachments);
+  $("openTabBtn").addEventListener("click", openProviderWithPrompt);
   $("refreshPluginsBtn").addEventListener("click", () => runAutoPluginUpdate(true));
   $("refreshPluginsBtn2").addEventListener("click", () => runAutoPluginUpdate(true));
 
@@ -283,41 +373,112 @@ function updateProviderLabel() {
   $("activeProviderLabel").textContent = p.title;
 }
 
-function openProviderNewTab() {
-  const p = PROVIDERS[$("providerSelect").value] || PROVIDERS.gemini;
-  if (isSafeHttpUrl(p.url)) window.open(p.url, "_blank", "noopener,noreferrer");
+async function copyTextToClipboard(text) {
+  if (!text) return false;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {}
+  }
+  try {
+    const helper = document.createElement("textarea");
+    helper.value = text;
+    helper.setAttribute("readonly", "");
+    helper.style.position = "fixed";
+    helper.style.opacity = "0";
+    document.body.appendChild(helper);
+    helper.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(helper);
+    return Boolean(ok);
+  } catch {
+    return false;
+  }
 }
 
-function generateAndDispatchPrompt() {
+function buildFullPromptText() {
   const pKey = $("providerSelect").value;
   const dKey = $("domainSelect").value;
   const provider = PROVIDERS[pKey] || PROVIDERS.gemini;
   const rawTask = $("taskInput").value.trim() || "Execute the task with high quality using verified free and open-source tools/skills.";
+  const extraText = $("extraTextInput") ? $("extraTextInput").value.trim() : "";
   const englishTask = convertRequestToEnglish(rawTask);
   const englishDomain = DOMAIN_EN_LABELS[dKey] || DOMAIN_EN_LABELS.all;
 
-  const commandText = [
+  const lines = [
     `Target Platform: ${provider.title}`,
     `Domain: ${englishDomain} (Eltawfer Bookstore - Afif)`,
     `Task (English): ${englishTask}`,
-    `Output Language Rule: ALWAYS respond in clear, natural Arabic regardless of this English prompt.`,
-    `Constraint: Use practical solutions and rely only on known, tested free and open-source skills/plugins.`
-  ].join("\n");
+    `Source Arabic Command: ${rawTask}`
+  ];
 
-  $("promptOutput").textContent = commandText;
-  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(commandText).catch(() => {});
+  if (extraText) {
+    lines.push(`Additional Text / Context: ${extraText}`);
+  }
 
-  PROMPT_HISTORY = [rawTask, ...PROMPT_HISTORY.filter(x => x !== rawTask)].slice(0, 8);
+  if (ATTACHMENTS.length) {
+    const attSummary = ATTACHMENTS.map((a, i) =>
+      `${i + 1}. ${a.name} (${a.isImage ? "Image" : "Attachment"}, ${a.type}, ${formatBytes(a.size)})`
+    ).join(" | ");
+    lines.push(`Attached Items (${ATTACHMENTS.length}): ${attSummary}`);
+    lines.push("Attachment Handling Instruction: Remember to attach these exact files in the AI browser chat alongside this prompt.");
+  }
+
+  lines.push("Output Language Rule: ALWAYS respond in clear, natural Arabic regardless of this English prompt.");
+  lines.push("Constraint: Use practical solutions and rely only on known, tested free and open-source skills/plugins.");
+
+  return {
+    rawTask,
+    provider,
+    text: lines.join("\n")
+  };
+}
+
+async function generateAndDispatchPrompt(openBrowserTab = false) {
+  const built = buildFullPromptText();
+  lastGeneratedPrompt = built.text;
+  $("promptOutput").textContent = built.text;
+
+  const copied = await copyTextToClipboard(built.text);
+
+  PROMPT_HISTORY = [built.rawTask, ...PROMPT_HISTORY.filter(x => x !== built.rawTask)].slice(0, 8);
   try { localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(PROMPT_HISTORY)); } catch {}
   renderHistory();
 
-  if (isSafeHttpUrl(provider.url)) {
-    const win = window.open(provider.url, "_blank", "noopener,noreferrer");
+  const attachNote = ATTACHMENTS.length ? ` مع إرفاق ${ATTACHMENTS.length} ملف/صورة` : "";
+  if (openBrowserTab && isSafeHttpUrl(built.provider.url)) {
+    const win = window.open(built.provider.url, "_blank", "noopener,noreferrer");
     $("dispatchNotice").textContent = win
-      ? `تم توليد البرومت بالإنجليزية (مع إلزام الرد بالعربية) وفتح ${provider.title}.`
-      : `تم توليد البرومت ونسخه للحافظة؛ اسمح بالنوافذ المنبثقة لفتح ${provider.title}.`;
+      ? `${copied ? "تم نسخ البرومت للحافظة" : "البرومت جاهز"} وتم فتح ${built.provider.title}${attachNote} — الصق البرومت (Ctrl+V) داخل المحادثة.`
+      : `${copied ? "تم نسخ البرومت للحافظة" : "البرومت جاهز"}؛ اسمح بالنوافذ المنبثقة لفتح ${built.provider.title}${attachNote}.`;
+  } else {
+    $("dispatchNotice").textContent = `${copied ? "تم نسخ البرومت الجاهز للحافظة" : "تم توليد البرومت"} (${ATTACHMENTS.length} مرفق/صورة). اضغط "فتح منصة الذكاء الاصطناعي" للصقه مباشرة.`;
   }
+
   toast("تم توليد البرومت بالإنجليزية بنجاح");
+}
+
+async function copyPromptAndAttachments() {
+  const built = buildFullPromptText();
+  lastGeneratedPrompt = built.text;
+  $("promptOutput").textContent = built.text;
+  const copied = await copyTextToClipboard(built.text);
+  const msg = copied
+    ? `تم نسخ البرومت الكامل مع تفاصيل ${ATTACHMENTS.length} مرفق/صورة`
+    : "تعذر النسخ التلقائي — حدد النص من الصندوق وانسخه";
+  $("dispatchNotice").textContent = msg;
+  toast(msg);
+}
+
+async function openProviderWithPrompt() {
+  const currentText = lastGeneratedPrompt || buildFullPromptText().text;
+  await copyTextToClipboard(currentText);
+  const p = PROVIDERS[$("providerSelect").value] || PROVIDERS.gemini;
+  if (isSafeHttpUrl(p.url)) {
+    window.open(p.url, "_blank", "noopener,noreferrer");
+    $("dispatchNotice").textContent = `تم نسخ البرومت وفتح ${p.title} — الصقه مباشرة بـ Ctrl+V وأرفق ملفاتك إن وجدت.`;
+  }
 }
 
 function renderHistory() {
@@ -387,9 +548,7 @@ async function runAutoPluginUpdate(showToast) {
         }
       }
     }
-  } catch {
-    // يعمل تلقائياً بالبيانات المحلية عند عدم توفر اتصال بـ GitHub API
-  }
+  } catch {}
 
   const summary = buildSummaryText(dKey, newlyAdded, totalMatched);
   $("addedSkillBox").value = summary;

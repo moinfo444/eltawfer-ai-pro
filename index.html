@@ -57,24 +57,48 @@
       <section id="chatTab" class="tab-panel active">
         <div class="grid-2">
           <div class="card">
-            <h2>توليد الأمر بالإنجليزية (مخرجات عربية دائماً)</h2>
+            <h2>الأمر المبسط بالعربي → توليد برومت إنجليزي (النتيجة دائماً بالعربي)</h2>
             <p class="muted-sm">المنصة النشطة: <strong id="activeProviderLabel" class="accent"></strong></p>
 
             <div class="presets-row" title="قوالب سريعة للمهام الشائعة">
-              <button type="button" class="preset-chip" data-preset="Design a commercial print poster sized 50x70 cm at 300 DPI with harmonious colors and crisp print clarity.">🎨 بوستر طباعة 300 DPI</button>
-              <button type="button" class="preset-chip" data-preset="Build a modern responsive web page showcasing products and offers with fast loading and full mobile support.">🌐 صفحة ويب متجاوبة</button>
-              <button type="button" class="preset-chip" data-preset="Write a clean, well-documented Python script to automate file processing and error validation.">🐍 سكربت أتمتة Python</button>
-              <button type="button" class="preset-chip" data-preset="Propose a video or motion graphics script and scenes with open-source command-line tools to execute.">🎬 سيناريو فيديو وموشن</button>
+              <button type="button" class="preset-chip" data-preset="صمّم بوستر عرض طباعة 50×70 سم بدقة 300 DPI بألوان متناسقة ووضوح عالٍ للطباعة التجارية.">🎨 بوستر طباعة 300 DPI</button>
+              <button type="button" class="preset-chip" data-preset="أنشئ صفحة ويب متجاوبة حديثة تعرض المنتجات والعروض مع سرعة تحميل عالية وتوافق كامل مع الجوال.">🌐 صفحة ويب متجاوبة</button>
+              <button type="button" class="preset-chip" data-preset="اكتب سكربت بايثون نظيف وموثّق لأتمتة معالجة الملفات والتحقق من الأخطاء تلقائياً.">🐍 سكربت أتمتة Python</button>
+              <button type="button" class="preset-chip" data-preset="اقترح سيناريو ومشاهد فيديو أو موشن جرافيك مع أوامر برمجية مفتوحة المصدر للتنفيذ.">🎬 سيناريو فيديو وموشن</button>
             </div>
 
-            <label for="taskInput">اكتب طلبك بالعربية أو الإنجليزية (اختصار: Ctrl + Enter للتوليد والإرسال)</label>
-            <textarea id="taskInput" placeholder="مثال: صمّم بوستر عرض طباعة 50×70 سم بدقة 300 DPI..."></textarea>
+            <label for="taskInput">اكتب الأمر المبسط بالعربي (اختصار: Ctrl + Enter لتوليد البرومت)</label>
+            <textarea id="taskInput" placeholder="اكتب أمرك ببساطة بالعربية... مثال: صمّم بوستر عرض طباعة 50×70 سم بدقة 300 DPI مع دمج الشعار المرفق"></textarea>
+
+            <div class="attachments-panel">
+              <div class="attachments-head">
+                <span class="attachments-title">إضافة صورة أو نص إضافي أو مرفقات متنوعة</span>
+                <div class="attachments-btns">
+                  <label class="mini-file-btn">
+                    🖼️ إضافة صورة
+                    <input type="file" id="imageAttachInput" accept="image/*" multiple hidden />
+                  </label>
+                  <label class="mini-file-btn">
+                    📎 إضافة مرفقات متنوعة
+                    <input type="file" id="multiAttachInput" multiple hidden />
+                  </label>
+                  <button type="button" class="link-btn" id="clearAttachmentsBtn">إزالة الكل</button>
+                </div>
+              </div>
+
+              <label for="extraTextInput">نص إضافي / ملاحظات أو محتوى نصي مرفق (اختياري)</label>
+              <textarea id="extraTextInput" class="small-textarea" placeholder="أضف نصاً إضافياً، تفاصيل أبعاد، بيانات، أو محتوى تريد إرفاقه مع الأمر..."></textarea>
+
+              <div id="attachmentsPreview" class="attachments-list"></div>
+            </div>
+
             <div class="btn-row">
-              <button type="button" class="success" id="generateBtn">⚡ توليد الأمر الإنجليزي وإرساله</button>
-              <button type="button" class="secondary" id="openTabBtn">فتح المنصة في نافذة جديدة</button>
+              <button type="button" class="success" id="generateBtn">⚡ توليد البرومت الجاهز</button>
+              <button type="button" class="secondary" id="copyPromptWithAttachBtn">📋 نسخ البرومت مع المرفقات</button>
+              <button type="button" class="secondary" id="openTabBtn">🌐 فتح منصة الذكاء الاصطناعي</button>
             </div>
             <div id="dispatchNotice" class="notice"></div>
-            <div id="promptOutput" class="output-box" dir="ltr">Ready to generate English prompt (Arabic output enforced)...</div>
+            <div id="promptOutput" class="output-box" dir="ltr">Ready to generate English prompt from your Arabic command (Arabic output always enforced)...</div>
 
             <div class="history-box">
               <div class="history-head">
