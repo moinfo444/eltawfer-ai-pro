@@ -6,6 +6,8 @@
     "domain_label": "برمجيات وتطوير تطبيقات",
     "status": "مجاني ومفتوح المصدر ومختبر رسمياً",
     "safety_note": "مستودع رسمي من منظومة MCP مع مراجعة مجتمعية واسعة.",
+    "install_cmd": "npx -y @modelcontextprotocol/server-filesystem .",
+    "run_instruction": "Connect MCP servers in Claude Code / Gemini CLI / OpenCode settings and invoke the required MCP tool directly.",
     "favorite": true
   },
   {
@@ -15,6 +17,8 @@
     "domain_label": "برمجيات وتطوير تطبيقات",
     "status": "مجاني ومفتوح المصدر ومختبر رسمياً",
     "safety_note": "عميل سطر أوامر مفتوح المصدر من Google.",
+    "install_cmd": "npm install -g @google/gemini-cli",
+    "run_instruction": "Install skill into ~/.gemini/skills/<skill-name>/SKILL.md and run `gemini` in the project directory.",
     "favorite": true
   },
   {
@@ -24,6 +28,8 @@
     "domain_label": "برمجيات وتطوير تطبيقات",
     "status": "مفتوح المصدر ومختبر رسمياً",
     "safety_note": "أداة برمجة وكيلة من Anthropic.",
+    "install_cmd": "npm install -g @anthropic-ai/claude-code",
+    "run_instruction": "Install skill into ~/.claude/skills/<skill-name>/SKILL.md and trigger `/skill-name` or natural prompt inside `claude`.",
     "favorite": true
   },
   {
@@ -32,7 +38,20 @@
     "category": "graphics",
     "domain_label": "جرافيك وتصميم وطباعة",
     "status": "مجاني ومفتوح المصدر ومختبر رسمياً",
-    "safety_note": "مهارات رسمية معيارية ومختبرة.",
+    "safety_note": "مهارات رسمية معيارية ومختبرة للتصميم والملفات.",
+    "install_cmd": "git clone https://github.com/anthropics/skills.git ~/.claude/skills/official-skills",
+    "run_instruction": "Load the relevant SKILL.md guidelines (300 DPI print layout, SVG/vector precision, clean export) and execute step-by-step.",
+    "favorite": true
+  },
+  {
+    "name": "Rembg Local Background Remover",
+    "repo": "https://github.com/danielgatis/rembg",
+    "category": "graphics",
+    "domain_label": "جرافيك وتصميم وطباعة",
+    "status": "مجاني ومفتوح المصدر ومختبر على نطاق واسع",
+    "safety_note": "أداة محلية مجانية لعزل الخلفيات بدقة عالية للطباعة والقص.",
+    "install_cmd": "pip install \"rembg[cli]\"",
+    "run_instruction": "Run `rembg i input.png output.png` locally to isolate subjects cleanly on transparent or solid white backgrounds at 300 DPI.",
     "favorite": false
   },
   {
@@ -42,6 +61,8 @@
     "domain_label": "عمل صفحات إنترنت وتطوير ويب",
     "status": "مجاني ومفتوح المصدر ومختبر رسمياً",
     "safety_note": "بيئة تطوير وكيلة مفتوحة المصدر.",
+    "install_cmd": "npm install -g opencode-ai",
+    "run_instruction": "Sync skill into ~/.config/opencode/skills/ and run `opencode` to scaffold and verify responsive web pages.",
     "favorite": false
   },
   {
@@ -51,6 +72,8 @@
     "domain_label": "إنتاج فيديو وصناعة محتوى",
     "status": "مجاني ومفتوح المصدر ومختبر على نطاق واسع",
     "safety_note": "معيار عالمي مفتوح لمعالجة الفيديو والصوت.",
+    "install_cmd": "winget install Gyan.FFmpeg",
+    "run_instruction": "Generate exact `ffmpeg` CLI commands for encoding, trimming, overlaying text/audio, and exporting high-bitrate MP4.",
     "favorite": false
   },
   {
@@ -60,6 +83,8 @@
     "domain_label": "موشن جرافيك وأنيميشن",
     "status": "مجاني ومفتوح المصدر ومختبر مجتمعياً",
     "safety_note": "مكتبة بايثون لإنتاج الرسوم المتحركة برمجياً.",
+    "install_cmd": "pip install manim",
+    "run_instruction": "Write a complete Python Manim `Scene` class and render with `manim -pqh scene.py MainScene`.",
     "favorite": false
   },
   {
@@ -69,6 +94,8 @@
     "domain_label": "أتمتة ووكلاء",
     "status": "مجاني ومفتوح المصدر ومختبر على نطاق واسع",
     "safety_note": "إطار بناء تطبيقات LLM والوكلاء الأذكياء.",
+    "install_cmd": "pip install langchain",
+    "run_instruction": "Structure modular tool-calling agent chains with explicit schema validation and error handling.",
     "favorite": false
   },
   {
@@ -78,6 +105,8 @@
     "domain_label": "كتابة ومحتوى",
     "status": "مجاني ومفتوح المصدر ومختبر على نطاق واسع",
     "safety_note": "محوّل مستندات عالمي للكتابة والنشر.",
+    "install_cmd": "winget install JohnMacFarlane.Pandoc",
+    "run_instruction": "Convert structured Markdown content into clean DOCX/PDF/HTML documents using `pandoc` templates.",
     "favorite": false
   },
   {
@@ -87,6 +116,8 @@
     "domain_label": "بيانات وتحليل",
     "status": "مجاني ومفتوح المصدر ومختبر",
     "safety_note": "مكتبة تحليل بيانات سريعة بلغة Rust/Python.",
+    "install_cmd": "pip install polars",
+    "run_instruction": "Write high-speed Polars lazy data pipelines to clean, aggregate, and export CSV/Excel reports.",
     "favorite": false
   }
 ]

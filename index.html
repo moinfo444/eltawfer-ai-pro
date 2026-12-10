@@ -49,16 +49,32 @@
   <main>
     <div class="container">
       <div class="tabs" role="tablist">
-        <button type="button" class="tab-btn active" data-tab="chatTab">💬 الأوامر والملخص التلقائي</button>
+        <button type="button" class="tab-btn active" data-tab="chatTab">💬 الأوامر وربط المهارة</button>
         <button type="button" class="tab-btn" data-tab="pluginsTab">🧩 المهارات والإضافات</button>
-        <button type="button" class="tab-btn" data-tab="cliTab">🖥️ أدوات CLI والوكيل المحلي</button>
+        <button type="button" class="tab-btn" data-tab="cliTab">🖥️ التثبيت التلقائي وأدوات CLI</button>
       </div>
 
       <section id="chatTab" class="tab-panel active">
         <div class="grid-2">
           <div class="card">
-            <h2>الأمر المبسط بالعربي → توليد برومت إنجليزي (النتيجة دائماً بالعربي)</h2>
+            <h2>الأمر المبسط بالعربي + ربط المهارة ← برومت وأمر تشغيل</h2>
             <p class="muted-sm">المنصة النشطة: <strong id="activeProviderLabel" class="accent"></strong></p>
+
+            <div class="skill-bind-box">
+              <div class="skill-bind-head">
+                <label for="linkedSkillSelect">🔗 المهارة / الإضافة المربوطة بالبرومت وأمر التشغيل</label>
+                <label class="inline-check">
+                  <input type="checkbox" id="autoBindSkillCheck" checked />
+                  ربط تلقائي بالبرومت
+                </label>
+              </div>
+              <div class="skill-bind-row">
+                <select id="linkedSkillSelect"></select>
+                <button type="button" class="secondary" id="copySkillRunCmdBtn" title="نسخ أمر التثبيت والتشغيل">⚙️ نسخ أمر التثبيت</button>
+                <button type="button" class="warn" id="autoInstallSkillBtn" title="تثبيت ومزامنة تلقائية عبر الوكيل المحلي أو سكربت">🚀 تثبيت أوتوماتيك</button>
+              </div>
+              <div id="linkedSkillInfo" class="skill-meta-line"></div>
+            </div>
 
             <div class="presets-row" title="قوالب سريعة للمهام الشائعة">
               <button type="button" class="preset-chip" data-preset="صمّم بوستر عرض طباعة 50×70 سم بدقة 300 DPI بألوان متناسقة ووضوح عالٍ للطباعة التجارية.">🎨 بوستر طباعة 300 DPI</button>
@@ -93,12 +109,12 @@
             </div>
 
             <div class="btn-row">
-              <button type="button" class="success" id="generateBtn">⚡ توليد البرومت الجاهز</button>
-              <button type="button" class="secondary" id="copyPromptWithAttachBtn">📋 نسخ البرومت مع المرفقات</button>
+              <button type="button" class="success" id="generateBtn">⚡ توليد البرومت وأمر التشغيل</button>
+              <button type="button" class="secondary" id="copyPromptWithAttachBtn">📋 نسخ البرومت مع المهارة والمرفقات</button>
               <button type="button" class="secondary" id="openTabBtn">🌐 فتح منصة الذكاء الاصطناعي</button>
             </div>
             <div id="dispatchNotice" class="notice"></div>
-            <div id="promptOutput" class="output-box" dir="ltr">Ready to generate English prompt from your Arabic command (Arabic output always enforced)...</div>
+            <div id="promptOutput" class="output-box" dir="ltr">Ready to generate English prompt linked with selected skill & execution command (Arabic output always enforced)...</div>
 
             <div class="history-box">
               <div class="history-head">
@@ -115,6 +131,7 @@
             <textarea id="addedSkillBox" readonly class="readonly-box">جاري فحص أحدث الإضافات والمهارات المرتبطة...</textarea>
             <div class="btn-row">
               <button type="button" class="warn" id="refreshPluginsBtn">🔄 إعادة البحث وتحديث الملخص</button>
+              <button type="button" class="secondary" id="downloadInstallerBtn">⬇️ تحميل سكربت التثبيت التلقائي (.bat)</button>
             </div>
           </div>
         </div>
@@ -125,7 +142,7 @@
           <div class="plugins-toolbar">
             <div>
               <h2>المهارات والإضافات (<span id="pluginsCount">0</span>)</h2>
-              <small class="muted-sm">بحث تلقائي عند فتح الصفحة + مفضلة + إضافة يدوية + استيراد/تصدير.</small>
+              <small class="muted-sm">اختر «ربط بالبرومت» أو «تثبيت أوتوماتيك» من أي بطاقة مباشرة.</small>
             </div>
             <div class="toolbar-actions">
               <input id="searchPlugin" type="text" placeholder="ابحث بالاسم أو الوصف..." />
@@ -166,38 +183,39 @@
 
       <section id="cliTab" class="tab-panel">
         <div class="card">
-          <h2>حالة أدوات CLI</h2>
+          <h2>حالة أدوات CLI والمزامنة التلقائية</h2>
           <div class="cli-grid">
             <div class="cli-box">
               <h3>Gemini CLI</h3>
               <p>الإعدادات: <code>~/.gemini</code></p>
               <p>المهارات: <code>~/.gemini/skills</code></p>
-              <p class="ok">الحالة: مهيأ للمزامنة</p>
+              <p class="ok">الحالة: جاهز لاستقبال المهارات</p>
             </div>
             <div class="cli-box">
               <h3>Claude Code</h3>
               <p>الإعدادات: <code>~/.claude</code></p>
               <p>المهارات: <code>~/.claude/skills</code></p>
-              <p class="ok">الحالة: مهيأ للمزامنة</p>
+              <p class="ok">الحالة: جاهز لاستقبال المهارات</p>
             </div>
             <div class="cli-box">
               <h3>OpenCode</h3>
               <p>الإعدادات: <code>~/.config/opencode</code></p>
               <p>المهارات: <code>~/.config/opencode/skills</code></p>
-              <p class="ok">الحالة: مهيأ للمزامنة</p>
+              <p class="ok">الحالة: جاهز لاستقبال المهارات</p>
             </div>
           </div>
         </div>
 
         <div class="card">
-          <h3>الوكيل المحلي (127.0.0.1:8787)</h3>
-          <p class="muted-sm">شغّل <code>web_agent_portal.py</code> محلياً لإرسال الأوامر للخادم (يُطلب فقط عند الضغط على الزر أو التفعيل).</p>
-          <label for="localAgentPrompt">أمر للوكيل المحلي</label>
-          <textarea id="localAgentPrompt" placeholder="مثال: حدّث مهارات البرمجة وزامن مع Gemini وClaude..."></textarea>
+          <h3>التثبيت والمزامنة الأوتوماتيكية للمهارة المربوطة</h3>
+          <p class="muted-sm">يرسل أمر التثبيت ومزامنة ملف <code>SKILL.md</code> إلى الوكيل المحلي <code>127.0.0.1:8787</code>، أو يولّد لك سكربت تثبيت جاهز بضغطة زر.</p>
+          <label for="localAgentPrompt">أمر التثبيت / التشغيل للوكيل المحلي</label>
+          <textarea id="localAgentPrompt" placeholder="سيُملأ تلقائياً عند اختيار مهارة أو الضغط على تثبيت أوتوماتيك..."></textarea>
           <div class="btn-row">
-            <button type="button" id="sendLocalAgentBtn">إرسال للوكيل المحلي</button>
+            <button type="button" class="success" id="sendLocalAgentBtn">🚀 تنفيذ التثبيت عبر الوكيل المحلي</button>
+            <button type="button" class="secondary" id="downloadInstallerBtn2">⬇️ تحميل سكربت التثبيت (.bat)</button>
           </div>
-          <div id="localAgentLog" class="output-box">سجل الوكيل يظهر هنا عند الإرسال...</div>
+          <div id="localAgentLog" class="output-box">سجل التثبيت والتشغيل التلقائي يظهر هنا...</div>
         </div>
       </section>
     </div>
@@ -229,6 +247,8 @@
           <option value="data">بيانات وتحليل</option>
           <option value="automation">أتمتة ووكلاء</option>
         </select>
+        <label for="newInstallCmd">أمر التثبيت / التشغيل (اختياري)</label>
+        <input id="newInstallCmd" type="text" placeholder="مثال: git clone https://... أو pip install ..." />
         <label for="newStatus">الحالة</label>
         <input id="newStatus" type="text" placeholder="مثال: مجاني ومفتوح المصدر ومختبر" />
         <label for="newSafety">ملاحظة الأمان</label>

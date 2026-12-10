@@ -1,21 +1,21 @@
 /* ===== بيانات المنصات ===== */
 const PROVIDERS = {
-  gemini:     { title: "Google Gemini (جمناي)", url: "https://gemini.google.com/app" },
-  claude:     { title: "Anthropic Claude (كلود)", url: "https://claude.ai/new" },
-  chatgpt:    { title: "ChatGPT / OpenAI", url: "https://chatgpt.com/" },
-  deepseek:   { title: "DeepSeek (ديب سيك)", url: "https://chat.deepseek.com/" },
-  qwen:       { title: "Alibaba Qwen (كوين)", url: "https://chat.qwen.ai/" },
-  perplexity: { title: "Perplexity AI", url: "https://www.perplexity.ai/" },
-  grok:       { title: "Grok (xAI)", url: "https://grok.com/" },
-  mistral:    { title: "Mistral AI (Le Chat)", url: "https://chat.mistral.ai/" },
-  copilot:    { title: "Microsoft Copilot", url: "https://copilot.microsoft.com/" },
-  metaai:     { title: "Meta AI (Llama)", url: "https://www.meta.ai/" },
-  kimi:       { title: "Kimi (Moonshot)", url: "https://kimi.moonshot.cn/" },
-  glm:        { title: "Zhipu GLM (ChatGLM)", url: "https://chatglm.cn/" },
-  together:   { title: "Together AI", url: "https://api.together.xyz/playground" },
-  openrouter: { title: "OpenRouter", url: "https://openrouter.ai/chat" },
-  amazon:     { title: "Amazon Bedrock", url: "https://aws.amazon.com/bedrock/" },
-  opencode:   { title: "OpenCode (أوبن كود)", url: "https://opencode.ai" }
+  gemini:     { title: "Google Gemini (جمناي)", url: "https://gemini.google.com/app", cliHint: "gemini" },
+  claude:     { title: "Anthropic Claude (كلود)", url: "https://claude.ai/new", cliHint: "claude" },
+  chatgpt:    { title: "ChatGPT / OpenAI", url: "https://chatgpt.com/", cliHint: "codex" },
+  deepseek:   { title: "DeepSeek (ديب سيك)", url: "https://chat.deepseek.com/", cliHint: "deepseek" },
+  qwen:       { title: "Alibaba Qwen (كوين)", url: "https://chat.qwen.ai/", cliHint: "qwen" },
+  perplexity: { title: "Perplexity AI", url: "https://www.perplexity.ai/", cliHint: "perplexity" },
+  grok:       { title: "Grok (xAI)", url: "https://grok.com/", cliHint: "grok" },
+  mistral:    { title: "Mistral AI (Le Chat)", url: "https://chat.mistral.ai/", cliHint: "mistral" },
+  copilot:    { title: "Microsoft Copilot", url: "https://copilot.microsoft.com/", cliHint: "copilot" },
+  metaai:     { title: "Meta AI (Llama)", url: "https://www.meta.ai/", cliHint: "llama" },
+  kimi:       { title: "Kimi (Moonshot)", url: "https://kimi.moonshot.cn/", cliHint: "kimi" },
+  glm:        { title: "Zhipu GLM (ChatGLM)", url: "https://chatglm.cn/", cliHint: "glm" },
+  together:   { title: "Together AI", url: "https://api.together.xyz/playground", cliHint: "together" },
+  openrouter: { title: "OpenRouter", url: "https://openrouter.ai/chat", cliHint: "openrouter" },
+  amazon:     { title: "Amazon Bedrock", url: "https://aws.amazon.com/bedrock/", cliHint: "bedrock" },
+  opencode:   { title: "OpenCode (أوبن كود)", url: "https://opencode.ai", cliHint: "opencode" }
 };
 
 const DOMAIN_LABELS = {
@@ -70,18 +70,20 @@ const ARABIC_TO_ENGLISH_PHRASES = [
   [/مهارات|إضافات/gi, "skills and plugins"]
 ];
 
-const EMBEDDED_DEFAULT_PLUGINS = [{"name": "Model Context Protocol (MCP) Servers", "repo": "https://github.com/modelcontextprotocol/servers", "category": "software", "domain_label": "برمجيات وتطوير تطبيقات", "status": "مجاني ومفتوح المصدر ومختبر رسمياً", "safety_note": "مستودع رسمي من منظومة MCP مع مراجعة مجتمعية واسعة.", "favorite": true}, {"name": "Gemini CLI", "repo": "https://github.com/google-gemini/gemini-cli", "category": "software", "domain_label": "برمجيات وتطوير تطبيقات", "status": "مجاني ومفتوح المصدر ومختبر رسمياً", "safety_note": "عميل سطر أوامر مفتوح المصدر من Google.", "favorite": true}, {"name": "Claude Code", "repo": "https://github.com/anthropics/claude-code", "category": "software", "domain_label": "برمجيات وتطوير تطبيقات", "status": "مفتوح المصدر ومختبر رسمياً", "safety_note": "أداة برمجة وكيلة من Anthropic.", "favorite": true}, {"name": "Anthropic Official Skills", "repo": "https://github.com/anthropics/skills", "category": "graphics", "domain_label": "جرافيك وتصميم وطباعة", "status": "مجاني ومفتوح المصدر ومختبر رسمياً", "safety_note": "مهارات رسمية معيارية ومختبرة.", "favorite": false}, {"name": "OpenCode", "repo": "https://github.com/sst/opencode", "category": "webdev", "domain_label": "عمل صفحات إنترنت وتطوير ويب", "status": "مجاني ومفتوح المصدر ومختبر رسمياً", "safety_note": "بيئة تطوير وكيلة مفتوحة المصدر.", "favorite": false}, {"name": "FFmpeg Multimedia Framework", "repo": "https://github.com/FFmpeg/FFmpeg", "category": "video", "domain_label": "إنتاج فيديو وصناعة محتوى", "status": "مجاني ومفتوح المصدر ومختبر على نطاق واسع", "safety_note": "معيار عالمي مفتوح لمعالجة الفيديو والصوت.", "favorite": false}, {"name": "Manim Community Animation Engine", "repo": "https://github.com/ManimCommunity/manim", "category": "motion", "domain_label": "موشن جرافيك وأنيميشن", "status": "مجاني ومفتوح المصدر ومختبر مجتمعياً", "safety_note": "مكتبة بايثون لإنتاج الرسوم المتحركة برمجياً.", "favorite": false}, {"name": "LangChain", "repo": "https://github.com/langchain-ai/langchain", "category": "automation", "domain_label": "أتمتة ووكلاء", "status": "مجاني ومفتوح المصدر ومختبر على نطاق واسع", "safety_note": "إطار بناء تطبيقات LLM والوكلاء الأذكياء.", "favorite": false}, {"name": "Pandoc", "repo": "https://github.com/jgm/pandoc", "category": "writing", "domain_label": "كتابة ومحتوى", "status": "مجاني ومفتوح المصدر ومختبر على نطاق واسع", "safety_note": "محوّل مستندات عالمي للكتابة والنشر.", "favorite": false}, {"name": "Polars", "repo": "https://github.com/pola-rs/polars", "category": "data", "domain_label": "بيانات وتحليل", "status": "مجاني ومفتوح المصدر ومختبر", "safety_note": "مكتبة تحليل بيانات سريعة بلغة Rust/Python.", "favorite": false}];
+const EMBEDDED_DEFAULT_PLUGINS = [{"name": "Model Context Protocol (MCP) Servers", "repo": "https://github.com/modelcontextprotocol/servers", "category": "software", "domain_label": "برمجيات وتطوير تطبيقات", "status": "مجاني ومفتوح المصدر ومختبر رسمياً", "safety_note": "مستودع رسمي من منظومة MCP مع مراجعة مجتمعية واسعة.", "install_cmd": "npx -y @modelcontextprotocol/server-filesystem .", "run_instruction": "Connect MCP servers in Claude Code / Gemini CLI / OpenCode settings and invoke the required MCP tool directly.", "favorite": true}, {"name": "Gemini CLI", "repo": "https://github.com/google-gemini/gemini-cli", "category": "software", "domain_label": "برمجيات وتطوير تطبيقات", "status": "مجاني ومفتوح المصدر ومختبر رسمياً", "safety_note": "عميل سطر أوامر مفتوح المصدر من Google.", "install_cmd": "npm install -g @google/gemini-cli", "run_instruction": "Install skill into ~/.gemini/skills/<skill-name>/SKILL.md and run `gemini` in the project directory.", "favorite": true}, {"name": "Claude Code", "repo": "https://github.com/anthropics/claude-code", "category": "software", "domain_label": "برمجيات وتطوير تطبيقات", "status": "مفتوح المصدر ومختبر رسمياً", "safety_note": "أداة برمجة وكيلة من Anthropic.", "install_cmd": "npm install -g @anthropic-ai/claude-code", "run_instruction": "Install skill into ~/.claude/skills/<skill-name>/SKILL.md and trigger `/skill-name` or natural prompt inside `claude`.", "favorite": true}, {"name": "Anthropic Official Skills", "repo": "https://github.com/anthropics/skills", "category": "graphics", "domain_label": "جرافيك وتصميم وطباعة", "status": "مجاني ومفتوح المصدر ومختبر رسمياً", "safety_note": "مهارات رسمية معيارية ومختبرة للتصميم والملفات.", "install_cmd": "git clone https://github.com/anthropics/skills.git ~/.claude/skills/official-skills", "run_instruction": "Load the relevant SKILL.md guidelines (300 DPI print layout, SVG/vector precision, clean export) and execute step-by-step.", "favorite": true}, {"name": "Rembg Local Background Remover", "repo": "https://github.com/danielgatis/rembg", "category": "graphics", "domain_label": "جرافيك وتصميم وطباعة", "status": "مجاني ومفتوح المصدر ومختبر على نطاق واسع", "safety_note": "أداة محلية مجانية لعزل الخلفيات بدقة عالية للطباعة والقص.", "install_cmd": "pip install \"rembg[cli]\"", "run_instruction": "Run `rembg i input.png output.png` locally to isolate subjects cleanly on transparent or solid white backgrounds at 300 DPI.", "favorite": false}, {"name": "OpenCode", "repo": "https://github.com/sst/opencode", "category": "webdev", "domain_label": "عمل صفحات إنترنت وتطوير ويب", "status": "مجاني ومفتوح المصدر ومختبر رسمياً", "safety_note": "بيئة تطوير وكيلة مفتوحة المصدر.", "install_cmd": "npm install -g opencode-ai", "run_instruction": "Sync skill into ~/.config/opencode/skills/ and run `opencode` to scaffold and verify responsive web pages.", "favorite": false}, {"name": "FFmpeg Multimedia Framework", "repo": "https://github.com/FFmpeg/FFmpeg", "category": "video", "domain_label": "إنتاج فيديو وصناعة محتوى", "status": "مجاني ومفتوح المصدر ومختبر على نطاق واسع", "safety_note": "معيار عالمي مفتوح لمعالجة الفيديو والصوت.", "install_cmd": "winget install Gyan.FFmpeg", "run_instruction": "Generate exact `ffmpeg` CLI commands for encoding, trimming, overlaying text/audio, and exporting high-bitrate MP4.", "favorite": false}, {"name": "Manim Community Animation Engine", "repo": "https://github.com/ManimCommunity/manim", "category": "motion", "domain_label": "موشن جرافيك وأنيميشن", "status": "مجاني ومفتوح المصدر ومختبر مجتمعياً", "safety_note": "مكتبة بايثون لإنتاج الرسوم المتحركة برمجياً.", "install_cmd": "pip install manim", "run_instruction": "Write a complete Python Manim `Scene` class and render with `manim -pqh scene.py MainScene`.", "favorite": false}, {"name": "LangChain", "repo": "https://github.com/langchain-ai/langchain", "category": "automation", "domain_label": "أتمتة ووكلاء", "status": "مجاني ومفتوح المصدر ومختبر على نطاق واسع", "safety_note": "إطار بناء تطبيقات LLM والوكلاء الأذكياء.", "install_cmd": "pip install langchain", "run_instruction": "Structure modular tool-calling agent chains with explicit schema validation and error handling.", "favorite": false}, {"name": "Pandoc", "repo": "https://github.com/jgm/pandoc", "category": "writing", "domain_label": "كتابة ومحتوى", "status": "مجاني ومفتوح المصدر ومختبر على نطاق واسع", "safety_note": "محوّل مستندات عالمي للكتابة والنشر.", "install_cmd": "winget install JohnMacFarlane.Pandoc", "run_instruction": "Convert structured Markdown content into clean DOCX/PDF/HTML documents using `pandoc` templates.", "favorite": false}, {"name": "Polars", "repo": "https://github.com/pola-rs/polars", "category": "data", "domain_label": "بيانات وتحليل", "status": "مجاني ومفتوح المصدر ومختبر", "safety_note": "مكتبة تحليل بيانات سريعة بلغة Rust/Python.", "install_cmd": "pip install polars", "run_instruction": "Write high-speed Polars lazy data pipelines to clean, aggregate, and export CSV/Excel reports.", "favorite": false}];
 
 const STORAGE_KEYS = {
-  plugins: "eltawfer_plugins_v8",
+  plugins: "eltawfer_plugins_v9",
   theme: "eltawfer_theme",
-  history: "eltawfer_prompt_history_v1"
+  history: "eltawfer_prompt_history_v1",
+  linkedSkill: "eltawfer_linked_skill_repo_v1"
 };
 
 let PLUGINS = [];
 let DEFAULT_PLUGINS = [...EMBEDDED_DEFAULT_PLUGINS];
 let PROMPT_HISTORY = [];
 let ATTACHMENTS = [];
+let selectedSkillRepo = "";
 let lastGeneratedPrompt = "";
 let onlyFavorites = false;
 
@@ -91,7 +93,7 @@ const toast = (msg) => {
   if (!t) return;
   t.textContent = msg;
   t.classList.add("show");
-  setTimeout(() => t.classList.remove("show"), 2200);
+  setTimeout(() => t.classList.remove("show"), 2300);
 };
 
 function isSafeHttpUrl(raw) {
@@ -103,12 +105,24 @@ function isSafeHttpUrl(raw) {
   }
 }
 
+function deriveInstallCommand(repo, name) {
+  const cleanRepo = String(repo || "").trim();
+  const slug = String(name || "custom-skill").toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || "custom-skill";
+  if (/github\.com\//i.test(cleanRepo)) {
+    const gitUrl = cleanRepo.endsWith(".git") ? cleanRepo : `${cleanRepo}.git`;
+    return `git clone ${gitUrl} ~/.claude/skills/${slug}`;
+  }
+  return `# Open and configure skill from: ${cleanRepo}`;
+}
+
 function normalizePluginRecord(item) {
   if (!item || typeof item !== "object") return null;
   const name = String(item.name || "").trim();
   const repo = String(item.repo || "").trim();
   if (!name || !isSafeHttpUrl(repo)) return null;
   const cat = String(item.category || "software").trim();
+  const installCmd = String(item.install_cmd || "").trim() || deriveInstallCommand(repo, name);
+  const runInst = String(item.run_instruction || "").trim() || `Apply the workflow, standards, and capabilities of "${name}" (${repo}) to execute the task accurately.`;
   return {
     name,
     repo,
@@ -116,8 +130,83 @@ function normalizePluginRecord(item) {
     domain_label: String(item.domain_label || DOMAIN_LABELS[cat] || "برمجيات وتطوير تطبيقات").trim(),
     status: String(item.status || "مجاني ومفتوح ومختبر").trim(),
     safety_note: String(item.safety_note || "").trim(),
+    install_cmd: installCmd,
+    run_instruction: runInst,
     favorite: Boolean(item.favorite)
   };
+}
+
+function getLinkedSkill() {
+  if (!selectedSkillRepo) return null;
+  return PLUGINS.find(p => p.repo === selectedSkillRepo) || null;
+}
+
+function buildSkillExecutionCommand(skill) {
+  if (!skill) return "";
+  const slug = skill.name.toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || "linked-skill";
+  return [
+    `# === Auto-Install & Sync Skill: ${skill.name} ===`,
+    skill.install_cmd,
+    `# Sync across Claude Code, Gemini CLI, and OpenCode:`,
+    `mkdir -p ~/.claude/skills/${slug} ~/.gemini/skills/${slug} ~/.config/opencode/skills/${slug}`
+  ].join("\n");
+}
+
+function updateLinkedSkillSelector() {
+  const sel = $("linkedSkillSelect");
+  const info = $("linkedSkillInfo");
+  if (!sel) return;
+
+  const dKey = $("domainSelect").value;
+  const domainMatched = PLUGINS.filter(p => dKey === "all" || p.category === dKey);
+  const ordered = [
+    ...domainMatched,
+    ...PLUGINS.filter(p => !domainMatched.some(m => m.repo === p.repo))
+  ];
+
+  const options = ['<option value="">— بدون ربط مهارة محددة (تلقائي عام) —</option>']
+    .concat(ordered.map(p => {
+      const prefix = (dKey !== "all" && p.category === dKey) ? "★ " : "";
+      return `<option value="${escapeHtml(p.repo)}">${prefix}${escapeHtml(p.name)} [${escapeHtml(p.domain_label)}]</option>`;
+    }));
+  sel.innerHTML = options.join("");
+
+  if (selectedSkillRepo && ordered.some(p => p.repo === selectedSkillRepo)) {
+    sel.value = selectedSkillRepo;
+  } else if (domainMatched.length) {
+    selectedSkillRepo = domainMatched[0].repo;
+    sel.value = selectedSkillRepo;
+  } else if (ordered.length) {
+    selectedSkillRepo = ordered[0].repo;
+    sel.value = selectedSkillRepo;
+  } else {
+    selectedSkillRepo = "";
+    sel.value = "";
+  }
+
+  renderLinkedSkillMeta();
+}
+
+function renderLinkedSkillMeta() {
+  const info = $("linkedSkillInfo");
+  if (!info) return;
+  const skill = getLinkedSkill();
+  if (!skill) {
+    info.innerHTML = "لم يتم تحديد مهارة بعد — اختر مهارة لربطها مباشرة بالبرومت وأمر التشغيل.";
+    return;
+  }
+  info.innerHTML = `المهارة المربوطة: <strong>${escapeHtml(skill.name)}</strong> · أمر التثبيت: <code>${escapeHtml(skill.install_cmd)}</code>`;
+}
+
+function bindSkillByRepo(repo, switchToChat = true) {
+  const target = PLUGINS.find(p => p.repo === repo);
+  if (!target) return;
+  selectedSkillRepo = target.repo;
+  try { localStorage.setItem(STORAGE_KEYS.linkedSkill, selectedSkillRepo); } catch {}
+  updateLinkedSkillSelector();
+  renderPlugins();
+  if (switchToChat) switchTab("chatTab");
+  toast(`تم ربط المهارة: ${target.name}`);
 }
 
 function convertRequestToEnglish(rawText) {
@@ -261,12 +350,17 @@ async function init() {
   PLUGINS = loadedSaved.length ? loadedSaved : DEFAULT_PLUGINS.map(normalizePluginRecord).filter(Boolean);
 
   try {
+    selectedSkillRepo = localStorage.getItem(STORAGE_KEYS.linkedSkill) || "";
+  } catch {}
+
+  try {
     const hist = JSON.parse(localStorage.getItem(STORAGE_KEYS.history) || "[]");
     if (Array.isArray(hist)) PROMPT_HISTORY = hist.map(x => String(x || "").trim()).filter(Boolean);
   } catch { PROMPT_HISTORY = []; }
 
   bindEvents();
   updateProviderLabel();
+  updateLinkedSkillSelector();
   renderHistory();
   renderAttachments();
   renderPlugins();
@@ -286,6 +380,25 @@ function bindEvents() {
   document.querySelectorAll(".tab-btn").forEach(btn => {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
   });
+
+  $("linkedSkillSelect").addEventListener("change", () => {
+    selectedSkillRepo = $("linkedSkillSelect").value;
+    try { localStorage.setItem(STORAGE_KEYS.linkedSkill, selectedSkillRepo); } catch {}
+    renderLinkedSkillMeta();
+    renderPlugins();
+  });
+
+  $("copySkillRunCmdBtn").addEventListener("click", async () => {
+    const skill = getLinkedSkill();
+    if (!skill) { toast("اختر مهارة أولاً"); return; }
+    const cmd = buildSkillExecutionCommand(skill);
+    const ok = await copyTextToClipboard(cmd);
+    toast(ok ? `تم نسخ أمر تثبيت وتشغيل ${skill.name}` : "تعذر النسخ التلقائي");
+  });
+
+  $("autoInstallSkillBtn").addEventListener("click", () => autoInstallSkill(getLinkedSkill()));
+  $("downloadInstallerBtn").addEventListener("click", () => downloadSkillInstallerBat(getLinkedSkill()));
+  $("downloadInstallerBtn2").addEventListener("click", () => downloadSkillInstallerBat(getLinkedSkill()));
 
   document.querySelectorAll(".preset-chip").forEach(chip => {
     chip.addEventListener("click", () => {
@@ -320,6 +433,7 @@ function bindEvents() {
 
   $("providerSelect").addEventListener("change", () => updateProviderLabel());
   $("domainSelect").addEventListener("change", async () => {
+    updateLinkedSkillSelector();
     renderPlugins();
     await runAutoPluginUpdate(false);
   });
@@ -351,6 +465,7 @@ function bindEvents() {
   $("resetDefaultsBtn").addEventListener("click", () => {
     PLUGINS = DEFAULT_PLUGINS.map(normalizePluginRecord).filter(Boolean);
     persistPlugins();
+    updateLinkedSkillSelector();
     renderPlugins();
     toast("تمت استعادة القائمة الافتراضية");
   });
@@ -405,6 +520,8 @@ function buildFullPromptText() {
   const extraText = $("extraTextInput") ? $("extraTextInput").value.trim() : "";
   const englishTask = convertRequestToEnglish(rawTask);
   const englishDomain = DOMAIN_EN_LABELS[dKey] || DOMAIN_EN_LABELS.all;
+  const shouldBind = $("autoBindSkillCheck") ? $("autoBindSkillCheck").checked : true;
+  const linkedSkill = shouldBind ? getLinkedSkill() : null;
 
   const lines = [
     `Target Platform: ${provider.title}`,
@@ -412,6 +529,15 @@ function buildFullPromptText() {
     `Task (English): ${englishTask}`,
     `Source Arabic Command: ${rawTask}`
   ];
+
+  if (linkedSkill) {
+    const slug = linkedSkill.name.toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || "linked-skill";
+    lines.push(`--- LINKED SKILL & EXECUTION DIRECTIVE ---`);
+    lines.push(`Active Skill / Plugin: ${linkedSkill.name} (${linkedSkill.repo})`);
+    lines.push(`Skill Activation Instruction: ${linkedSkill.run_instruction}`);
+    lines.push(`CLI / Local Execution Command: ${linkedSkill.install_cmd}`);
+    lines.push(`AI Tool Invocation Hint (${provider.cliHint}): Use /${slug} or apply the exact methodology, commands, and output standards of "${linkedSkill.name}" directly in your response.`);
+  }
 
   if (extraText) {
     lines.push(`Additional Text / Context: ${extraText}`);
@@ -426,11 +552,12 @@ function buildFullPromptText() {
   }
 
   lines.push("Output Language Rule: ALWAYS respond in clear, natural Arabic regardless of this English prompt.");
-  lines.push("Constraint: Use practical solutions and rely only on known, tested free and open-source skills/plugins.");
+  lines.push("Constraint: Provide both actionable steps/commands and ready-to-use results relying on verified free and open-source tools.");
 
   return {
     rawTask,
     provider,
+    linkedSkill,
     text: lines.join("\n")
   };
 }
@@ -446,17 +573,19 @@ async function generateAndDispatchPrompt(openBrowserTab = false) {
   try { localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(PROMPT_HISTORY)); } catch {}
   renderHistory();
 
-  const attachNote = ATTACHMENTS.length ? ` مع إرفاق ${ATTACHMENTS.length} ملف/صورة` : "";
+  const skillNote = built.linkedSkill ? ` مع ربط مهارة [${built.linkedSkill.name}]` : "";
+  const attachNote = ATTACHMENTS.length ? ` و${ATTACHMENTS.length} مرفق` : "";
+
   if (openBrowserTab && isSafeHttpUrl(built.provider.url)) {
     const win = window.open(built.provider.url, "_blank", "noopener,noreferrer");
     $("dispatchNotice").textContent = win
-      ? `${copied ? "تم نسخ البرومت للحافظة" : "البرومت جاهز"} وتم فتح ${built.provider.title}${attachNote} — الصق البرومت (Ctrl+V) داخل المحادثة.`
-      : `${copied ? "تم نسخ البرومت للحافظة" : "البرومت جاهز"}؛ اسمح بالنوافذ المنبثقة لفتح ${built.provider.title}${attachNote}.`;
+      ? `${copied ? "تم نسخ البرومت وأمر التشغيل" : "البرومت جاهز"}${skillNote}${attachNote} وتم فتح ${built.provider.title}.`
+      : `${copied ? "تم نسخ البرومت وأمر التشغيل" : "البرومت جاهز"}${skillNote}${attachNote}؛ اسمح بالنوافذ المنبثقة لفتح ${built.provider.title}.`;
   } else {
-    $("dispatchNotice").textContent = `${copied ? "تم نسخ البرومت الجاهز للحافظة" : "تم توليد البرومت"} (${ATTACHMENTS.length} مرفق/صورة). اضغط "فتح منصة الذكاء الاصطناعي" للصقه مباشرة.`;
+    $("dispatchNotice").textContent = `${copied ? "تم توليد ونسخ البرومت وأمر التشغيل للحافظة" : "تم توليد البرومت"}${skillNote}${attachNote}.`;
   }
 
-  toast("تم توليد البرومت بالإنجليزية بنجاح");
+  toast("تم توليد البرومت وأمر التشغيل بنجاح");
 }
 
 async function copyPromptAndAttachments() {
@@ -464,8 +593,9 @@ async function copyPromptAndAttachments() {
   lastGeneratedPrompt = built.text;
   $("promptOutput").textContent = built.text;
   const copied = await copyTextToClipboard(built.text);
+  const skillLabel = built.linkedSkill ? ` + مهارة ${built.linkedSkill.name}` : "";
   const msg = copied
-    ? `تم نسخ البرومت الكامل مع تفاصيل ${ATTACHMENTS.length} مرفق/صورة`
+    ? `تم نسخ البرومت وأمر التشغيل${skillLabel} (${ATTACHMENTS.length} مرفق)`
     : "تعذر النسخ التلقائي — حدد النص من الصندوق وانسخه";
   $("dispatchNotice").textContent = msg;
   toast(msg);
@@ -477,7 +607,84 @@ async function openProviderWithPrompt() {
   const p = PROVIDERS[$("providerSelect").value] || PROVIDERS.gemini;
   if (isSafeHttpUrl(p.url)) {
     window.open(p.url, "_blank", "noopener,noreferrer");
-    $("dispatchNotice").textContent = `تم نسخ البرومت وفتح ${p.title} — الصقه مباشرة بـ Ctrl+V وأرفق ملفاتك إن وجدت.`;
+    $("dispatchNotice").textContent = `تم نسخ البرومت المربوط بالمهارة وفتح ${p.title} — الصقه بـ Ctrl+V وأرفق ملفاتك إن وجدت.`;
+  }
+}
+
+function downloadSkillInstallerBat(skill) {
+  const target = skill || getLinkedSkill();
+  if (!target) {
+    toast("اختر مهارة أولاً لتحميل سكربت التثبيت");
+    return;
+  }
+  const slug = target.name.toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || "linked-skill";
+  const batContent = [
+    "@echo off",
+    "chcp 65001 >nul",
+    `echo ==========================================`,
+    `echo Auto-Installing Skill: ${target.name}`,
+    `echo Repository: ${target.repo}`,
+    `echo ==========================================`,
+    `if not exist "%USERPROFILE%\.claude\skills" mkdir "%USERPROFILE%\.claude\skills"`,
+    `if not exist "%USERPROFILE%\.gemini\skills" mkdir "%USERPROFILE%\.gemini\skills"`,
+    `if not exist "%USERPROFILE%\.config\opencode\skills" mkdir "%USERPROFILE%\.config\opencode\skills"`,
+    target.install_cmd,
+    `echo.`,
+    `echo Done! Skill "${target.name}" (${slug}) is ready.`,
+    `pause`
+  ].join("\r\n");
+
+  const blob = new Blob([batContent], { type: "application/bat;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `install_${slug}.bat`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast(`تم تحميل سكربت التثبيت التلقائي: install_${slug}.bat`);
+}
+
+async function autoInstallSkill(skill) {
+  const target = skill || getLinkedSkill();
+  if (!target) {
+    toast("اختر مهارة أولاً للتثبيت الأوتوماتيك");
+    return;
+  }
+  const slug = target.name.toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || "linked-skill";
+  const installPrompt = `Install and sync skill "${target.name}" (${slug}) from ${target.repo} using command: ${target.install_cmd} into ~/.claude/skills, ~/.gemini/skills, and ~/.config/opencode/skills.`;
+
+  $("localAgentPrompt").value = installPrompt;
+  const logBox = $("localAgentLog");
+  logBox.textContent = `جاري محاولة التثبيت الأوتوماتيك لمهارة "${target.name}" عبر الوكيل المحلي (127.0.0.1:8787)...`;
+
+  try {
+    const res = await fetch("http://127.0.0.1:8787/api/execute", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "install_skill",
+        skill_name: target.name,
+        skill_slug: slug,
+        repo: target.repo,
+        install_cmd: target.install_cmd,
+        prompt: installPrompt
+      })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    logBox.textContent = JSON.stringify(data, null, 2);
+    switchTab("cliTab");
+    toast(`تم إرسال طلب التثبيت الأوتوماتيك لمهارة ${target.name}`);
+  } catch {
+    await copyTextToClipboard(buildSkillExecutionCommand(target));
+    logBox.textContent = [
+      `الوكيل المحلي (127.0.0.1:8787) غير مشغّل حالياً.`,
+      `تم نسخ أوامر التثبيت للحافظة تلقائياً، وسيتم تحميل ملف التثبيت التلقائي (install_${slug}.bat) لتشغيله بنقرة واحدة:`,
+      ``,
+      buildSkillExecutionCommand(target)
+    ].join("\n");
+    downloadSkillInstallerBat(target);
+    switchTab("cliTab");
   }
 }
 
@@ -503,18 +710,20 @@ function renderHistory() {
 
 function buildSummaryText(dKey, newlyAdded, totalMatched) {
   const domainAr = DOMAIN_LABELS[dKey] || DOMAIN_LABELS.all;
-  const topNames = (newlyAdded.length ? newlyAdded : PLUGINS.slice(0, 4))
+  const linked = getLinkedSkill();
+  const topNames = (newlyAdded.length ? newlyAdded : PLUGINS.filter(p => dKey === "all" || p.category === dKey).slice(0, 4))
     .slice(0, 4)
     .map(p => `- ${p.name} (${p.repo})`);
 
   return [
     `الملخص التلقائي للمجال: ${domainAr}`,
-    `إجمالي العناصر المتاحة في المكتبة: ${PLUGINS.length} | المرتبطة بالبحث الحالي: ${totalMatched} | الجديدة المضافة الآن: ${newlyAdded.length}`,
+    `المهارة المربوطة حالياً بالبرومت: ${linked ? linked.name : "تلقائي"}`,
+    `إجمالي العناصر في المكتبة: ${PLUGINS.length} | المرتبطة بالبحث الحالي: ${totalMatched} | الجديدة المضافة الآن: ${newlyAdded.length}`,
     newlyAdded.length
       ? `أحدث الإضافات والمهارات المكتشفة:`
       : `أبرز الإضافات والمهارات المرتبطة بالمجال:`,
     ...topNames,
-    `ملاحظة: جميع الأوامر المولّدة تُرسل بالإنجليزية مع اشتراط أن تكون النتيجة النهائية باللغة العربية دائماً.`
+    `ملاحظة: يتم دمج تعليمات وأمر تشغيل المهارة المربوطة داخل البرومت الإنجليزي تلقائياً مع إلزام النتيجة بالعربية دائماً.`
   ].join("\n");
 }
 
@@ -550,12 +759,13 @@ async function runAutoPluginUpdate(showToast) {
     }
   } catch {}
 
+  updateLinkedSkillSelector();
   const summary = buildSummaryText(dKey, newlyAdded, totalMatched);
   $("addedSkillBox").value = summary;
   $("tabAddedSkillBox").value = summary;
   persistPlugins();
   renderPlugins();
-  if (showToast) toast("تم تحديث البحث والملخص التلقائي");
+  if (showToast) toast("تم تحديث البحث والمهارة المربوطة والملخص");
 }
 
 function renderPlugins() {
@@ -587,8 +797,10 @@ function renderPlugins() {
     return;
   }
 
-  grid.innerHTML = filtered.map(item => `
-    <div class="plugin-card">
+  grid.innerHTML = filtered.map(item => {
+    const isLinked = item.repo === selectedSkillRepo;
+    return `
+    <div class="plugin-card ${isLinked ? "linked-active" : ""}">
       <div>
         <div class="card-top-row">
           <div>
@@ -598,14 +810,34 @@ function renderPlugins() {
           <button type="button" class="fav-btn ${item.favorite ? "active" : ""}" title="المفضلة" data-fav="${escapeHtml(item.repo)}">★</button>
         </div>
         <h3 style="margin:10px 0 6px; font-size:15.5px;">${escapeHtml(item.name)}</h3>
-        <p style="margin:0; font-size:12.5px; color:var(--text); line-height:1.6; opacity:.85;">${escapeHtml(item.safety_note || "")}</p>
+        <p style="margin:0 0 8px; font-size:12.5px; color:var(--text); line-height:1.6; opacity:.85;">${escapeHtml(item.safety_note || "")}</p>
+        <div class="card-cmd-preview" title="أمر التثبيت والتشغيل">${escapeHtml(item.install_cmd)}</div>
+      </div>
+      <div class="card-actions-bar">
+        <button type="button" class="success mini-action-btn" data-bind-repo="${escapeHtml(item.repo)}">${isLinked ? "✓ مربوطة بالبرومت" : "🔗 ربط بالبرومت"}</button>
+        <button type="button" class="warn mini-action-btn" data-auto-install="${escapeHtml(item.repo)}">🚀 تثبيت أوتوماتيك</button>
       </div>
       <div class="card-footer">
         <a href="${escapeHtml(item.repo)}" target="_blank" rel="noopener noreferrer">فتح الرابط ↗</a>
         <button type="button" class="del-btn" data-del="${escapeHtml(item.repo)}">حذف</button>
       </div>
     </div>
-  `).join("");
+  `;
+  }).join("");
+
+  grid.querySelectorAll("[data-bind-repo]").forEach(btn => {
+    btn.addEventListener("click", () => bindSkillByRepo(btn.dataset.bindRepo, true));
+  });
+
+  grid.querySelectorAll("[data-auto-install]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const target = PLUGINS.find(p => p.repo === btn.dataset.autoInstall);
+      if (target) {
+        bindSkillByRepo(target.repo, false);
+        autoInstallSkill(target);
+      }
+    });
+  });
 
   grid.querySelectorAll(".fav-btn").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -621,7 +853,9 @@ function renderPlugins() {
   grid.querySelectorAll(".del-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       PLUGINS = PLUGINS.filter(p => p.repo !== btn.dataset.del);
+      if (selectedSkillRepo === btn.dataset.del) selectedSkillRepo = "";
       persistPlugins();
+      updateLinkedSkillSelector();
       renderPlugins();
       toast("تم حذف العنصر");
     });
@@ -643,17 +877,20 @@ function saveNewPlugin() {
     repo,
     category: cat,
     domain_label: DOMAIN_LABELS[cat] || "برمجيات وتطوير تطبيقات",
+    install_cmd: $("newInstallCmd").value.trim(),
     status: $("newStatus").value.trim() || "مضاف يدوياً",
     safety_note: $("newSafety").value.trim() || "أضيف يدوياً بواسطة المستخدم.",
     favorite: false
   });
   if (!entry) { toast("تعذر حفظ العنصر"); return; }
   PLUGINS.unshift(entry);
+  selectedSkillRepo = entry.repo;
   persistPlugins();
+  updateLinkedSkillSelector();
   renderPlugins();
   $("addModal").classList.remove("open");
-  ["newName", "newRepo", "newStatus", "newSafety"].forEach(id => $(id).value = "");
-  toast("تمت إضافة المهارة بنجاح");
+  ["newName", "newRepo", "newInstallCmd", "newStatus", "newSafety"].forEach(id => $(id).value = "");
+  toast("تمت إضافة المهارة وربطها بالبرومت");
 }
 
 function exportPlugins() {
@@ -686,6 +923,7 @@ function importPlugins(ev) {
         }
       });
       persistPlugins();
+      updateLinkedSkillSelector();
       renderPlugins();
       toast(`تم استيراد ${added} عنصر`);
     } catch {
@@ -712,7 +950,7 @@ async function sendToLocalAgent() {
     logBox.textContent = JSON.stringify(data, null, 2);
     toast("تم إرسال الطلب للوكيل المحلي");
   } catch {
-    logBox.textContent = "تعذر الاتصال — تأكد من تشغيل web_agent_portal.py محلياً على المنفذ 8787.";
+    logBox.textContent = "تعذر الاتصال — تأكد من تشغيل web_agent_portal.py محلياً على المنفذ 8787 أو استخدم ملف التثبيت (.bat).";
     toast("فشل الاتصال بالوكيل المحلي");
   }
 }
