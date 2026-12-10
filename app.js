@@ -42,14 +42,16 @@ const DOMAIN_QUERIES = {
   automation: "automation agent mcp skill opencode"
 };
 
+const EMBEDDED_DEFAULT_PLUGINS = [{"name": "Model Context Protocol (MCP) Servers", "repo": "https://github.com/modelcontextprotocol/servers", "category": "software", "domain_label": "برمجيات وتطوير تطبيقات", "status": "مجاني ومفتوح المصدر ومختبر رسمياً", "safety_note": "مستودع رسمي من منظومة MCP مع مراجعة مجتمعية واسعة.", "favorite": true}, {"name": "Gemini CLI", "repo": "https://github.com/google-gemini/gemini-cli", "category": "software", "domain_label": "برمجيات وتطوير تطبيقات", "status": "مجاني ومفتوح المصدر ومختبر رسمياً", "safety_note": "عميل سطر أوامر مفتوح المصدر من Google.", "favorite": true}, {"name": "Claude Code", "repo": "https://github.com/anthropics/claude-code", "category": "software", "domain_label": "برمجيات وتطوير تطبيقات", "status": "مفتوح المصدر ومختبر رسمياً", "safety_note": "أداة برمجة وكيلة من Anthropic.", "favorite": true}, {"name": "Anthropic Official Skills", "repo": "https://github.com/anthropics/skills", "category": "graphics", "domain_label": "جرافيك وتصميم وطباعة", "status": "مجاني ومفتوح المصدر ومختبر رسمياً", "safety_note": "مهارات رسمية معيارية ومختبرة.", "favorite": false}, {"name": "OpenCode", "repo": "https://github.com/sst/opencode", "category": "webdev", "domain_label": "عمل صفحات إنترنت وتطوير ويب", "status": "مجاني ومفتوح المصدر ومختبر رسمياً", "safety_note": "بيئة تطوير وكيلة مفتوحة المصدر.", "favorite": false}, {"name": "FFmpeg Multimedia Framework", "repo": "https://github.com/FFmpeg/FFmpeg", "category": "video", "domain_label": "إنتاج فيديو وصناعة محتوى", "status": "مجاني ومفتوح المصدر ومختبر على نطاق واسع", "safety_note": "معيار عالمي مفتوح لمعالجة الفيديو والصوت.", "favorite": false}, {"name": "Manim Community Animation Engine", "repo": "https://github.com/ManimCommunity/manim", "category": "motion", "domain_label": "موشن جرافيك وأنيميشن", "status": "مجاني ومفتوح المصدر ومختبر مجتمعياً", "safety_note": "مكتبة بايثون لإنتاج الرسوم المتحركة برمجياً.", "favorite": false}, {"name": "LangChain", "repo": "https://github.com/langchain-ai/langchain", "category": "automation", "domain_label": "أتمتة ووكلاء", "status": "مجاني ومفتوح المصدر ومختبر على نطاق واسع", "safety_note": "إطار بناء تطبيقات LLM والوكلاء الأذكياء.", "favorite": false}, {"name": "Pandoc", "repo": "https://github.com/jgm/pandoc", "category": "writing", "domain_label": "كتابة ومحتوى", "status": "مجاني ومفتوح المصدر ومختبر على نطاق واسع", "safety_note": "محوّل مستندات عالمي للكتابة والنشر.", "favorite": false}, {"name": "Polars", "repo": "https://github.com/pola-rs/polars", "category": "data", "domain_label": "بيانات وتحليل", "status": "مجاني ومفتوح المصدر ومختبر", "safety_note": "مكتبة تحليل بيانات سريعة بلغة Rust/Python.", "favorite": false}];
+
 const STORAGE_KEYS = {
-  plugins: "eltawfer_plugins_v3",
+  plugins: "eltawfer_plugins_v4",
   theme: "eltawfer_theme",
   history: "eltawfer_prompt_history_v1"
 };
 
 let PLUGINS = [];
-let DEFAULT_PLUGINS = [];
+let DEFAULT_PLUGINS = [...EMBEDDED_DEFAULT_PLUGINS];
 let PROMPT_HISTORY = [];
 let autoUpdatedOnceForTab = false;
 let onlyFavorites = false;
@@ -77,9 +79,14 @@ async function init() {
     .map(([k, v]) => `<option value="${k}">${v.title}</option>`).join("");
 
   try {
-    const res = await fetch("./data/verified_plugins.json");
-    if (res.ok) DEFAULT_PLUGINS = await res.json();
-  } catch (e) { console.warn("تعذر تحميل JSON", e); }
+    const res = await fetch("./verified_plugins.json");
+    if (res.ok) {
+      const loaded = await res.json();
+      if (Array.isArray(loaded) && loaded.length) DEFAULT_PLUGINS = loaded;
+    }
+  } catch (e) {
+    // يعمل تلقائياً بالنسخة المدمجة حتى عند الفتح المباشر عبر file://
+  }
 
   const saved = localStorage.getItem(STORAGE_KEYS.plugins);
   if (saved) {
@@ -92,7 +99,7 @@ async function init() {
   } catch { PROMPT_HISTORY = []; }
 
   bindEvents();
-  onProviderChange();
+  onProviderChange(false);
   renderHistory();
   renderPlugins();
 }
@@ -129,7 +136,7 @@ function bindEvents() {
     toast("تم مسح سجل الأوامر");
   });
 
-  $("providerSelect").addEventListener("change", onProviderChange);
+  $("providerSelect").addEventListener("change", () => onProviderChange(true));
   $("domainSelect").addEventListener("change", renderPlugins);
   $("searchPlugin").addEventListener("input", renderPlugins);
   $("sortPlugin").addEventListener("change", renderPlugins);
@@ -175,13 +182,13 @@ function switchTab(tabId) {
   }
 }
 
-function onProviderChange() {
+function onProviderChange(openWindow = true) {
   const p = PROVIDERS[$("providerSelect").value];
   $("activeProviderLabel").textContent = p.title;
   $("embedTitle").textContent = p.title;
   $("embedNote").textContent = p.note;
   $("chatIframe").src = p.url;
-  window.open(p.url, "_blank", "noopener,noreferrer");
+  if (openWindow) window.open(p.url, "_blank", "noopener,noreferrer");
 }
 
 function openProviderNewTab() {
@@ -198,8 +205,7 @@ function generateAndDispatchPrompt() {
     `التخصص: ${DOMAIN_LABELS[dKey]} (مكتبة التوفير - عفيف)`,
     `المطلوب تنفيذه فوراً: ${task}`,
     `الالتزام: استخدم حلولاً عملية مباشرة واعتمد الإضافات أو المهارات المجانية المفتوحة المعروفة والمختبرة فقط.`
-  ].join("
-");
+  ].join("\n");
 
   $("promptOutput").textContent = commandText;
   if (navigator.clipboard?.writeText) navigator.clipboard.writeText(commandText).catch(() => {});
