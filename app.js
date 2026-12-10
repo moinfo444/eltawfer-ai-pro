@@ -548,11 +548,11 @@ function buildFullPromptText() {
       `${i + 1}. ${a.name} (${a.isImage ? "Image" : "Attachment"}, ${a.type}, ${formatBytes(a.size)})`
     ).join(" | ");
     lines.push(`Attached Items (${ATTACHMENTS.length}): ${attSummary}`);
-    lines.push("Attachment Handling Instruction: Remember to attach these exact files in the AI browser chat alongside this prompt.");
+    lines.push("Attachment Handling Instruction: The user is attaching these exact files in the chat. Work directly on the attached image/file context first, and if exact DPI/dimension file modification (e.g., 300 DPI, cm/px sizing) is requested on a local file, provide a ready-to-run local script (Python/Pillow or ImageMagick) AND clear step-by-step instructions.");
   }
 
   lines.push("Output Language Rule: ALWAYS respond in clear, natural Arabic regardless of this English prompt.");
-  lines.push("Constraint: Provide both actionable steps/commands and ready-to-use results relying on verified free and open-source tools.");
+  lines.push("Constraint: Be direct, practical, and focused on fulfilling the exact request without unnecessary filler.");
 
   return {
     rawTask,
@@ -607,7 +607,9 @@ async function openProviderWithPrompt() {
   const p = PROVIDERS[$("providerSelect").value] || PROVIDERS.gemini;
   if (isSafeHttpUrl(p.url)) {
     window.open(p.url, "_blank", "noopener,noreferrer");
-    $("dispatchNotice").textContent = `تم نسخ البرومت المربوط بالمهارة وفتح ${p.title} — الصقه بـ Ctrl+V وأرفق ملفاتك إن وجدت.`;
+    $("dispatchNotice").textContent = ATTACHMENTS.length
+      ? `تم نسخ البرومت وفتح ${p.title} — ⚠️ مهم: أرفق الملفات (${ATTACHMENTS.map(a => a.name).join("، ")}) يدوياً داخل محادثة ${p.title} ثم الصق البرومت بـ Ctrl+V.`
+      : `تم نسخ البرومت المربوط بالمهارة وفتح ${p.title} — الصقه بـ Ctrl+V.`;
   }
 }
 
