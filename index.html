@@ -13,13 +13,13 @@
         <h1>ذكاء اصطناعي لمكتبة التوفير</h1>
         <div class="header-actions">
           <span class="badge-live">● متصل</span>
-          <button id="themeToggle" class="icon-btn" title="تبديل المظهر">🌓</button>
+          <button type="button" id="themeToggle" class="icon-btn" title="تبديل المظهر">🌓</button>
         </div>
       </div>
 
       <div class="controls-bar">
         <div>
-          <label for="providerSelect">اختر منصة الذكاء الاصطناعي (تُفتح تلقائياً)</label>
+          <label for="providerSelect">اختر منصة الذكاء الاصطناعي</label>
           <select id="providerSelect"></select>
         </div>
 
@@ -48,13 +48,12 @@
 
   <main>
     <div class="container">
-      <div class="tabs">
-        <button class="tab-btn active" data-tab="chatTab">💬 الشات والأوامر</button>
-        <button class="tab-btn" data-tab="pluginsTab">🧩 المهارات والإضافات</button>
-        <button class="tab-btn" data-tab="cliTab">🖥️ أدوات CLI والوكيل المحلي</button>
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="chatTab">💬 الشات والأوامر</button>
+        <button type="button" class="tab-btn" data-tab="pluginsTab">🧩 المهارات والإضافات</button>
+        <button type="button" class="tab-btn" data-tab="cliTab">🖥️ أدوات CLI والوكيل المحلي</button>
       </div>
 
-      <!-- تبويب الشات -->
       <section id="chatTab" class="tab-panel active">
         <div class="grid-2">
           <div class="card">
@@ -71,8 +70,8 @@
             <label for="taskInput">اكتب طلبك بلغة بسيطة (اختصار: Ctrl + Enter للتوليد والإرسال)</label>
             <textarea id="taskInput" placeholder="مثال: صمّم بوستر عرض طباعة 50×70 سم بدقة 300 DPI..."></textarea>
             <div class="btn-row">
-              <button class="success" id="generateBtn">⚡ توليد الأمر وإرساله</button>
-              <button class="secondary" id="openTabBtn">فتح المنصة في نافذة جديدة</button>
+              <button type="button" class="success" id="generateBtn">⚡ توليد الأمر وإرساله</button>
+              <button type="button" class="secondary" id="openTabBtn">فتح المنصة في نافذة جديدة</button>
             </div>
             <div id="dispatchNotice" class="notice"></div>
             <div id="promptOutput" class="output-box">جاهز لتوليد الأمر...</div>
@@ -91,7 +90,7 @@
             <label for="addedSkillBox">سجل الإضافات التلقائية</label>
             <textarea id="addedSkillBox" readonly class="readonly-box"></textarea>
             <div class="btn-row">
-              <button class="warn" id="refreshPluginsBtn">🔄 تحديث فوري</button>
+              <button type="button" class="warn" id="refreshPluginsBtn">🔄 تحديث فوري</button>
             </div>
           </div>
         </div>
@@ -102,13 +101,16 @@
               <span>نافذة الشات المدمجة: <strong id="embedTitle"></strong></span>
               <span id="embedNote" class="muted-sm"></span>
             </div>
+            <div class="embed-fallback-bar">
+              <span class="muted-sm">إذا كانت المنصة تمنع العرض داخل الإطار المدمج (X-Frame-Options)، استخدم الفتح المباشر:</span>
+              <button type="button" class="secondary" id="openFromEmbedBtn">فتح المنصة في تبويب جديد ↗</button>
+            </div>
             <iframe id="chatIframe" class="chat-frame" src="about:blank"
               sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
           </div>
         </div>
       </section>
 
-      <!-- تبويب المهارات -->
       <section id="pluginsTab" class="tab-panel">
         <div class="card">
           <div class="plugins-toolbar">
@@ -124,15 +126,15 @@
                 <option value="category">المجال</option>
                 <option value="status">الحالة</option>
               </select>
-              <button class="secondary" id="favFilterBtn" data-active="0">⭐ المفضلة فقط</button>
-              <button class="success" id="refreshPluginsBtn2">تحديث</button>
-              <button class="secondary" id="openAddModalBtn">➕ إضافة يدوية</button>
-              <button class="secondary" id="exportPluginsBtn">⬇ تصدير JSON</button>
+              <button type="button" class="secondary" id="favFilterBtn" data-active="0">⭐ المفضلة فقط</button>
+              <button type="button" class="success" id="refreshPluginsBtn2">تحديث</button>
+              <button type="button" class="secondary" id="openAddModalBtn">➕ إضافة يدوية</button>
+              <button type="button" class="secondary" id="exportPluginsBtn">⬇ تصدير JSON</button>
               <label class="file-btn">
                 ⬆ استيراد JSON
                 <input type="file" id="importPluginsInput" accept="application/json" hidden />
               </label>
-              <button class="secondary" id="resetDefaultsBtn" title="استعادة القائمة الافتراضية">↺ استعادة الافتراضي</button>
+              <button type="button" class="secondary" id="resetDefaultsBtn" title="استعادة القائمة الافتراضية">↺ استعادة الافتراضي</button>
             </div>
           </div>
 
@@ -153,7 +155,6 @@
         </div>
       </section>
 
-      <!-- تبويب CLI -->
       <section id="cliTab" class="tab-panel">
         <div class="card">
           <h2>حالة أدوات CLI</h2>
@@ -185,7 +186,7 @@
           <label for="localAgentPrompt">أمر للوكيل المحلي</label>
           <textarea id="localAgentPrompt" placeholder="مثال: حدّث مهارات البرمجة وزامن مع Gemini وClaude..."></textarea>
           <div class="btn-row">
-            <button id="sendLocalAgentBtn">إرسال للوكيل المحلي</button>
+            <button type="button" id="sendLocalAgentBtn">إرسال للوكيل المحلي</button>
           </div>
           <div id="localAgentLog" class="output-box">سجل الوكيل يظهر هنا...</div>
         </div>
@@ -197,19 +198,18 @@
     حقوق محمد عبد الحميد حسن - مكتبة التوفير عفيف
   </footer>
 
-  <!-- نافذة إضافة مهارة يدوياً -->
-  <div id="addModal" class="modal">
+  <div id="addModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
     <div class="modal-content">
       <div class="modal-head">
-        <h3>إضافة مهارة / إضافة جديدة</h3>
-        <button class="icon-btn" id="closeModalBtn">✕</button>
+        <h3 id="addModalTitle">إضافة مهارة / إضافة جديدة</h3>
+        <button type="button" class="icon-btn" id="closeModalBtn">✕</button>
       </div>
       <div class="modal-body">
-        <label>الاسم *</label>
+        <label for="newName">الاسم *</label>
         <input id="newName" type="text" placeholder="اسم المهارة أو الإضافة" />
-        <label>الرابط *</label>
+        <label for="newRepo">الرابط * (https:// أو http://)</label>
         <input id="newRepo" type="url" placeholder="https://github.com/..." />
-        <label>المجال</label>
+        <label for="newCategory">المجال</label>
         <select id="newCategory">
           <option value="software">برمجيات وتطوير تطبيقات</option>
           <option value="graphics">جرافيك وتصميم وطباعة</option>
@@ -220,20 +220,19 @@
           <option value="data">بيانات وتحليل</option>
           <option value="automation">أتمتة ووكلاء</option>
         </select>
-        <label>الحالة</label>
+        <label for="newStatus">الحالة</label>
         <input id="newStatus" type="text" placeholder="مثال: مجاني ومفتوح المصدر ومختبر" />
-        <label>ملاحظة الأمان</label>
+        <label for="newSafety">ملاحظة الأمان</label>
         <textarea id="newSafety" placeholder="وصف موجز للسلامة والترخيص"></textarea>
         <div class="btn-row">
-          <button class="success" id="saveNewPluginBtn">💾 حفظ</button>
-          <button class="secondary" id="cancelNewPluginBtn">إلغاء</button>
+          <button type="button" class="success" id="saveNewPluginBtn">💾 حفظ</button>
+          <button type="button" class="secondary" id="cancelNewPluginBtn">إلغاء</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Toast -->
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast" aria-live="polite"></div>
 
   <script src="./app.js"></script>
 </body>
