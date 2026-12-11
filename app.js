@@ -130,7 +130,8 @@ const STORAGE_KEYS = {
   linkedSkill: "eltawfer_linked_skill_repo_v2",
   selectedProvider: "eltawfer_selected_provider_v1",
   workflows: "eltawfer_workflows_v1",
-  shoutrrr: "eltawfer_shoutrrr_config_v1"
+  shoutrrr: "eltawfer_shoutrrr_config_v1",
+  projects: "eltawfer_projects_v1"
 };
 
 let PLUGINS = [];
@@ -1305,6 +1306,7 @@ async function init() {
   updateLinkedSkillSelector();
   renderHistory();
   renderAttachments();
+  renderProjects();
   renderPlugins();
   renderProviders();
   initHelperAccordion();
