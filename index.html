@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منصة مكتبة التوفير للذكاء الاصطناعي والأتمتة</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/tajawal@latest/arabic-400-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/tajawal@latest/arabic-700-normal.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="container">
+    <div class="header-top">
+      <div>
+        <h1 class="brand-title"><span class="brand-mark">✦</span> مكتبة التوفير <span class="brand-ai">AI Pro</span></h1>
+        <p class="muted-sm brand-subtitle">مساحة موحدة للذكاء الاصطناعي والمهارات والأتمتة</p>
+      </div>
+      <div class="header-actions">
+        <span class="badge-live" id="agentStatus" style="background:rgba(245,158,11,.16);color:#fcd34d;border-color:rgba(245,158,11,.4)">● فحص الوكيل يدوي</span>
+        <button class="icon-btn" id="themeToggle" title="تبديل المظهر">🌓</button>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <div>
+        <label>اختر منصة الذكاء الاصطناعي</label>
+        <select id="providerSelect"></select>
+      </div>
+      <div>
+        <label>اختر التخصص / المجال</label>
+        <select id="domainSelect">
+          <option value="all">جميع المجالات</option>
+          <option value="graphics">جرافيك وتصميم وطباعة</option>
+          <option value="software">برمجيات وتطوير تطبيقات</option>
+          <option value="webdev">عمل صفحات إنترنت وتطوير ويب</option>
+          <option value="video">إنتاج فيديو وصناعة محتوى</option>
+          <option value="motion">موشن جرافيك وأنيميشن</option>
+          <option value="writing">كتابة ومحتوى</option>
+          <option value="data">بيانات وتحليل</option>
+          <option value="automation">أتمتة ووكلاء</option>
+          <option value="social">نشر على منصات التواصل</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+    <div class="app-layout">
+      <aside class="sidebar" aria-label="التنقل الرئيسي">
+        <div class="sidebar-caption">مساحة العمل</div>
+        <nav class="tabs" aria-label="أقسام المنصة">
+          <button class="tab-btn active" data-tab="dashboardTab">⌂ <span>لوحة التحكم</span></button>
+      <button class="tab-btn" data-tab="chatTab">✦ <span>مولد الأوامر</span></button>
+      <button class="tab-btn" data-tab="providersTab">◈ <span>المنصات</span></button>
+      <button class="tab-btn" data-tab="automationTab">⌘ <span>Workflows</span></button>
+      <button class="tab-btn" data-tab="shoutrrrTab">◉ <span>الإشعارات</span></button>
+      <button class="tab-btn" data-tab="pluginsTab">⬡ <span>المهارات والإضافات</span></button>
+      <button class="tab-btn" data-tab="helperTab">▤ <span>الدليل التعليمي</span></button>
+      <button class="tab-btn" data-tab="cliTab">⌁ <span>أدوات CLI</span></button>
+      <button class="tab-btn" data-tab="settingsTab">⚙ <span>الإعدادات</span></button>
+        </nav>
+        <div class="sidebar-foot"><span class="status-dot"></span><span>الواجهة تعمل محلياً</span></div>
+      </aside>
+      <section class="workspace">
+        <section class="dashboard-panel tab-panel active" id="dashboardTab">
+          <div class="welcome-row"><div><div class="eyebrow">WORKSPACE OVERVIEW</div><h2>مرحباً بك في مساحة عملك</h2><p class="muted-sm">تابع أدواتك وابدأ المهمة المناسبة من مكان واحد.</p></div><button class="primary-action" type="button" data-go-tab="chatTab">＋ ابدأ مهمة جديدة</button></div>
+          <div class="dashboard-stats">
+            <article class="dash-stat"><span class="dash-stat-icon">◈</span><div><strong id="dashProvidersCount">—</strong><small>منصة متاحة</small></div></article>
+            <article class="dash-stat"><span class="dash-stat-icon">⬡</span><div><strong id="dashSkillsCount">—</strong><small>مهارة في المكتبة</small></div></article>
+            <article class="dash-stat"><span class="dash-stat-icon">⌘</span><div><strong id="dashWorkflowsCount">—</strong><small>سير عمل محفوظ</small></div></article>
+            <article class="dash-stat"><span class="dash-stat-icon">◷</span><div><strong id="dashHistoryCount">—</strong><small>أمر في السجل</small></div></article>
+          </div>
+          <div class="dashboard-grid">
+            <article class="card router-card"><div class="section-heading"><div><span class="eyebrow">AI TASK ROUTER</span><h3>الموجّه الذكي للمهام</h3></div><span class="router-chip">اقتراح فوري</span></div>
+              <p class="muted-sm">اكتب ما تريد إنجازه، وسيقترح النظام المجال والمنصة الأنسب اعتماداً على كلمات المهمة. الاقتراح محلي ولا يُرسل نصك إلى خدمة خارجية.</p>
+              <label for="routerTaskInput">ما المهمة التي تريد تنفيذها؟</label><textarea id="routerTaskInput" rows="4" placeholder="مثال: صمم إعلاناً لمنتج بدقة عالية، أو أنشئ صفحة ويب، أو حلل ملف بيانات..."></textarea>
+              <div class="router-actions"><button class="primary-action" id="routeTaskBtn" type="button">حلّل المهمة واقترح</button><button class="quiet-action" id="clearRouterBtn" type="button">مسح</button></div>
+              <div id="routerResult" class="router-result" aria-live="polite"><span class="muted-sm">سيظهر هنا اقتراح المنصة والتخصص بعد تحليل المهمة.</span></div>
+            </article>
+            <article class="card service-card"><div class="section-heading"><div><span class="eyebrow">SYSTEM STATUS</span><h3>حالة الخدمات</h3></div></div>
+              <div class="service-row"><span><i class="service-dot good"></i> واجهة المنصة</span><b>نشطة</b></div><div class="service-row"><span><i class="service-dot good"></i> مكتبة المهارات المحلية</span><b>محلية</b></div><div class="service-row"><span><i class="service-dot warn"></i> مزودو AI عبر API</span><b>غير مربوطين</b></div><div class="service-row"><span><i class="service-dot warn"></i> Shoutrrr / Backend</span><b>يتطلب خادماً</b></div>
+              <p class="status-note">الحالات تعكس إمكانات هذه النسخة الثابتة، وليست فحصاً حياً لخوادم خارجية.</p></article>
+          </div>
+          <div class="card quick-access-card"><div class="section-heading"><div><span class="eyebrow">QUICK ACCESS</span><h3>الوصول السريع</h3></div></div><div class="quick-access-grid">
+            <button type="button" data-go-tab="chatTab"><span>✦</span><b>مولد الأوامر</b><small>أنشئ Prompt احترافياً</small></button><button type="button" data-go-tab="providersTab"><span>◈</span><b>استكشف المنصات</b><small>تصفح الأدوات حسب المجال</small></button><button type="button" data-go-tab="pluginsTab"><span>⬡</span><b>مكتبة المهارات</b><small>بحث واستيراد وتصدير</small></button><button type="button" data-go-tab="automationTab"><span>⌘</span><b>سير العمل</b><small>أنشئ Workflow جديداً</small></button>
+          </div></div>
+
+    <!-- 🆕 شريط أزرار الأتمتة السريعة -->
+    <div class="automation-quick-bar">
+      <div class="automation-bar-title">⚡ أتمتة سريعة عبر المتصفح:</div>
+      <div class="automation-bar-btns">
+        <button class="auto-btn" id="autoGenerateBtn" title="Ctrl+Shift+1">⚡ توليد البرومت</button>
+        <button class="auto-btn success" id="autoCopyBtn" title="Ctrl+Shift+2">📋 نسخ البرومت</button>
+        <button class="auto-btn pink" id="autoOpenBtn" title="Ctrl+Shift+3">🌐 فتح المنصة</button>
+        <button class="auto-btn purple" id="autoFindSkillBtn" title="Ctrl+Shift+4">🔍 Find Skill</button>
+        <button class="auto-btn" id="autoRunWorkflowBtn" title="Ctrl+Shift+5">▶️ تشغيل Workflow</button>
+        <button class="auto-btn success" id="autoTestAgentBtn" title="Ctrl+Shift+6">🧪 فحص الوكيل</button>
+        <button class="auto-btn danger" id="autoClearAllBtn" title="Ctrl+Shift+7">🗑️ مسح الكل</button>
+      </div>
+      <div class="automation-progress" id="automationProgress" style="display:none">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-text" id="progressText">جاري التنفيذ...</div>
+      </div>
+    </div>
+
+        </section>
+
+    <!-- ====== تبويب الأوامر ====== -->
+    <div class="tab-panel" id="chatTab">
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-top:0">الأمر المبسط بالعربي + ربط المهارة ← برومت وأمر تشغيل</h3>
+          <div class="skill-bind-box">
+            <div class="skill-bind-head">
+              <label>🔗 المهارة / الإضافة المربوطة</label>
+              <label class="inline-check"><input type="checkbox" id="autoBindSkillCheck" checked> ربط تلقائي</label>
+            </div>
+            <div class="skill-bind-row">
+              <select id="linkedSkillSelect"></select>
+              <button class="secondary" id="copySkillRunCmdBtn">⚙️ نسخ الأمر</button>
+              <button class="warn" id="autoInstallSkillBtn">📋 تجهيز أمر التثبيت</button>
+            </div>
+            <div class="skill-meta-line" id="linkedSkillInfo">اختر مهارة لربطها بالبرومت.</div>
+          </div>
+
+          <div class="find-skill-box">
+            <div class="find-skill-head">
+              <label>🔍 Find Skill AI — البحث الذكي عن أفضل مهارة لأمرك</label>
+              <button class="success mini-action-btn" id="findSkillBtn">🔍 ابحث الآن</button>
+            </div>
+            <div class="find-skill-results" id="findSkillResults">
+              <p class="muted-sm">اكتب أمرك أولاً ثم اضغط "ابحث الآن" لاقتراح أفضل 3 مهارات من GitHub.</p>
+            </div>
+          </div>
+
+          <div class="presets-row">
+            <button class="preset-chip" data-preset="صمّم بوستر طباعة 50×70 سم بدقة 300 DPI">🎨 بوستر 300 DPI</button>
+            <button class="preset-chip" data-preset="صفحة ويب متجاوبة">🌐 صفحة ويب</button>
+            <button class="preset-chip" data-preset="سكربت أتمتة Python">🐍 سكربت Python</button>
+            <button class="preset-chip" data-preset="سيناريو فيديو وموشن جرافيك">🎬 سيناريو فيديو</button>
+            <button class="preset-chip" data-preset="حوّل هذه الصورة إلى نموذج 3D">🧊 صورة إلى 3D</button>
+            <button class="preset-chip" data-preset="انشر هذا المقال على Twitter و LinkedIn">📢 نشر اجتماعي</button>
+          </div>
+
+          <label>اكتب الأمر المبسط بالعربي (Ctrl+Enter للتوليد)</label>
+          <textarea id="taskInput" placeholder="اكتب الأمر المبسط بالعربية..."></textarea>
+
+          <div class="attachments-panel">
+            <div class="attachments-head">
+              <div class="attachments-title">📎 إضافة صورة أو مرفقات</div>
+              <div class="attachments-btns">
+                <label class="mini-file-btn">🖼️ صورة<input type="file" id="imageAttachInput" accept="image/*" multiple hidden></label>
+                <label class="mini-file-btn">📎 مرفقات<input type="file" id="multiAttachInput" multiple hidden></label>
+                <button class="secondary mini-action-btn" id="clearAttachmentsBtn">إزالة الكل</button>
+              </div>
+            </div>
+            <label>نص إضافي (اختياري)</label>
+            <textarea id="extraTextInput" class="small-textarea" placeholder="ملاحظات إضافية..."></textarea>
+            <div class="attachments-list" id="attachmentsPreview"></div>
+          </div>
+
+          <div class="btn-row">
+            <button id="generateBtn">⚡ توليد البرومت</button>
+            <button class="success" id="copyPromptWithAttachBtn">📋 نسخ البرومت</button>
+            <button class="pink" id="openTabBtn">🌐 فتح المنصة</button>
+          </div>
+
+          <div class="dispatch-notice" id="dispatchNotice">جاهز لتوليد البرومت...</div>
+          <div class="output-box readonly-box" id="promptOutput"></div>
+
+          <div class="history-box">
+            <div class="history-head">
+              <strong>📜 سجل الأوامر</strong>
+              <button class="link-btn" id="clearHistoryBtn">مسح</button>
+            </div>
+            <div class="history-list" id="historyList"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0">📊 ملخص البحث التلقائي</h3>
+          <textarea class="readonly-box" id="tabAddedSkillBox" readonly style="min-height:150px">جاري الفحص...</textarea>
+          <div class="btn-row">
+            <button class="secondary" id="refreshPluginsBtn2">🔄 تحديث</button>
+            <button class="secondary" id="downloadInstallerBtn2">⬇️ تحميل الأمر (.txt)</button>
+          </div>
+
+          <h3 style="margin-top:18px">🚀 أوامر التثبيت والمراجعة</h3>
+          <p class="muted-sm">تجهيز ونسخ أوامر التثبيت للمراجعة اليدوية؛ لا يتم تنفيذ أوامر على جهازك من المتصفح.</p>
+          <textarea class="small-textarea" id="localAgentPrompt" placeholder="أمر التثبيت..."></textarea>
+          <div class="btn-row">
+            <button class="success" id="sendLocalAgentBtn">📋 نسخ للمراجعة</button>
+            <button class="secondary" id="downloadInstallerBtn">⬇️ تحميل الأمر (.txt)</button>
+          </div>
+          <div class="output-box" id="localAgentLog" style="min-height:80px;font-size:12px">سجل التثبيت...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== تبويب المنصات 56+ ====== -->
+    <div class="tab-panel" id="providersTab">
+      <div class="card">
+        <h3 style="margin-top:0">🤖 أكثر من 56 منصة ذكاء اصطناعي</h3>
+        <p class="muted-sm">اختر المنصة المناسبة — مصنفة حسب النوع.</p>
+        <div class="provider-type-tabs" id="providerTypeTabs">
+          <button class="ptype-btn active" data-ptype="all">🌐 الكل</button>
+          <button class="ptype-btn" data-ptype="text">📝 نصوص</button>
+          <button class="ptype-btn img" data-ptype="image">🎨 صور</button>
+          <button class="ptype-btn vid" data-ptype="video">🎬 فيديو</button>
+          <button class="ptype-btn aud" data-ptype="audio">🎵 صوت</button>
+          <button class="ptype-btn thr" data-ptype="3d">🧊 3D</button>
+          <button class="ptype-btn aws" data-ptype="aws">🟠 AWS</button>
+        </div>
+        <input type="text" id="providerSearch" placeholder="🔍 ابحث عن منصة...">
+        <div class="provider-grid" id="providerGrid"></div>
+      </div>
+    </div>
+    <!-- ====== تبويب الأتمتة ====== -->
+    <div class="tab-panel" id="automationTab">
+      <div class="card">
+        <h3 style="margin-top:0">⚡ نظام الأتمتة والـ Workflows</h3>
+        <p class="muted-sm">أنشئ سير عمل أوتوماتيكي يربط بين المنصات والمهارات.</p>
+        <div class="automation-toolbar">
+          <button class="success" id="createWorkflowBtn">➕ إنشاء Workflow جديد</button>
+          <button class="secondary" id="importWorkflowBtn">⬆️ استيراد JSON</button>
+          <input type="file" id="importWorkflowInput" accept=".json" hidden>
+          <button class="secondary" id="exportWorkflowsBtn">⬇️ تصدير الكل</button>
+        </div>
+        <div class="workflows-list" id="workflowsList">
+          <div class="empty-state">
+            <div style="font-size:48px;margin-bottom:12px">⚡</div>
+            <h4>لا توجد Workflows بعد</h4>
+            <p>أنشئ أول Workflow لبدء أتمتة مهامك</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card workflow-editor" id="workflowEditor" style="display:none">
+        <div class="editor-header">
+          <h3 id="workflowTitle">محرر الـ Workflow</h3>
+          <div class="editor-actions">
+            <button class="success" id="saveWorkflowBtn">💾 حفظ</button>
+            <button class="warn" id="runWorkflowBtn">▶️ تشغيل</button>
+            <button class="danger" id="closeEditorBtn">✕ إغلاق</button>
+          </div>
+        </div>
+        <div class="editor-body">
+          <div class="workflow-meta">
+            <label>اسم الـ Workflow</label>
+            <input type="text" id="workflowName" placeholder="مثال: توليد بوستر + نشره">
+            <label>الوصف</label>
+            <textarea id="workflowDesc" class="small-textarea" placeholder="وصف مختصر..."></textarea>
+          </div>
+          <h4 style="margin-top:20px">🔗 العقد (Nodes)</h4>
+          <div class="nodes-list" id="nodesList"></div>
+          <div class="add-node-section">
+            <label>➕ إضافة عقدة جديدة</label>
+            <select id="nodeTypeSelect">
+              <option value="">— اختر نوع العقدة —</option>
+              <option value="trigger_manual">🔔 Trigger يدوي</option>
+              <option value="trigger_daily">⏰ Trigger يومي</option>
+              <option value="generate_prompt">📝 توليد البرومت</option>
+              <option value="fetch_github">🔍 جلب GitHub</option>
+              <option value="find_skill">🔍 Find Skill AI</option>
+              <option value="send_to_provider">🤖 إرسال لمنصة AI</option>
+              <option value="shoutrrr_notify">📢 Shoutrrr</option>
+              <option value="notify">🔔 إشعار</option>
+            </select>
+            <button class="secondary" id="addNodeBtn">➕ إضافة</button>
+          </div>
+          <h4 style="margin-top:20px">📋 سجل التنفيذ</h4>
+          <div class="execution-log" id="executionLog">في انتظار التشغيل...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== تبويب Shoutrrr ====== -->
+    <div class="tab-panel" id="shoutrrrTab">
+      <div class="card">
+        <h3 style="margin-top:0">📢 Shoutrrr — تكامل الإشعارات</h3>
+        <div class="callout warn">
+          <strong>التكامل غير مفعّل في نسخة GitHub Pages</strong>
+          لا تُدخل روابط الخدمة أو كلمات المرور هنا. واجهة المتصفح الثابتة لا تحتوي خادماً آمناً لإخفاء بيانات الاعتماد أو إرسال الإشعارات. ستتم إضافة التكامل بعد إعداد Backend مع حماية الأسرار والتحقق من الطلبات.
+        </div>
+        <p class="muted-sm">المشروع الرسمي: <a href="https://github.com/containrrr/shoutrrr" target="_blank" rel="noopener noreferrer">Shoutrrr على GitHub</a>.</p>
+        <div class="output-box" id="shoutrrrLog" style="min-height:90px">حالة التكامل: غير موصول بخادم خلفي.</div>
+        <div class="btn-row">
+          <button class="secondary" id="saveShoutrrrBtn" disabled>الحفظ غير متاح حالياً</button>
+          <button class="secondary" id="testShoutrrrBtn" disabled>الاختبار غير متاح حالياً</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== تبويب المهارات ====== -->
+    <div class="tab-panel" id="pluginsTab">
+      <div class="card">
+        <div class="plugins-toolbar">
+          <h3 style="margin:0">🧩 المهارات والإضافات (<span id="pluginsCount">0</span>)</h3>
+          <div class="toolbar-actions">
+            <input type="text" id="searchPlugin" placeholder="🔍 بحث...">
+            <select id="sortPlugin">
+              <option value="name">الاسم</option>
+              <option value="category">المجال</option>
+            </select>
+            <button id="favFilterBtn">⭐ المفضلة</button>
+            <button class="secondary" id="refreshPluginsBtn">🔄 تحديث</button>
+            <button class="success" id="openAddModalBtn">➕ إضافة</button>
+            <button class="secondary" id="exportPluginsBtn">⬇ تصدير</button>
+            <label class="file-btn" style="margin:0">⬆ استيراد<input type="file" id="importPluginsInput" accept=".json" hidden></label>
+            <button class="danger" id="resetDefaultsBtn">↺ استعادة</button>
+          </div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card"><span id="statTotal">0</span><small>إجمالي</small></div>
+          <div class="stat-card"><span id="statSafe">0</span><small>مختبر</small></div>
+          <div class="stat-card"><span id="statOpen">0</span><small>مفتوح المصدر</small></div>
+          <div class="stat-card"><span id="statFavs">0</span><small>مفضلة</small></div>
+          <div class="stat-card"><span id="statDomains">0</span><small>مجالات</small></div>
+        </div>
+        <div class="plugins-grid" id="pluginsGrid"></div>
+      </div>
+    </div>
+
+    <!-- ====== تبويب المساعد التعليمي ====== -->
+    <div class="tab-panel" id="helperTab">
+      <div class="card">
+        <h3 style="margin-top:0">📖 المساعد التعليمي</h3>
+        <p class="muted-sm">دليل تفاعلي شامل. انقر على أي قسم لفتحه.</p>
+        <div class="helper-toc">
+          <div class="helper-toc-item" data-scroll="helper-start"><span class="emoji">🚀</span><strong>البدء السريع</strong><small>5 دقائق</small></div>
+          <div class="helper-toc-item" data-scroll="helper-automation"><span class="emoji">⚡</span><strong>الأتمتة السريعة</strong><small>الأزرار الجديدة</small></div>
+          <div class="helper-toc-item" data-scroll="helper-providers"><span class="emoji">🤖</span><strong>المنصات 56+</strong><small>Flux, Veo, AWS...</small></div>
+          <div class="helper-toc-item" data-scroll="helper-findskill"><span class="emoji">🔍</span><strong>Find Skill AI</strong><small>البحث الذكي</small></div>
+          <div class="helper-toc-item" data-scroll="helper-shoutrrr"><span class="emoji">📢</span><strong>Shoutrrr</strong><small>تكامل إشعارات مستقبلي</small></div>
+          <div class="helper-toc-item" data-scroll="helper-tips"><span class="emoji">💡</span><strong>نصائح</strong><small>أفضل الممارسات</small></div>
+        </div>
+        <div class="accordion" id="helperAccordion">
+          <div class="acc-item open" id="helper-start">
+            <div class="acc-head"><span class="acc-num">1</span><span class="acc-title">🚀 البدء السريع</span><span class="acc-toggle">▼</span></div>
+            <div class="acc-body">
+              <ol class="step-list">
+                <li>اختر <strong>منصة الذكاء الاصطناعي</strong> و <strong>التخصص</strong>.</li>
+                <li>اكتب <strong>أمرك بالعربي</strong>.</li>
+                <li>اضغط <strong>🔍 ابحث الآن</strong> لاقتراح أفضل 3 مهارات.</li>
+                <li>اضغط <strong>⚡ توليد البرومت</strong> → يُنسخ تلقائياً.</li>
+                <li>اضغط <strong>🌐 فتح المنصة</strong> → الصق البرومت بـ <span class="key-badge">Ctrl+V</span>.</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="acc-item" id="helper-automation">
+            <div class="acc-head"><span class="acc-num">2</span><span class="acc-title">⚡ أزرار الأتمتة السريعة (الجديد)</span><span class="acc-toggle">▼</span></div>
+            <div class="acc-body">
+              <div class="helper-section">
+                <h4>7 أزرار أتمتة في الهيدر</h4>
+                <div class="feature-grid">
+                  <div class="feature-item"><span class="emoji">⚡</span><strong>توليد البرومت</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)"><span class="key-badge">Ctrl+Shift+1</span> يولّد البرومت ويحفظه في السجل.</p></div>
+                  <div class="feature-item"><span class="emoji">📋</span><strong>نسخ البرومت</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)"><span class="key-badge">Ctrl+Shift+2</span> ينسخ البرومت للحافظة.</p></div>
+                  <div class="feature-item"><span class="emoji">🌐</span><strong>فتح المنصة</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)"><span class="key-badge">Ctrl+Shift+3</span> يفتح المنصة المختارة.</p></div>
+                  <div class="feature-item"><span class="emoji">🔍</span><strong>Find Skill</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)"><span class="key-badge">Ctrl+Shift+4</span> يبحث عن أفضل 3 مهارات.</p></div>
+                  <div class="feature-item"><span class="emoji">▶️</span><strong>تشغيل Workflow</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)"><span class="key-badge">Ctrl+Shift+5</span> يشغّل أول Workflow.</p></div>
+                  <div class="feature-item"><span class="emoji">🧪</span><strong>اختبار الوكيل</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)"><span class="key-badge">Ctrl+Shift+6</span> يفحص نقطة صحة الوكيل المحلي فقط.</p></div>
+                  <div class="feature-item"><span class="emoji">🗑️</span><strong>مسح الكل</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)"><span class="key-badge">Ctrl+Shift+7</span> يمسح المرفقات والسجل.</p></div>
+                </div>
+              </div>
+              <div class="callout success"><strong>💡 شريط التقدم:</strong> يظهر تلقائياً عند تنفيذ أي أتمتة ويعرض الحالة خطوة بخطوة.</div>
+            </div>
+          </div>
+
+          <div class="acc-item" id="helper-providers">
+            <div class="acc-head"><span class="acc-num">3</span><span class="acc-title">🤖 المنصات (56+)</span><span class="acc-toggle">▼</span></div>
+            <div class="acc-body">
+              <div class="feature-grid">
+                <div class="feature-item"><span class="emoji">📝</span><strong>نصوص (17)</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)">Gemini, Claude, ChatGPT, DeepSeek, Qwen, Grok, Mistral...</p></div>
+                <div class="feature-item"><span class="emoji">🎨</span><strong>صور (17)</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)">Magnific, KREA, Flux, Imagen, Midjourney, DALL-E 3...</p></div>
+                <div class="feature-item"><span class="emoji">🎬</span><strong>فيديو (9)</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)">Veo 2, Kling, Runway, Pika, Luma...</p></div>
+                <div class="feature-item"><span class="emoji">🎵</span><strong>صوت (6)</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)">ElevenLabs, Suno, Udio, Murf...</p></div>
+                <div class="feature-item"><span class="emoji">🧊</span><strong>3D (6)</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)">Meshy, Tripo3D, Rodin, CSM...</p></div>
+                <div class="feature-item"><span class="emoji">🟠</span><strong>AWS (2)</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)">Amazon Q, Bedrock</p></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="acc-item" id="helper-findskill">
+            <div class="acc-head"><span class="acc-num">4</span><span class="acc-title">🔍 Find Skill AI</span><span class="acc-toggle">▼</span></div>
+            <div class="acc-body">
+              <ol class="step-list">
+                <li>اكتب أمرك بالعربي.</li>
+                <li>اضغط <strong>🔍 ابحث الآن</strong>.</li>
+                <li>البرنامج يستخرج الكلمات المفتاحية.</li>
+                <li>يعرض <strong>أفضل 3 مهارات</strong> من GitHub.</li>
+                <li>اضغط <strong>🔗 ربط</strong> → تُربط تلقائياً.</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="acc-item" id="helper-shoutrrr">
+            <div class="acc-head"><span class="acc-num">5</span><span class="acc-title">📢 Shoutrrr</span><span class="acc-toggle">▼</span></div>
+            <div class="acc-body">
+              <p>أداة لنشر المحتوى على Twitter, Telegram, Discord, Slack, Email وغيرها.</p>
+              <ol class="step-list">
+                <li>ثبّت Docker وشغّل Shoutrrr.</li>
+                <li>أدخل Service URL لكل منصة.</li>
+                <li>استخدم عقدة <strong>📢 Shoutrrr</strong> في Workflows.</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="acc-item" id="helper-tips">
+            <div class="acc-head"><span class="acc-num">6</span><span class="acc-title">💡 نصائح احترافية</span><span class="acc-toggle">▼</span></div>
+            <div class="acc-body">
+              <ol class="step-list">
+                <li>استخدم <strong>اختصارات Ctrl+Shift+1-8</strong> للأتمتة السريعة.</li>
+                <li>استخدم <strong>Find Skill AI</strong> قبل كتابة البرومت.</li>
+                <li>اربط <strong>المهارة المناسبة دائماً</strong>.</li>
+                <li>استخدم <strong>Workflows</strong> للمهام المتكررة.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== تبويب الإعدادات ====== -->
+    <div class="tab-panel" id="settingsTab">
+      <div class="card">
+        <div class="section-heading"><div><span class="eyebrow">PREFERENCES & SECURITY</span><h3>الإعدادات والتكاملات</h3></div></div>
+        <div class="settings-grid">
+          <section class="settings-item"><h4>المظهر</h4><p class="muted-sm">التبديل بين الوضع الداكن والفاتح. يحفظ الاختيار محلياً على هذا المتصفح.</p><button class="secondary" type="button" id="settingsThemeBtn">تبديل المظهر</button></section>
+          <section class="settings-item"><h4>اللغة</h4><p class="muted-sm">لغة الواجهة الحالية: العربية. دعم واجهة إنجليزية كاملة يحتاج مرحلة ترجمة مستقلة.</p><span class="settings-state">العربية — مفعّلة</span></section>
+          <section class="settings-item"><h4>مفاتيح API</h4><p class="muted-sm">لا تحفظ هذه النسخة مفاتيح API في المتصفح، ولا توفر اتصالاً مباشراً بمزودي النماذج. أضف المفاتيح لاحقاً عبر Backend آمن فقط.</p><span class="settings-state warning-state">لا يوجد مخزن أسرار خلفي</span></section>
+          <section class="settings-item"><h4>التكاملات والصلاحيات</h4><p class="muted-sm">Shoutrrr والجدولة والتنفيذ المحلي تتطلب API خلفية وتحقق صلاحيات وقائمة سماح للعمليات.</p><span class="settings-state warning-state">تتطلب Backend</span></section>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== تبويب CLI ====== -->
+    <div class="tab-panel" id="cliTab">
+      <div class="card">
+        <h3 style="margin-top:0">🖥️ حالة أدوات CLI</h3>
+        <div class="cli-grid">
+          <div class="cli-box"><h4>⚡ Gemini CLI</h4><p>المسار: <code>~/.gemini/skills</code></p><p class="ok">جاهز</p></div>
+          <div class="cli-box"><h4>🟣 Claude Code</h4><p>المسار: <code>~/.claude/skills</code></p><p class="ok">جاهز</p></div>
+          <div class="cli-box"><h4>🔷 OpenCode</h4><p>المسار: <code>~/.config/opencode/skills</code></p><p class="ok">جاهز</p></div>
+          <div class="cli-box"><h4>🟠 Amazon Q CLI</h4><p>المسار: <code>~/.aws/q</code></p><p class="ok">جاهز</p></div>
+        </div>
+      </div>
+    </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer><div class="container">حقوق محمد عبد الحميد حسن - مكتبة التوفير عفيف © 2026</div></footer>
+
+<!-- Modal إضافة مهارة -->
+<div class="modal" id="addModal">
+  <div class="modal-content">
+    <div class="modal-head">
+      <h3>➕ إضافة مهارة جديدة</h3>
+      <button class="icon-btn" id="closeModalBtn">✕</button>
+    </div>
+    <div class="modal-body">
+      <div><label>الاسم *</label><input type="text" id="newName"></div>
+      <div><label>الرابط * (https://)</label><input type="url" id="newRepo" placeholder="https://github.com/..."></div>
+      <div><label>المجال</label>
+        <select id="newCategory">
+          <option value="software">برمجيات</option><option value="graphics">جرافيك</option>
+          <option value="webdev">تطوير ويب</option><option value="video">فيديو</option>
+          <option value="motion">موشن جرافيك</option><option value="writing">كتابة</option>
+          <option value="data">بيانات</option><option value="automation">أتمتة</option>
+          <option value="social">نشر اجتماعي</option>
+        </select>
+      </div>
+      <div><label>أمر التثبيت</label><input type="text" id="newInstallCmd"></div>
+      <div><label>الحالة</label><input type="text" id="newStatus" placeholder="مجاني ومفتوح المصدر"></div>
+      <div><label>ملاحظة الأمان</label><input type="text" id="newSafety"></div>
+      <div class="btn-row">
+        <button class="success" id="saveNewPluginBtn">💾 حفظ</button>
+        <button class="secondary" id="cancelNewPluginBtn">إلغاء</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Node Config -->
+<div class="modal" id="nodeModal">
+  <div class="modal-content">
+    <div class="modal-head">
+      <h3 id="nodeModalTitle">إعدادات العقدة</h3>
+      <button class="icon-btn" id="closeNodeModalBtn">✕</button>
+    </div>
+    <div class="modal-body" id="nodeModalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>
