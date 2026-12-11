@@ -56,13 +56,13 @@
       <button class="tab-btn" data-tab="chatTab">✦ <span>مولد الأوامر</span></button>
       <button class="tab-btn" data-tab="providersTab">◈ <span>المنصات</span></button>
       <button class="tab-btn" data-tab="automationTab">⌘ <span>Workflows</span></button>
-      <button class="tab-btn" data-tab="shoutrrrTab">◉ <span>الإشعارات</span></button>
+      <button class="tab-btn" data-tab="shoutrrrTab">🔌 <span>التكاملات</span></button>
       <button class="tab-btn" data-tab="pluginsTab">⬡ <span>المهارات والإضافات</span></button>
       <button class="tab-btn" data-tab="helperTab">▤ <span>الدليل التعليمي</span></button>
       <button class="tab-btn" data-tab="cliTab">⌁ <span>أدوات CLI</span></button>
       <button class="tab-btn" data-tab="settingsTab">⚙ <span>الإعدادات</span></button>
         </nav>
-        <div class="sidebar-foot"><span class="status-dot"></span><span>الواجهة تعمل محلياً</span></div>
+        <div class="sidebar-foot"><span class="status-dot"></span><span>واجهة المتصفح نشطة</span></div>
       </aside>
       <section class="workspace">
         <section class="dashboard-panel tab-panel active" id="dashboardTab">
@@ -81,8 +81,8 @@
               <div id="routerResult" class="router-result" aria-live="polite"><span class="muted-sm">سيظهر هنا اقتراح المنصة والتخصص بعد تحليل المهمة.</span></div>
             </article>
             <article class="card service-card"><div class="section-heading"><div><span class="eyebrow">SYSTEM STATUS</span><h3>حالة الخدمات</h3></div></div>
-              <div class="service-row"><span><i class="service-dot good"></i> واجهة المنصة</span><b>نشطة</b></div><div class="service-row"><span><i class="service-dot good"></i> مكتبة المهارات المحلية</span><b>محلية</b></div><div class="service-row"><span><i class="service-dot warn"></i> مزودو AI عبر API</span><b>غير مربوطين</b></div><div class="service-row"><span><i class="service-dot warn"></i> Shoutrrr / Backend</span><b>يتطلب خادماً</b></div>
-              <p class="status-note">الحالات تعكس إمكانات هذه النسخة الثابتة، وليست فحصاً حياً لخوادم خارجية.</p></article>
+              <div class="service-row"><span><i class="service-dot good"></i> واجهة المتصفح</span><b>نشطة</b></div><div class="service-row"><span><i class="service-dot good"></i> مكتبة المهارات المحلية</span><b>محلية</b></div><div class="service-row"><span><i class="service-dot warn"></i> مزودو AI عبر API</span><b>غير مربوطين</b></div><div class="service-row"><span><i class="service-dot warn"></i> تكامل Shoutrrr</span><b>غير مفعّل (يتطلب Backend)</b></div>
+              <p class="status-note">الحالات تعكس وظائف هذه النسخة الثابتة محلياً داخل المتصفح، وليست فحصاً حياً لخوادم أو تثبيتات خارجية.</p></article>
           </div>
           <div class="card quick-access-card"><div class="section-heading"><div><span class="eyebrow">QUICK ACCESS</span><h3>الوصول السريع</h3></div></div><div class="quick-access-grid">
             <button type="button" data-go-tab="chatTab"><span>✦</span><b>مولد الأوامر</b><small>أنشئ Prompt احترافياً</small></button><button type="button" data-go-tab="providersTab"><span>◈</span><b>استكشف المنصات</b><small>تصفح الأدوات حسب المجال</small></button><button type="button" data-go-tab="pluginsTab"><span>⬡</span><b>مكتبة المهارات</b><small>بحث واستيراد وتصدير</small></button><button type="button" data-go-tab="automationTab"><span>⌘</span><b>سير العمل</b><small>أنشئ Workflow جديداً</small></button>
@@ -90,15 +90,21 @@
 
     <!-- 🆕 شريط أزرار الأتمتة السريعة -->
     <div class="automation-quick-bar">
-      <div class="automation-bar-title">⚡ أتمتة سريعة عبر المتصفح:</div>
+      <div class="automation-bar-title">⚡ إجراءات سريعة:</div>
       <div class="automation-bar-btns">
         <button class="auto-btn" id="autoGenerateBtn" title="Ctrl+Shift+1">⚡ توليد البرومت</button>
         <button class="auto-btn success" id="autoCopyBtn" title="Ctrl+Shift+2">📋 نسخ البرومت</button>
         <button class="auto-btn pink" id="autoOpenBtn" title="Ctrl+Shift+3">🌐 فتح المنصة</button>
         <button class="auto-btn purple" id="autoFindSkillBtn" title="Ctrl+Shift+4">🔍 Find Skill</button>
-        <button class="auto-btn" id="autoRunWorkflowBtn" title="Ctrl+Shift+5">▶️ تشغيل Workflow</button>
-        <button class="auto-btn success" id="autoTestAgentBtn" title="Ctrl+Shift+6">🧪 فحص الوكيل</button>
-        <button class="auto-btn danger" id="autoClearAllBtn" title="Ctrl+Shift+7">🗑️ مسح الكل</button>
+        <button class="auto-btn ghost" id="autoMoreBtn" type="button" aria-expanded="false" aria-controls="automationMore">⋯ المزيد</button>
+      </div>
+      <div class="automation-more" id="automationMore" hidden>
+        <div class="automation-more-title">أدوات متقدمة</div>
+        <div class="automation-bar-btns">
+          <button class="auto-btn" id="autoRunWorkflowBtn" title="Ctrl+Shift+5">▶️ تشغيل Workflow</button>
+          <button class="auto-btn success" id="autoTestAgentBtn" title="Ctrl+Shift+6">🧪 فحص الوكيل المحلي</button>
+          <button class="auto-btn danger" id="autoClearAllBtn" title="Ctrl+Shift+7">🗑️ مسح المرفقات والسجل</button>
+        </div>
       </div>
       <div class="automation-progress" id="automationProgress" style="display:none">
         <div class="progress-bar">
@@ -168,9 +174,10 @@
             <button id="generateBtn">⚡ توليد البرومت</button>
             <button class="success" id="copyPromptWithAttachBtn">📋 نسخ البرومت</button>
             <button class="pink" id="openTabBtn">🌐 فتح المنصة</button>
+            <button class="secondary" id="saveProjectBtn">💾 حفظ كمشروع</button>
           </div>
 
-          <div class="dispatch-notice" id="dispatchNotice">جاهز لتوليد البرومت...</div>
+          <div class="dispatch-notice" id="dispatchNotice">جاهز لتوليد البرومت ونسخه محلياً. لا يوجد إرسال تلقائي للمنصات.</div>
           <div class="output-box readonly-box" id="promptOutput"></div>
 
           <div class="history-box">
@@ -179,6 +186,18 @@
               <button class="link-btn" id="clearHistoryBtn">مسح</button>
             </div>
             <div class="history-list" id="historyList"></div>
+          </div>
+
+          <div class="history-box saved-projects-box">
+            <div class="history-head">
+              <strong>📁 المشاريع المحفوظة (محلياً)</strong>
+              <div style="display:flex;gap:8px;align-items:center">
+                <button class="link-btn" id="newProjectBtn">+ مشروع جديد</button>
+                <button class="link-btn" id="clearProjectsBtn">مسح</button>
+              </div>
+            </div>
+            <div class="muted-sm" style="margin-bottom:8px">احفظ المهمة الحالية كمساحة عمل محلية لاستكمالها لاحقاً (يحفظ البرومت، المرفقات النصية، والسجل المحلي داخل المتصفح).</div>
+            <div class="saved-projects-list" id="savedProjectsList"></div>
           </div>
         </div>
 
@@ -279,19 +298,29 @@
       </div>
     </div>
 
-    <!-- ====== تبويب Shoutrrr ====== -->
+    <!-- ====== تبويب التكاملات ====== -->
     <div class="tab-panel" id="shoutrrrTab">
       <div class="card">
-        <h3 style="margin-top:0">📢 Shoutrrr — تكامل الإشعارات</h3>
-        <div class="callout warn">
-          <strong>التكامل غير مفعّل في نسخة GitHub Pages</strong>
-          لا تُدخل روابط الخدمة أو كلمات المرور هنا. واجهة المتصفح الثابتة لا تحتوي خادماً آمناً لإخفاء بيانات الاعتماد أو إرسال الإشعارات. ستتم إضافة التكامل بعد إعداد Backend مع حماية الأسرار والتحقق من الطلبات.
-        </div>
-        <p class="muted-sm">المشروع الرسمي: <a href="https://github.com/containrrr/shoutrrr" target="_blank" rel="noopener noreferrer">Shoutrrr على GitHub</a>.</p>
-        <div class="output-box" id="shoutrrrLog" style="min-height:90px">حالة التكامل: غير موصول بخادم خلفي.</div>
-        <div class="btn-row">
-          <button class="secondary" id="saveShoutrrrBtn" disabled>الحفظ غير متاح حالياً</button>
-          <button class="secondary" id="testShoutrrrBtn" disabled>الاختبار غير متاح حالياً</button>
+        <h3 style="margin-top:0">🔌 التكاملات</h3>
+        <p class="muted-sm">هذه المنطقة مخصصة للخدمات التي تحتاج ربطاً خلفياً آمناً. لا يتم تفعيل أي تكامل خارجي تلقائياً داخل نسخة GitHub Pages.</p>
+        <div class="integration-card">
+          <div class="integration-head">
+            <div>
+              <strong>Shoutrrr — إشعارات متعددة المنصات</strong>
+              <p class="muted-sm">إرسال تنبيهات إلى Telegram/Discord/Slack/Email وغيرها عبر خادم وسيط.</p>
+            </div>
+            <span class="integration-badge warn">غير مفعّل</span>
+          </div>
+          <div class="callout warn" style="margin-top:0">
+            <strong>لماذا هو غير مفعّل الآن؟</strong>
+            نسخة المتصفح الثابتة لا تحفظ بيانات اعتماد ولا ترسل إشعارات مباشرة. لتفعيله لاحقاً يلزم Backend (مثل Cloudflare Workers) مع تخزين أسرار آمن والتحقق من الطلبات.
+          </div>
+          <p class="muted-sm">مرجع المشروع: <a href="https://github.com/containrrr/shoutrrr" target="_blank" rel="noopener noreferrer">Shoutrrr على GitHub</a>.</p>
+          <div class="output-box" id="shoutrrrLog" style="min-height:70px">حالة التكامل: غير موصول بخادم خلفي. لا يوجد إرسال فعلي.</div>
+          <div class="btn-row">
+            <button class="secondary" id="saveShoutrrrBtn" disabled>الحفظ غير متاح حالياً</button>
+            <button class="secondary" id="testShoutrrrBtn" disabled>الاختبار غير متاح حالياً</button>
+          </div>
         </div>
       </div>
     </div>
@@ -354,21 +383,24 @@
           </div>
 
           <div class="acc-item" id="helper-automation">
-            <div class="acc-head"><span class="acc-num">2</span><span class="acc-title">⚡ أزرار الأتمتة السريعة (الجديد)</span><span class="acc-toggle">▼</span></div>
+            <div class="acc-head"><span class="acc-num">2</span><span class="acc-title">⚡ الإجراءات السريعة والاختصارات</span><span class="acc-toggle">▼</span></div>
             <div class="acc-body">
               <div class="helper-section">
-                <h4>7 أزرار أتمتة في الهيدر</h4>
+                <h4>الإجراءات الأساسية (في الشريط السريع)</h4>
                 <div class="feature-grid">
                   <div class="feature-item"><span class="emoji">⚡</span><strong>توليد البرومت</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)"><span class="key-badge">Ctrl+Shift+1</span> يولّد البرومت ويحفظه في السجل.</p></div>
                   <div class="feature-item"><span class="emoji">📋</span><strong>نسخ البرومت</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)"><span class="key-badge">Ctrl+Shift+2</span> ينسخ البرومت للحافظة.</p></div>
                   <div class="feature-item"><span class="emoji">🌐</span><strong>فتح المنصة</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)"><span class="key-badge">Ctrl+Shift+3</span> يفتح المنصة المختارة.</p></div>
-                  <div class="feature-item"><span class="emoji">🔍</span><strong>Find Skill</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)"><span class="key-badge">Ctrl+Shift+4</span> يبحث عن أفضل 3 مهارات.</p></div>
-                  <div class="feature-item"><span class="emoji">▶️</span><strong>تشغيل Workflow</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)"><span class="key-badge">Ctrl+Shift+5</span> يشغّل أول Workflow.</p></div>
-                  <div class="feature-item"><span class="emoji">🧪</span><strong>اختبار الوكيل</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)"><span class="key-badge">Ctrl+Shift+6</span> يفحص نقطة صحة الوكيل المحلي فقط.</p></div>
-                  <div class="feature-item"><span class="emoji">🗑️</span><strong>مسح الكل</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)"><span class="key-badge">Ctrl+Shift+7</span> يمسح المرفقات والسجل.</p></div>
+                  <div class="feature-item"><span class="emoji">🔍</span><strong>Find Skill</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)"><span class="key-badge">Ctrl+Shift+4</span> يبحث عن مهارات مناسبة.</p></div>
+                </div>
+                <h4 style="margin-top:14px">أدوات متقدمة (ضمن "المزيد")</h4>
+                <div class="feature-grid">
+                  <div class="feature-item"><span class="emoji">▶️</span><strong>تشغيل Workflow</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)"><span class="key-badge">Ctrl+Shift+5</span> يشغّل أول Workflow محفوظ.</p></div>
+                  <div class="feature-item"><span class="emoji">🧪</span><strong>فحص الوكيل المحلي</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)"><span class="key-badge">Ctrl+Shift+6</span> يفحص نقطة محلية فقط ولا ينفّذ أوامر نظام.</p></div>
+                  <div class="feature-item"><span class="emoji">🗑️</span><strong>مسح المرفقات والسجل</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)"><span class="key-badge">Ctrl+Shift+7</span> يمسح المرفقات وسجل الأوامر المحلي.</p></div>
                 </div>
               </div>
-              <div class="callout success"><strong>💡 شريط التقدم:</strong> يظهر تلقائياً عند تنفيذ أي أتمتة ويعرض الحالة خطوة بخطوة.</div>
+              <div class="callout info"><strong>ملاحظة:</strong> الاختصارات المتاحة حالياً هي <span class="key-badge">Ctrl+Shift+1</span> إلى <span class="key-badge">Ctrl+Shift+7</span> فقط. شريط التقدم يظهر عند تنفيذ إجراء مدعوم.</div>
             </div>
           </div>
 
@@ -400,13 +432,18 @@
           </div>
 
           <div class="acc-item" id="helper-shoutrrr">
-            <div class="acc-head"><span class="acc-num">5</span><span class="acc-title">📢 Shoutrrr</span><span class="acc-toggle">▼</span></div>
+            <div class="acc-head"><span class="acc-num">5</span><span class="acc-title">🔌 التكاملات / Shoutrrr</span><span class="acc-toggle">▼</span></div>
             <div class="acc-body">
-              <p>أداة لنشر المحتوى على Twitter, Telegram, Discord, Slack, Email وغيرها.</p>
+              <div class="callout warn" style="margin-top:0">
+                <strong>حالة التكامل: غير مفعّل حالياً</strong>
+                لا يوجد إرسال إشعارات فعلي من نسخة GitHub Pages. واجهة Shoutrrr داخل المشروع للعرض والتخطيط فقط حتى يتم ربط Backend آمن.
+              </div>
+              <p>عند التفعيل لاحقاً، سيكون الهدف إرسال تنبيهات إلى قنوات مثل Telegram أو Discord أو Slack عبر خادم وسيط يحفظ الأسرار بشكل آمن.</p>
               <ol class="step-list">
-                <li>ثبّت Docker وشغّل Shoutrrr.</li>
-                <li>أدخل Service URL لكل منصة.</li>
-                <li>استخدم عقدة <strong>📢 Shoutrrr</strong> في Workflows.</li>
+                <li>إنشاء Backend آمن (مثلاً Cloudflare Worker) لاستقبال الطلبات.</li>
+                <li>حفظ Service URLs/Secrets في بيئة الخادم وليس في المتصفح.</li>
+                <li>إضافة تحقق وصلاحيات قبل أي إرسال فعلي.</li>
+                <li>بعدها فقط يتم تفعيل زر الاختبار/الإرسال.</li>
               </ol>
             </div>
           </div>
@@ -415,10 +452,11 @@
             <div class="acc-head"><span class="acc-num">6</span><span class="acc-title">💡 نصائح احترافية</span><span class="acc-toggle">▼</span></div>
             <div class="acc-body">
               <ol class="step-list">
-                <li>استخدم <strong>اختصارات Ctrl+Shift+1-8</strong> للأتمتة السريعة.</li>
-                <li>استخدم <strong>Find Skill AI</strong> قبل كتابة البرومت.</li>
-                <li>اربط <strong>المهارة المناسبة دائماً</strong>.</li>
-                <li>استخدم <strong>Workflows</strong> للمهام المتكررة.</li>
+                <li>استخدم الاختصارات <strong>Ctrl+Shift+1 إلى 7</strong> للإجراءات المدعومة.</li>
+                <li>استخدم <strong>Find Skill AI</strong> قبل كتابة البرومت عندما تحتاج مهارة مناسبة.</li>
+                <li>اربط <strong>المهارة المناسبة</strong> فقط عندما تخدم المهمة فعلاً.</li>
+                <li>استخدم <strong>Workflows</strong> للمهام المتكررة، وافصل الخطوات المحلية عن الخطوات التي تحتاج Backend.</li>
+                <li>تحقق دائماً من أن الأداة/CLI مثبتة محلياً قبل الاعتماد عليها.</li>
               </ol>
             </div>
           </div>
@@ -443,11 +481,15 @@
     <div class="tab-panel" id="cliTab">
       <div class="card">
         <h3 style="margin-top:0">🖥️ حالة أدوات CLI</h3>
+        <div class="callout info" style="margin-top:0">
+          <strong>ملاحظة مهمة</strong>
+          هذه الصفحة لا تستطيع فحص جهازك. المسارات أدناه مرجعية فقط، و"غير مؤكد" تعني أن التثبيت لم يتم التحقق منه من داخل المتصفح.
+        </div>
         <div class="cli-grid">
-          <div class="cli-box"><h4>⚡ Gemini CLI</h4><p>المسار: <code>~/.gemini/skills</code></p><p class="ok">جاهز</p></div>
-          <div class="cli-box"><h4>🟣 Claude Code</h4><p>المسار: <code>~/.claude/skills</code></p><p class="ok">جاهز</p></div>
-          <div class="cli-box"><h4>🔷 OpenCode</h4><p>المسار: <code>~/.config/opencode/skills</code></p><p class="ok">جاهز</p></div>
-          <div class="cli-box"><h4>🟠 Amazon Q CLI</h4><p>المسار: <code>~/.aws/q</code></p><p class="ok">جاهز</p></div>
+          <div class="cli-box"><h4>⚡ Gemini CLI</h4><p>المسار المرجعي: <code>~/.gemini/skills</code></p><p class="status-pill muted-pill">غير مؤكد — يتطلب تثبيتاً محلياً</p></div>
+          <div class="cli-box"><h4>🟣 Claude Code</h4><p>المسار المرجعي: <code>~/.claude/skills</code></p><p class="status-pill muted-pill">غير مؤكد — يتطلب تثبيتاً محلياً</p></div>
+          <div class="cli-box"><h4>🔷 OpenCode</h4><p>المسار المرجعي: <code>~/.config/opencode/skills</code></p><p class="status-pill muted-pill">غير مؤكد — يتطلب تثبيتاً محلياً</p></div>
+          <div class="cli-box"><h4>🟠 Amazon Q CLI</h4><p>المسار المرجعي: <code>~/.aws/q</code></p><p class="status-pill muted-pill">غير مؤكد — يتطلب تثبيتاً محلياً</p></div>
         </div>
       </div>
     </div>
