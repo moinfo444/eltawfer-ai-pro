@@ -130,14 +130,12 @@ const STORAGE_KEYS = {
   linkedSkill: "eltawfer_linked_skill_repo_v2",
   selectedProvider: "eltawfer_selected_provider_v1",
   workflows: "eltawfer_workflows_v1",
-  shoutrrr: "eltawfer_shoutrrr_config_v1",
-  projects: "eltawfer_projects_v1"
+  shoutrrr: "eltawfer_shoutrrr_config_v1"
 };
 
 let PLUGINS = [];
 let DEFAULT_PLUGINS = [...EMBEDDED_DEFAULT_PLUGINS];
 let PROMPT_HISTORY = [];
-let PROJECTS = [];
 let ATTACHMENTS = [];
 let selectedSkillRepo = "";
 let selectedProviderKey = "gemini";
@@ -418,103 +416,6 @@ async function autoInstallSkill(skill) {
   toast("تم نسخ الأمر للمراجعة؛ لم يتم تنفيذه");
 }
 
-
-function loadProjects() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.projects) || "[]");
-    PROJECTS = Array.isArray(raw) ? raw.filter(p => p && p.id && p.name) : [];
-  } catch { PROJECTS = []; }
-}
-function persistProjects() {
-  try { localStorage.setItem(STORAGE_KEYS.projects, JSON.stringify(PROJECTS.slice(0, 30))); } catch {}
-}
-function formatProjectDate(ts) {
-  try { return new Date(ts).toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" }); } catch { return ""; }
-}
-function getCurrentProjectSnapshot(name) {
-  const built = buildFullPromptText();
-  return {
-    id: `prj_${Date.now()}_${Math.random().toString(36).slice(2,8)}`,
-    name: name || (built.rawTask || "مشروع بدون اسم").slice(0, 60),
-    createdAt: Date.now(), updatedAt: Date.now(), status: "محفوظ محلياً",
-    provider: selectedProviderKey,
-    domain: $("domainSelect") ? $("domainSelect").value : "all",
-    task: $("taskInput") ? $("taskInput").value : "",
-    extraText: $("extraTextInput") ? $("extraTextInput").value : "",
-    prompt: $("promptOutput")?.textContent || built.text || "",
-    linkedSkill: selectedSkillRepo || "",
-    attachments: ATTACHMENTS.map(a => ({ name: a.name, type: a.type, size: a.size, isImage: !!a.isImage }))
-  };
-}
-function saveCurrentAsProject() {
-  const task = ($("taskInput")?.value || "").trim();
-  const prompt = ($("promptOutput")?.textContent || "").trim();
-  if (!task && !prompt && !ATTACHMENTS.length) { toast("اكتب مهمة أو ولّد برومتاً أولاً"); return; }
-  const defaultName = (task || prompt || "مشروع جديد").replace(/\s+/g, " ").slice(0, 50);
-  const name = window.prompt("اسم المشروع:", defaultName);
-  if (name === null) return;
-  const project = getCurrentProjectSnapshot(name.trim() || defaultName);
-  PROJECTS = [project, ...PROJECTS].slice(0, 30);
-  persistProjects(); renderProjects(); toast("تم حفظ المشروع محلياً");
-}
-function renderProjects() {
-  const box = $("savedProjectsList");
-  if (!box) return;
-  if (!PROJECTS.length) { box.innerHTML = '<div class="muted-sm">لا توجد مشاريع محفوظة بعد.</div>'; return; }
-  box.innerHTML = PROJECTS.map(p => {
-    const meta = `${formatProjectDate(p.updatedAt || p.createdAt)} · ${(p.attachments||[]).length} مرفق · ${escapeHtml((PROVIDERS[p.provider] && PROVIDERS[p.provider].title) || p.provider || "منصة غير محددة")}`;
-    return `<div class="saved-project-item">
-      <div class="saved-project-main">
-        <div class="saved-project-title">${escapeHtml(p.name || "مشروع")}</div>
-        <div class="saved-project-meta"><span class="project-status">${escapeHtml(p.status || "محفوظ")}</span> ${meta}</div>
-      </div>
-      <div class="saved-project-actions">
-        <button class="secondary" data-project-action="open" data-project-id="${escapeHtml(p.id)}">استكمال</button>
-        <button class="secondary" data-project-action="rename" data-project-id="${escapeHtml(p.id)}">تسمية</button>
-        <button class="danger" data-project-action="delete" data-project-id="${escapeHtml(p.id)}">حذف</button>
-      </div>
-    </div>`;
-  }).join("");
-  box.querySelectorAll("[data-project-action]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const id = btn.dataset.projectId;
-      const action = btn.dataset.projectAction;
-      const project = PROJECTS.find(x => x.id === id);
-      if (!project) return;
-      if (action === "open") {
-        if ($("taskInput")) $("taskInput").value = project.task || "";
-        if ($("extraTextInput")) $("extraTextInput").value = project.extraText || "";
-        if ($("promptOutput")) $("promptOutput").textContent = project.prompt || "";
-        if ($("domainSelect") && project.domain) $("domainSelect").value = project.domain;
-        if ($("providerSelect") && project.provider && PROVIDERS[project.provider]) {
-          $("providerSelect").value = project.provider;
-          selectedProviderKey = project.provider;
-          try { localStorage.setItem(STORAGE_KEYS.selectedProvider, selectedProviderKey); } catch {}
-        }
-        if (project.linkedSkill) {
-          selectedSkillRepo = project.linkedSkill;
-          try { localStorage.setItem(STORAGE_KEYS.linkedSkill, selectedSkillRepo); } catch {}
-          updateLinkedSkillSelector();
-        }
-        ATTACHMENTS = []; renderAttachments();
-        if ((project.attachments || []).length) {
-          const note = `تم استعادة المشروع محلياً. المرفقات السابقة (${project.attachments.length}) محفوظة كبيانات وصفية فقط ولا يمكن استرجاع ملفاتها تلقائياً من المتصفح؛ أعد إرفاق الملفات إن لزم.`;
-          const boxNote = $("localAgentLog"); if (boxNote) boxNote.textContent = note;
-          toast("تم استكمال المشروع (بدون ملفات المرفقات)");
-        } else { toast("تم استكمال المشروع"); }
-        switchTab("chatTab");
-      } else if (action === "rename") {
-        const name = window.prompt("اسم جديد للمشروع:", project.name || "");
-        if (name === null) return;
-        project.name = name.trim() || project.name; project.updatedAt = Date.now();
-        persistProjects(); renderProjects(); toast("تم تحديث اسم المشروع");
-      } else if (action === "delete") {
-        if (!confirm("حذف هذا المشروع المحفوظ؟")) return;
-        PROJECTS = PROJECTS.filter(x => x.id !== id); persistProjects(); renderProjects(); toast("تم حذف المشروع");
-      }
-    });
-  });
-}
 function renderHistory() {
   const box = $("historyList");
   if (!PROMPT_HISTORY.length) { box.innerHTML = '<div class="muted-sm">لا يوجد سجل.</div>'; return; }
@@ -763,7 +664,7 @@ const NODE_TYPES = {
   generate_prompt: { icon: "📝", label: "توليد البرومت", color: "#10b981" },
   fetch_github: { icon: "🔍", label: "جلب GitHub", color: "#f59e0b" },
   find_skill: { icon: "🔍", label: "Find Skill AI", color: "#a78bfa" },
-  send_to_provider: { icon: "🌐", label: "فتح منصة AI", color: "#ef4444" },
+  send_to_provider: { icon: "🤖", label: "إرسال لمنصة AI", color: "#ef4444" },
   shoutrrr_notify: { icon: "📢", label: "Shoutrrr", color: "#fb923c" },
   notify: { icon: "🔔", label: "إشعار", color: "#7dd3fc" }
 };
@@ -914,7 +815,7 @@ function configureNode(idx) {
   } else if (node.type === "find_skill") {
     formHTML = `<label>الأمر بالعربية</label><textarea id="nodeConfigPrompt" class="small-textarea">${escapeHtml(node.config.prompt || "")}</textarea><label>عدد النتائج</label><input type="number" id="nodeConfigCount" value="${node.config.count || 3}" min="1" max="10">`;
   } else if (node.type === "send_to_provider") {
-    formHTML = `<label>المنصة (فتح يدوي)</label><select id="nodeConfigProvider">${Object.entries(PROVIDERS).map(([k, v]) => `<option value="${escapeHtml(k)}" ${node.config.provider === k ? "selected" : ""}>${escapeHtml(v.title)}</option>`).join("")}</select><p class="muted-sm" style="margin-top:8px">ملاحظة: هذه العقدة تفتح المنصة فقط ولا ترسل المهمة تلقائياً (لا يوجد اتصال API).</p>`;
+    formHTML = `<label>المنصة</label><select id="nodeConfigProvider">${Object.entries(PROVIDERS).map(([k, v]) => `<option value="${escapeHtml(k)}" ${node.config.provider === k ? "selected" : ""}>${escapeHtml(v.title)}</option>`).join("")}</select>`;
   } else if (node.type === "shoutrrr_notify") {
     formHTML = `<label>المنصة المستهدفة</label><select id="nodeConfigPlatform"><option value="twitter">🐦 Twitter</option><option value="telegram">📨 Telegram</option><option value="discord">💬 Discord</option><option value="slack">💼 Slack</option><option value="email">📧 Email</option><option value="all">🌐 الكل</option></select><label>نص الرسالة</label><textarea id="nodeConfigMessage" class="small-textarea">${escapeHtml(node.config.message || "")}</textarea>`;
   } else if (node.type === "notify") {
@@ -978,7 +879,7 @@ async function runWorkflowById(id) {
   const wf = WORKFLOWS.find(w => w.id === id);
   if (!wf) return;
   const log = $("executionLog");
-  if (log) log.textContent = `بدء تشغيل سير العمل (محلي/يدوي حسب العقد): ${wf.name}\\n${"=".repeat(40)}\\n\\n`;
+  if (log) log.textContent = `بدء مراجعة سير العمل: ${wf.name}\\n${"=".repeat(40)}\\n\\n`;
   if (!Array.isArray(wf.nodes) || !wf.nodes.length) {
     if (log) log.textContent += "لا توجد عقد لتنفيذها.\\n";
     toast("سير العمل فارغ");
@@ -998,7 +899,7 @@ async function runWorkflowById(id) {
   }
   if (log) log.textContent += allCompleted
     ? `\\nاكتمل تنفيذ العقد المدعومة.\\n`
-    : `\\nانتهى التشغيل مع خطوات غير منفذة أو تحتاج تكاملاً خارجياً. راجع السجل أعلاه.\\n`;
+    : `\\nانتهى التشغيل مع خطوات غير منفذة/تحتاج تكاملاً خارجياً. راجع السجل أعلاه.\\n`;
   showProgress(100, allCompleted ? "اكتمل التنفيذ المحلي المدعوم" : "اكتمل جزئياً — راجع سجل التنفيذ");
   toast(allCompleted ? "اكتملت الخطوات المدعومة" : "اكتمل جزئياً؛ بعض الخطوات غير مدعومة");
   setTimeout(hideProgress, 2500);
@@ -1041,9 +942,7 @@ async function executeNode(node, log) {
       case "send_to_provider": {
         const provider = PROVIDERS[node.config.provider];
         if (!provider) throw new Error("المنصة غير محددة");
-        const promptText = ($("promptOutput")?.textContent || "").trim() || buildFullPromptText().text;
-        const copied = await copyTextToClipboard(promptText);
-        appendLog(`⚠️ لم يتم إرسال المهمة تلقائياً (لا يوجد اتصال API). تم ${copied ? "نسخ البرومت و" : ""}فتح المنصة يدوياً: ${provider.title}`);
+        appendLog(`⚠️ لم يُرسل شيء تلقائياً. افتح المنصة يدوياً: ${provider.title}`);
         window.open(provider.url, "_blank", "noopener,noreferrer");
         return false;
       }
@@ -1134,13 +1033,13 @@ function saveShoutrrrConfig() {
 }
 async function sendToShoutrrr(platform, message) {
   const logBox = $("shoutrrrLog");
-  if (logBox) logBox.textContent = "لم يتم الإرسال: تكامل Shoutrrr غير مفعّل (يتطلب Backend آمن).";
-  toast("الإرسال غير متاح: التكامل غير مفعّل");
+  if (logBox) logBox.textContent = "لم يتم الإرسال: تكامل Shoutrrr غير موصول بخادم خلفي آمن.";
+  toast("الإرسال غير متاح في نسخة المتصفح الحالية");
   return false;
 }
 async function testShoutrrr() {
   const logBox = $("shoutrrrLog");
-  if (logBox) logBox.textContent = "لم يُجرَ اختبار اتصال. التكامل غير مفعّل ويتطلب Backend موثوقاً.";
+  if (logBox) logBox.textContent = "لم يُجرَ اختبار اتصال. يلزم Backend موثوق مع نقطة فحص فعلية.";
   toast("لا يمكن تأكيد الاتصال دون Backend");
   return false;
 }
@@ -1298,7 +1197,6 @@ async function init() {
 
   try { const hist = JSON.parse(localStorage.getItem(STORAGE_KEYS.history) || "[]"); if (Array.isArray(hist)) PROMPT_HISTORY = hist.map(x => String(x || "").trim()).filter(Boolean); } catch { PROMPT_HISTORY = []; }
 
-  loadProjects();
   loadWorkflows();
   loadShoutrrrConfig();
 
@@ -1306,7 +1204,6 @@ async function init() {
   updateLinkedSkillSelector();
   renderHistory();
   renderAttachments();
-  renderProjects();
   renderPlugins();
   renderProviders();
   initHelperAccordion();
@@ -1329,9 +1226,6 @@ function bindEvents() {
   $("multiAttachInput").addEventListener("change", (e) => { handleFilesAdded(e.target.files, false); e.target.value = ""; });
   $("clearAttachmentsBtn").addEventListener("click", clearAllAttachments);
   $("clearHistoryBtn").addEventListener("click", () => { PROMPT_HISTORY = []; try { localStorage.removeItem(STORAGE_KEYS.history); } catch {} renderHistory(); toast("تم المسح"); });
-  const saveProjectBtn = $("saveProjectBtn"); if (saveProjectBtn) saveProjectBtn.addEventListener("click", saveCurrentAsProject);
-  const newProjectBtn = $("newProjectBtn"); if (newProjectBtn) newProjectBtn.addEventListener("click", () => { if($("taskInput")) $("taskInput").value=""; if($("extraTextInput")) $("extraTextInput").value=""; if($("promptOutput")) $("promptOutput").textContent=""; clearAllAttachments(); toast("تم تجهيز مساحة مشروع جديدة (لم يتم الحذف من المحفوظات)"); });
-  const clearProjectsBtn = $("clearProjectsBtn"); if (clearProjectsBtn) clearProjectsBtn.addEventListener("click", () => { if(!PROJECTS.length){toast("لا توجد مشاريع لمسحها");return;} if(!confirm("هل تريد مسح جميع المشاريع المحفوظة محلياً؟")) return; PROJECTS=[]; try{localStorage.removeItem(STORAGE_KEYS.projects);}catch{} renderProjects(); toast("تم مسح المشاريع المحفوظة"); });
   $("domainSelect").addEventListener("change", async () => { updateLinkedSkillSelector(); renderPlugins(); await runAutoPluginUpdate(false); });
   $("searchPlugin").addEventListener("input", renderPlugins);
   $("sortPlugin").addEventListener("change", renderPlugins);
@@ -1387,16 +1281,6 @@ function bindEvents() {
   $("autoCopyBtn").addEventListener("click", autoCopy);
   $("autoOpenBtn").addEventListener("click", autoOpen);
   $("autoFindSkillBtn").addEventListener("click", autoFindSkill);
-  const moreBtn = $("autoMoreBtn");
-  const moreBox = $("automationMore");
-  if (moreBtn && moreBox) {
-    moreBtn.addEventListener("click", () => {
-      const expanded = moreBtn.getAttribute("aria-expanded") === "true";
-      moreBtn.setAttribute("aria-expanded", String(!expanded));
-      moreBox.hidden = expanded;
-      moreBtn.textContent = expanded ? "⋯ المزيد" : "إخفاء الأدوات";
-    });
-  }
   $("autoRunWorkflowBtn").addEventListener("click", autoRunWorkflow);
   $("autoTestAgentBtn").addEventListener("click", autoTestAgent);
   $("autoClearAllBtn").addEventListener("click", autoClearAll);
