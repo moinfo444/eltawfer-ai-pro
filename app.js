@@ -130,12 +130,14 @@ const STORAGE_KEYS = {
   linkedSkill: "eltawfer_linked_skill_repo_v2",
   selectedProvider: "eltawfer_selected_provider_v1",
   workflows: "eltawfer_workflows_v1",
-  shoutrrr: "eltawfer_shoutrrr_config_v1"
+  shoutrrr: "eltawfer_shoutrrr_config_v1",
+  projects: "eltawfer_projects_v1"
 };
 
 let PLUGINS = [];
 let DEFAULT_PLUGINS = [...EMBEDDED_DEFAULT_PLUGINS];
 let PROMPT_HISTORY = [];
+let PROJECTS = [];
 let ATTACHMENTS = [];
 let selectedSkillRepo = "";
 let selectedProviderKey = "gemini";
@@ -340,35 +342,72 @@ function buildFullPromptText() {
   const pKey = selectedProviderKey;
   const dKey = $("domainSelect").value;
   const provider = PROVIDERS[pKey] || PROVIDERS.gemini;
-  const rawTask = $("taskInput").value.trim() || "Execute the task.";
+  const rawTask = ($("taskInput").value || "").trim();
   const extraText = $("extraTextInput") ? $("extraTextInput").value.trim() : "";
-  const englishTask = convertRequestToEnglish(rawTask);
-  const englishDomain = DOMAIN_EN_LABELS[dKey] || DOMAIN_EN_LABELS.all;
+  const domainLabel = (DOMAIN_LABELS && DOMAIN_LABELS[dKey]) ? DOMAIN_LABELS[dKey] : "عام";
   const shouldBind = $("autoBindSkillCheck") ? $("autoBindSkillCheck").checked : true;
   const linkedSkill = shouldBind ? getLinkedSkill() : null;
 
-  const lines = [`Target Platform: ${provider.title}`, `Domain: ${englishDomain}`, `Task (English): ${englishTask}`, `Source Arabic: ${rawTask}`];
+  const lines = [];
+  lines.push("المهمة المطلوبة:");
+  lines.push(rawTask || "[اكتب المهمة هنا بوضوح]");
+  lines.push("");
+  lines.push("سياق التنفيذ:");
+  lines.push(`- المنصة المستهدفة: ${provider.title}`);
+  lines.push(`- المجال: ${domainLabel}`);
   if (linkedSkill) {
-    lines.push(`--- LINKED SKILL ---`, `Active Skill: ${linkedSkill.name}`, `Instruction: ${linkedSkill.run_instruction}`, `CLI Command: ${linkedSkill.install_cmd}`);
+    lines.push(`- مهارة مرتبطة: ${linkedSkill.name}`);
+    lines.push(`- أمر/تثبيت مرجعي للمهارة: ${linkedSkill.install_cmd}`);
+    if (linkedSkill.run_instruction) lines.push(`- إرشاد المهارة: ${linkedSkill.run_instruction}`);
   }
-  if (extraText) lines.push(`Additional Context: ${extraText}`);
+  if (extraText) {
+    lines.push("");
+    lines.push("تفاصيل إضافية من المستخدم:");
+    lines.push(extraText);
+  }
   if (ATTACHMENTS.length) {
-    const attSummary = ATTACHMENTS.map((a, i) => `${i + 1}. ${a.name} (${a.isImage ? "Image" : "Attachment"}, ${formatBytes(a.size)})`).join(" | ");
-    lines.push(`Attached Items (${ATTACHMENTS.length}): ${attSummary}`, "Instruction: Work directly on the attached files.");
+    lines.push("");
+    lines.push(`مرفقات مضافة داخل المنصة (${ATTACHMENTS.length}):`);
+    ATTACHMENTS.forEach((a, i) => {
+      lines.push(`${i + 1}. ${a.name} (${a.isImage ? "صورة" : "ملف/نص"}, ${formatBytes(a.size)})`);
+    });
+    lines.push("ملاحظة: إن لم تصل المرفقات للمنصة الأخرى، أرفقها يدوياً قبل الإرسال.");
   }
-  lines.push("Output Language Rule: ALWAYS respond in clear, natural Arabic.");
+  lines.push("");
+  lines.push("المطلوب من المساعد:");
+  lines.push("1. نفّذ المهمة مباشرة بناءً على السياق أعلاه.");
+  lines.push("2. إذا نقصت معلومة جوهرية، اسأل أسئلة محددة وقليلة فقط.");
+  lines.push("3. قدّم الناتج بشكل عملي ومنظم وقابل للتطبيق.");
+  lines.push("4. اجعل الرد النهائي باللغة العربية الواضحة.");
   return { rawTask, provider, linkedSkill, text: lines.join("\n") };
 }
 
 async function generateAndDispatchPrompt() {
+  const task = ($("taskInput")?.value || "").trim();
+  const extra = ($("extraTextInput")?.value || "").trim();
+  if (!task && !extra && !ATTACHMENTS.length) {
+    toast("اكتب المهمة أولاً");
+    $("taskInput")?.focus();
+    const notice = $("dispatchNotice");
+    if (notice) notice.textContent = "⚠️ لم يتم التوليد: اكتب المهمة أو أضف سياقاً/مرفقاً أولاً.";
+    return null;
+  }
   const built = buildFullPromptText();
   lastGeneratedPrompt = built.text;
-  $("promptOutput").textContent = built.text;
+  if ($("promptOutput")) $("promptOutput").textContent = built.text;
   const copied = await copyTextToClipboard(built.text);
-  PROMPT_HISTORY = [built.rawTask, ...PROMPT_HISTORY.filter(x => x !== built.rawTask)].slice(0, 8);
-  try { localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(PROMPT_HISTORY)); } catch {}
-  renderHistory();
-  toast(copied ? "تم توليد ونسخ البرومت" : "تم التوليد");
+  if (built.rawTask) {
+    PROMPT_HISTORY = [built.rawTask, ...PROMPT_HISTORY.filter(x => x !== built.rawTask)].slice(0, 8);
+    try { localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(PROMPT_HISTORY)); } catch {}
+    renderHistory();
+  }
+  const notice = $("dispatchNotice");
+  if (notice) notice.textContent = copied
+    ? `✅ تم توليد البرومت ونسخه (${new Date().toLocaleTimeString('ar-EG')}). الخطوة التالية: اضغط "فتح المنصة" ثم الصق البرومت داخل ${built.provider.title}.`
+    : `✅ تم توليد البرومت (${new Date().toLocaleTimeString('ar-EG')}) لكن تعذر النسخ تلقائياً. انسخه يدوياً ثم افتح ${built.provider.title}.`;
+  $("promptOutput")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  toast(copied ? "تم توليد البرومت ونسخه" : "تم توليد البرومت (انسخه يدوياً)");
+  return built;
 }
 
 async function copyTextToClipboard(text) {
@@ -413,9 +452,106 @@ async function autoInstallSkill(skill) {
   if ($("localAgentPrompt")) $("localAgentPrompt").value = prompt;
   if ($("localAgentLog")) $("localAgentLog").textContent = `لم يتم تنفيذ أي أمر تلقائياً.\\nالأمر المقترح للمراجعة اليدوية:\\n${command}`;
   await copyTextToClipboard(command);
-  toast("تم نسخ الأمر للمراجعة؛ لم يتم تنفيذه");
+  toast("تم نسخ أمر تثبيت المهارة — الصقه في أداة الذكاء");
 }
 
+
+function loadProjects() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.projects) || "[]");
+    PROJECTS = Array.isArray(raw) ? raw.filter(p => p && p.id && p.name) : [];
+  } catch { PROJECTS = []; }
+}
+function persistProjects() {
+  try { localStorage.setItem(STORAGE_KEYS.projects, JSON.stringify(PROJECTS.slice(0, 30))); } catch {}
+}
+function formatProjectDate(ts) {
+  try { return new Date(ts).toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" }); } catch { return ""; }
+}
+function getCurrentProjectSnapshot(name) {
+  const built = buildFullPromptText();
+  return {
+    id: `prj_${Date.now()}_${Math.random().toString(36).slice(2,8)}`,
+    name: name || (built.rawTask || "مشروع بدون اسم").slice(0, 60),
+    createdAt: Date.now(), updatedAt: Date.now(), status: "محفوظ محلياً",
+    provider: selectedProviderKey,
+    domain: $("domainSelect") ? $("domainSelect").value : "all",
+    task: $("taskInput") ? $("taskInput").value : "",
+    extraText: $("extraTextInput") ? $("extraTextInput").value : "",
+    prompt: $("promptOutput")?.textContent || built.text || "",
+    linkedSkill: selectedSkillRepo || "",
+    attachments: ATTACHMENTS.map(a => ({ name: a.name, type: a.type, size: a.size, isImage: !!a.isImage }))
+  };
+}
+function saveCurrentAsProject() {
+  const task = ($("taskInput")?.value || "").trim();
+  const prompt = ($("promptOutput")?.textContent || "").trim();
+  if (!task && !prompt && !ATTACHMENTS.length) { toast("اكتب مهمة أو ولّد برومتاً أولاً"); return; }
+  const defaultName = (task || prompt || "مشروع جديد").replace(/\s+/g, " ").slice(0, 50);
+  const name = window.prompt("اسم المشروع:", defaultName);
+  if (name === null) return;
+  const project = getCurrentProjectSnapshot(name.trim() || defaultName);
+  PROJECTS = [project, ...PROJECTS].slice(0, 30);
+  persistProjects(); renderProjects(); toast("تم حفظ المشروع محلياً");
+}
+function renderProjects() {
+  const box = $("savedProjectsList");
+  if (!box) return;
+  if (!PROJECTS.length) { box.innerHTML = '<div class="muted-sm">لا توجد مشاريع محفوظة بعد.</div>'; return; }
+  box.innerHTML = PROJECTS.map(p => {
+    const meta = `${formatProjectDate(p.updatedAt || p.createdAt)} · ${(p.attachments||[]).length} مرفق · ${escapeHtml((PROVIDERS[p.provider] && PROVIDERS[p.provider].title) || p.provider || "منصة غير محددة")}`;
+    return `<div class="saved-project-item">
+      <div class="saved-project-main">
+        <div class="saved-project-title">${escapeHtml(p.name || "مشروع")}</div>
+        <div class="saved-project-meta"><span class="project-status">${escapeHtml(p.status || "محفوظ")}</span> ${meta}</div>
+      </div>
+      <div class="saved-project-actions">
+        <button class="secondary" data-project-action="open" data-project-id="${escapeHtml(p.id)}">استكمال</button>
+        <button class="secondary" data-project-action="rename" data-project-id="${escapeHtml(p.id)}">تسمية</button>
+        <button class="danger" data-project-action="delete" data-project-id="${escapeHtml(p.id)}">حذف</button>
+      </div>
+    </div>`;
+  }).join("");
+  box.querySelectorAll("[data-project-action]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.projectId;
+      const action = btn.dataset.projectAction;
+      const project = PROJECTS.find(x => x.id === id);
+      if (!project) return;
+      if (action === "open") {
+        if ($("taskInput")) $("taskInput").value = project.task || "";
+        if ($("extraTextInput")) $("extraTextInput").value = project.extraText || "";
+        if ($("promptOutput")) $("promptOutput").textContent = project.prompt || "";
+        if ($("domainSelect") && project.domain) $("domainSelect").value = project.domain;
+        if ($("providerSelect") && project.provider && PROVIDERS[project.provider]) {
+          $("providerSelect").value = project.provider;
+          selectedProviderKey = project.provider;
+          try { localStorage.setItem(STORAGE_KEYS.selectedProvider, selectedProviderKey); } catch {}
+        }
+        if (project.linkedSkill) {
+          selectedSkillRepo = project.linkedSkill;
+          try { localStorage.setItem(STORAGE_KEYS.linkedSkill, selectedSkillRepo); } catch {}
+          updateLinkedSkillSelector();
+        }
+        ATTACHMENTS = []; renderAttachments();
+        if ((project.attachments || []).length) {
+          const note = `تم استعادة المشروع محلياً. المرفقات السابقة (${project.attachments.length}) محفوظة كبيانات وصفية فقط ولا يمكن استرجاع ملفاتها تلقائياً من المتصفح؛ أعد إرفاق الملفات إن لزم.`;
+          const boxNote = $("localAgentLog"); if (boxNote) boxNote.textContent = note;
+          toast("تم استكمال المشروع (بدون ملفات المرفقات)");
+        } else { toast("تم استكمال المشروع"); }
+        switchTab("chatTab");
+      } else if (action === "rename") {
+        const name = window.prompt("اسم جديد للمشروع:", project.name || "");
+        if (name === null) return;
+        project.name = name.trim() || project.name; project.updatedAt = Date.now();
+        persistProjects(); renderProjects(); toast("تم تحديث اسم المشروع");
+      } else if (action === "delete") {
+        if (!confirm("حذف هذا المشروع المحفوظ؟")) return;
+        PROJECTS = PROJECTS.filter(x => x.id !== id); persistProjects(); renderProjects(); toast("تم حذف المشروع");
+      }
+    });
+  });
+}
 function renderHistory() {
   const box = $("historyList");
   if (!PROMPT_HISTORY.length) { box.innerHTML = '<div class="muted-sm">لا يوجد سجل.</div>'; return; }
@@ -454,7 +590,7 @@ async function runAutoPluginUpdate(showToast) {
     }
   } catch {}
   updateLinkedSkillSelector();
-  $("tabAddedSkillBox").value = buildSummaryText(dKey, newlyAdded, totalMatched);
+  const tabBox = $("tabAddedSkillBox"); if (tabBox) tabBox.value = buildSummaryText(dKey, newlyAdded, totalMatched);
   persistPlugins();
   renderPlugins();
   if (showToast) toast("تم التحديث");
@@ -664,7 +800,7 @@ const NODE_TYPES = {
   generate_prompt: { icon: "📝", label: "توليد البرومت", color: "#10b981" },
   fetch_github: { icon: "🔍", label: "جلب GitHub", color: "#f59e0b" },
   find_skill: { icon: "🔍", label: "Find Skill AI", color: "#a78bfa" },
-  send_to_provider: { icon: "🤖", label: "إرسال لمنصة AI", color: "#ef4444" },
+  send_to_provider: { icon: "🌐", label: "فتح منصة AI", color: "#ef4444" },
   shoutrrr_notify: { icon: "📢", label: "Shoutrrr", color: "#fb923c" },
   notify: { icon: "🔔", label: "إشعار", color: "#7dd3fc" }
 };
@@ -724,6 +860,27 @@ function renderWorkflows() {
 }
 
 function createNewWorkflow() {
+  // Simple beginner-friendly recipe
+  const wf = {
+    id: `wf_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+    name: "وصفة سهلة: جهّز برومت وافتح المنصة",
+    description: "تجهز البرومت من طلبك ثم تفتح المنصة لتلصقه بنفسك.",
+    nodes: [
+      { id: `n_${Date.now()}_1`, type: "generate_prompt", config: { prompt: "" }, label: "جهّز البرومت" },
+      { id: `n_${Date.now()}_2`, type: "send_to_provider", config: { provider: selectedProviderKey || "chatgpt" }, label: "افتح المنصة" },
+      { id: `n_${Date.now()}_3`, type: "notify", config: { message: "جاهز! الصق البرومت في المنصة." }, label: "تذكير" }
+    ],
+    createdAt: Date.now(),
+    updatedAt: Date.now()
+  };
+  WORKFLOWS.push(wf);
+  saveWorkflows();
+  renderWorkflows();
+  editWorkflow(wf.id);
+  toast("تم إنشاء وصفة جاهزة — عدّلها ثم احفظ");
+  return;
+  // legacy below
+
   const wf = {
     id: `wf_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
     name: "Workflow جديد",
@@ -815,7 +972,7 @@ function configureNode(idx) {
   } else if (node.type === "find_skill") {
     formHTML = `<label>الأمر بالعربية</label><textarea id="nodeConfigPrompt" class="small-textarea">${escapeHtml(node.config.prompt || "")}</textarea><label>عدد النتائج</label><input type="number" id="nodeConfigCount" value="${node.config.count || 3}" min="1" max="10">`;
   } else if (node.type === "send_to_provider") {
-    formHTML = `<label>المنصة</label><select id="nodeConfigProvider">${Object.entries(PROVIDERS).map(([k, v]) => `<option value="${escapeHtml(k)}" ${node.config.provider === k ? "selected" : ""}>${escapeHtml(v.title)}</option>`).join("")}</select>`;
+    formHTML = `<label>المنصة (فتح يدوي)</label><select id="nodeConfigProvider">${Object.entries(PROVIDERS).map(([k, v]) => `<option value="${escapeHtml(k)}" ${node.config.provider === k ? "selected" : ""}>${escapeHtml(v.title)}</option>`).join("")}</select><p class="muted-sm" style="margin-top:8px">ملاحظة: هذه العقدة تفتح المنصة فقط ولا ترسل المهمة تلقائياً (لا يوجد اتصال API).</p>`;
   } else if (node.type === "shoutrrr_notify") {
     formHTML = `<label>المنصة المستهدفة</label><select id="nodeConfigPlatform"><option value="twitter">🐦 Twitter</option><option value="telegram">📨 Telegram</option><option value="discord">💬 Discord</option><option value="slack">💼 Slack</option><option value="email">📧 Email</option><option value="all">🌐 الكل</option></select><label>نص الرسالة</label><textarea id="nodeConfigMessage" class="small-textarea">${escapeHtml(node.config.message || "")}</textarea>`;
   } else if (node.type === "notify") {
@@ -879,7 +1036,7 @@ async function runWorkflowById(id) {
   const wf = WORKFLOWS.find(w => w.id === id);
   if (!wf) return;
   const log = $("executionLog");
-  if (log) log.textContent = `بدء مراجعة سير العمل: ${wf.name}\\n${"=".repeat(40)}\\n\\n`;
+  if (log) log.textContent = `بدء تشغيل سير العمل (محلي/يدوي حسب العقد): ${wf.name}\\n${"=".repeat(40)}\\n\\n`;
   if (!Array.isArray(wf.nodes) || !wf.nodes.length) {
     if (log) log.textContent += "لا توجد عقد لتنفيذها.\\n";
     toast("سير العمل فارغ");
@@ -899,7 +1056,7 @@ async function runWorkflowById(id) {
   }
   if (log) log.textContent += allCompleted
     ? `\\nاكتمل تنفيذ العقد المدعومة.\\n`
-    : `\\nانتهى التشغيل مع خطوات غير منفذة/تحتاج تكاملاً خارجياً. راجع السجل أعلاه.\\n`;
+    : `\\nانتهى التشغيل مع خطوات غير منفذة أو تحتاج تكاملاً خارجياً. راجع السجل أعلاه.\\n`;
   showProgress(100, allCompleted ? "اكتمل التنفيذ المحلي المدعوم" : "اكتمل جزئياً — راجع سجل التنفيذ");
   toast(allCompleted ? "اكتملت الخطوات المدعومة" : "اكتمل جزئياً؛ بعض الخطوات غير مدعومة");
   setTimeout(hideProgress, 2500);
@@ -942,7 +1099,9 @@ async function executeNode(node, log) {
       case "send_to_provider": {
         const provider = PROVIDERS[node.config.provider];
         if (!provider) throw new Error("المنصة غير محددة");
-        appendLog(`⚠️ لم يُرسل شيء تلقائياً. افتح المنصة يدوياً: ${provider.title}`);
+        const promptText = ($("promptOutput")?.textContent || "").trim() || buildFullPromptText().text;
+        const copied = await copyTextToClipboard(promptText);
+        appendLog(`⚠️ لم يتم إرسال المهمة تلقائياً (لا يوجد اتصال API). تم ${copied ? "نسخ البرومت و" : ""}فتح المنصة يدوياً: ${provider.title}`);
         window.open(provider.url, "_blank", "noopener,noreferrer");
         return false;
       }
@@ -1033,13 +1192,13 @@ function saveShoutrrrConfig() {
 }
 async function sendToShoutrrr(platform, message) {
   const logBox = $("shoutrrrLog");
-  if (logBox) logBox.textContent = "لم يتم الإرسال: تكامل Shoutrrr غير موصول بخادم خلفي آمن.";
-  toast("الإرسال غير متاح في نسخة المتصفح الحالية");
+  if (logBox) logBox.textContent = "لم يتم الإرسال: تكامل Shoutrrr غير مفعّل (يتطلب Backend آمن).";
+  toast("الإرسال غير متاح: التكامل غير مفعّل");
   return false;
 }
 async function testShoutrrr() {
   const logBox = $("shoutrrrLog");
-  if (logBox) logBox.textContent = "لم يُجرَ اختبار اتصال. يلزم Backend موثوق مع نقطة فحص فعلية.";
+  if (logBox) logBox.textContent = "لم يُجرَ اختبار اتصال. التكامل غير مفعّل ويتطلب Backend موثوقاً.";
   toast("لا يمكن تأكيد الاتصال دون Backend");
   return false;
 }
@@ -1061,29 +1220,50 @@ function hideProgress() {
 
 /* 🆕 أزرار الأتمتة السريعة */
 async function autoGenerate() {
-  showProgress(0, "⚡ توليد البرومت...");
-  await new Promise(r => setTimeout(r, 200));
-  await generateAndDispatchPrompt();
-  showProgress(100, "✅ تم توليد البرومت");
-  setTimeout(hideProgress, 1500);
+  showProgress(10, "⚡ جاري تجهيز البرومت...");
+  const built = await generateAndDispatchPrompt();
+  if (!built) { showProgress(100, "⚠️ اكتب المهمة أولاً"); setTimeout(hideProgress, 1200); return; }
+  showProgress(100, "✅ تم توليد البرومت ونسخه");
+  setTimeout(hideProgress, 1200);
 }
 
 async function autoCopy() {
-  showProgress(0, "📋 نسخ البرومت...");
-  const text = lastGeneratedPrompt || buildFullPromptText().text;
-  const ok = await copyTextToClipboard(text);
+  const task = ($("taskInput")?.value || "").trim();
+  const extra = ($("extraTextInput")?.value || "").trim();
+  if (!task && !extra && !ATTACHMENTS.length && !($("promptOutput")?.textContent || "").trim()) {
+    toast("لا يوجد برومت لنسخه بعد"); $("taskInput")?.focus(); return;
+  }
+  showProgress(10, "📋 جاري النسخ...");
+  const built = buildFullPromptText();
+  lastGeneratedPrompt = built.text;
+  $("promptOutput").textContent = built.text;
+  const ok = await copyTextToClipboard(built.text);
+  const notice = $("dispatchNotice");
+  if (notice) notice.textContent = ok
+    ? `📋 تم نسخ البرومت. افتح ${built.provider.title} ثم الصقه هناك.`
+    : "⚠️ تعذر النسخ تلقائياً. انسخ النص من صندوق المخرجات.";
   showProgress(100, ok ? "✅ تم النسخ" : "❌ فشل النسخ");
-  toast(ok ? "تم النسخ" : "تعذر النسخ");
-  setTimeout(hideProgress, 1500);
+  toast(ok ? "تم نسخ البرومت" : "تعذر النسخ تلقائياً");
+  setTimeout(hideProgress, 1200);
 }
 
 async function autoOpen() {
-  showProgress(0, "🌐 فتح المنصة...");
+  const task = ($("taskInput")?.value || "").trim();
+  const extra = ($("extraTextInput")?.value || "").trim();
+  if (!task && !extra && !ATTACHMENTS.length) { toast("اكتب المهمة أولاً قبل فتح المنصة"); $("taskInput")?.focus(); return; }
+  showProgress(10, "🌐 تجهيز البرومت وفتح المنصة...");
   const built = buildFullPromptText();
-  await copyTextToClipboard(built.text);
+  lastGeneratedPrompt = built.text;
+  $("promptOutput").textContent = built.text;
+  const copied = await copyTextToClipboard(built.text);
   window.open(built.provider.url, "_blank", "noopener,noreferrer");
+  const notice = $("dispatchNotice");
+  if (notice) notice.textContent = copied
+    ? `🌐 تم فتح ${built.provider.title} ونسخ البرومت. الصقه داخل المحادثة ثم أرفق الملفات إن وجدت.`
+    : `🌐 تم فتح ${built.provider.title}. تعذر نسخ البرومت تلقائياً — انسخه يدوياً من صندوق المخرجات.`;
   showProgress(100, `✅ تم فتح ${built.provider.title}`);
-  setTimeout(hideProgress, 1500);
+  toast(copied ? `تم فتح ${built.provider.title} ونسخ البرومت` : `تم فتح ${built.provider.title}`);
+  setTimeout(hideProgress, 1200);
 }
 
 async function autoFindSkill() {
@@ -1197,6 +1377,7 @@ async function init() {
 
   try { const hist = JSON.parse(localStorage.getItem(STORAGE_KEYS.history) || "[]"); if (Array.isArray(hist)) PROMPT_HISTORY = hist.map(x => String(x || "").trim()).filter(Boolean); } catch { PROMPT_HISTORY = []; }
 
+  loadProjects();
   loadWorkflows();
   loadShoutrrrConfig();
 
@@ -1204,6 +1385,7 @@ async function init() {
   updateLinkedSkillSelector();
   renderHistory();
   renderAttachments();
+  renderProjects();
   renderPlugins();
   renderProviders();
   initHelperAccordion();
@@ -1212,44 +1394,60 @@ async function init() {
   await runAutoPluginUpdate(false);
 }
 
+function on(id, ev, fn){ const el=$(id); if(el) el.addEventListener(ev, fn); }
 function bindEvents() {
-  $("themeToggle").addEventListener("click", () => { const cur = document.documentElement.getAttribute("data-theme"); const next = cur === "light" ? "" : "light"; if (next) document.documentElement.setAttribute("data-theme", "light"); else document.documentElement.removeAttribute("data-theme"); try { localStorage.setItem(STORAGE_KEYS.theme, next || "dark"); } catch {} });
+  on("themeToggle", "click", () => { const cur = document.documentElement.getAttribute("data-theme"); const next = cur === "light" ? "" : "light"; if (next) document.documentElement.setAttribute("data-theme", "light"); else document.documentElement.removeAttribute("data-theme"); try { localStorage.setItem(STORAGE_KEYS.theme, next || "dark"); } catch {} });
   document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
-  $("linkedSkillSelect").addEventListener("change", () => { selectedSkillRepo = $("linkedSkillSelect").value; try { localStorage.setItem(STORAGE_KEYS.linkedSkill, selectedSkillRepo); } catch {} renderLinkedSkillMeta(); renderPlugins(); });
-  $("copySkillRunCmdBtn").addEventListener("click", async () => { const skill = getLinkedSkill(); if (!skill) { toast("اختر مهارة"); return; } const ok = await copyTextToClipboard(buildSkillExecutionCommand(skill)); toast(ok ? "تم النسخ" : "تعذر النسخ"); });
-  $("autoInstallSkillBtn").addEventListener("click", () => autoInstallSkill(getLinkedSkill()));
-  $("downloadInstallerBtn").addEventListener("click", () => downloadSkillInstallerBat(getLinkedSkill()));
-  $("downloadInstallerBtn2").addEventListener("click", () => downloadSkillInstallerBat(getLinkedSkill()));
-  document.querySelectorAll(".preset-chip").forEach(chip => chip.addEventListener("click", () => { $("taskInput").value = chip.dataset.preset || ""; $("taskInput").focus(); toast("تم التطبيق"); }));
-  $("taskInput").addEventListener("keydown", (e) => { if (e.ctrlKey && e.key === "Enter") generateAndDispatchPrompt(); });
-  $("imageAttachInput").addEventListener("change", (e) => { handleFilesAdded(e.target.files, true); e.target.value = ""; });
-  $("multiAttachInput").addEventListener("change", (e) => { handleFilesAdded(e.target.files, false); e.target.value = ""; });
-  $("clearAttachmentsBtn").addEventListener("click", clearAllAttachments);
-  $("clearHistoryBtn").addEventListener("click", () => { PROMPT_HISTORY = []; try { localStorage.removeItem(STORAGE_KEYS.history); } catch {} renderHistory(); toast("تم المسح"); });
-  $("domainSelect").addEventListener("change", async () => { updateLinkedSkillSelector(); renderPlugins(); await runAutoPluginUpdate(false); });
-  $("searchPlugin").addEventListener("input", renderPlugins);
-  $("sortPlugin").addEventListener("change", renderPlugins);
-  $("favFilterBtn").addEventListener("click", () => { onlyFavorites = !onlyFavorites; $("favFilterBtn").classList.toggle("active-filter", onlyFavorites); renderPlugins(); });
-  $("generateBtn").addEventListener("click", generateAndDispatchPrompt);
-  $("copyPromptWithAttachBtn").addEventListener("click", async () => { const built = buildFullPromptText(); await copyTextToClipboard(built.text); $("promptOutput").textContent = built.text; toast("تم النسخ"); });
-  $("openTabBtn").addEventListener("click", async () => { const built = buildFullPromptText(); await copyTextToClipboard(built.text); window.open(built.provider.url, "_blank", "noopener,noreferrer"); toast("تم الفتح والنسخ"); });
-  $("refreshPluginsBtn").addEventListener("click", () => runAutoPluginUpdate(true));
-  $("refreshPluginsBtn2").addEventListener("click", () => runAutoPluginUpdate(true));
-  $("openAddModalBtn").addEventListener("click", () => $("addModal").classList.add("open"));
-  $("closeModalBtn").addEventListener("click", () => $("addModal").classList.remove("open"));
-  $("cancelNewPluginBtn").addEventListener("click", () => $("addModal").classList.remove("open"));
-  $("addModal").addEventListener("click", (e) => { if (e.target === $("addModal")) $("addModal").classList.remove("open"); });
-  $("saveNewPluginBtn").addEventListener("click", saveNewPlugin);
-  $("exportPluginsBtn").addEventListener("click", exportPlugins);
-  $("importPluginsInput").addEventListener("change", importPlugins);
-  $("resetDefaultsBtn").addEventListener("click", () => { PLUGINS = DEFAULT_PLUGINS.map(normalizePluginRecord).filter(Boolean); persistPlugins(); updateLinkedSkillSelector(); renderPlugins(); toast("تمت الاستعادة"); });
-  $("sendLocalAgentBtn").addEventListener("click", sendToLocalAgent);
-
-  // 🆕 Find Skill
-  $("findSkillBtn").addEventListener("click", findSkillFromGitHub);
+  on("linkedSkillSelect", "change", () => { selectedSkillRepo = $("linkedSkillSelect").value; try { localStorage.setItem(STORAGE_KEYS.linkedSkill, selectedSkillRepo); } catch {} renderLinkedSkillMeta(); renderPlugins(); });
+  on("copySkillRunCmdBtn", "click", async () => { const skill = getLinkedSkill(); if (!skill) { toast("اختر مهارة"); return; } const cmd = buildSkillExecutionCommand(skill); const ok = await copyTextToClipboard(cmd); const box=$("localAgentLog"); if(box) box.textContent = (ok?"تم نسخ الأمر. الصقه في أداة الذكاء (ChatGPT/Claude/Gemini) لتثبيت/استخدام المهارة.":"تعذر النسخ.") + "\n\nالأمر:\n"+cmd; toast(ok ? "تم نسخ أمر المهارة" : "تعذر النسخ"); });
+  on("downloadInstallerBtn", "click", () => downloadSkillInstallerBat(getLinkedSkill()));
+  on("downloadInstallerBtn2", "click", () => downloadSkillInstallerBat(getLinkedSkill()));
+  document.querySelectorAll(".preset-chip").forEach(chip => chip.addEventListener("click", () => { const t=$("taskInput"); if(t){ t.value = chip.dataset.preset || ""; t.focus(); } toast("تم وضع مثال جاهز — عدّله ثم اضغط جهّز البرومت"); }));
+  on("taskInput", "keydown", (e) => { if (e.ctrlKey && e.key === "Enter") generateAndDispatchPrompt(); });
+  on("clearHistoryBtn", "click", () => { PROMPT_HISTORY = []; try { localStorage.removeItem(STORAGE_KEYS.history); } catch {} renderHistory(); toast("تم المسح"); });
+  on("saveProjectBtn", "click", saveCurrentAsProject);
+  on("newProjectBtn", "click", () => { if($("taskInput")) $("taskInput").value=""; if($("extraTextInput")) $("extraTextInput").value=""; if($("promptOutput")) $("promptOutput").textContent="سيظهر البرومت هنا بعد الضغط على «جهّز البرومت»..."; toast("جاهز لطلب جديد"); });
+  on("clearProjectsBtn", "click", () => { if(!PROJECTS.length){toast("لا توجد طلبات محفوظة");return;} if(!confirm("مسح كل الطلبات المحفوظة؟")) return; PROJECTS=[]; try{localStorage.removeItem(STORAGE_KEYS.projects);}catch{} renderProjects(); toast("تم المسح"); });
+  on("domainSelect", "change", async () => { updateLinkedSkillSelector(); renderPlugins(); });
+  on("searchPlugin", "input", renderPlugins);
+  on("sortPlugin", "change", renderPlugins);
+  on("favFilterBtn", "click", () => { onlyFavorites = !onlyFavorites; $("favFilterBtn").classList.toggle("active-filter", onlyFavorites); renderPlugins(); });
+  on("generateBtn", "click", generateAndDispatchPrompt);
+  on("copyPromptWithAttachBtn", "click", async () => {
+    const task = ($("taskInput")?.value || "").trim();
+    const extra = ($("extraTextInput")?.value || "").trim();
+    if (!task && !extra && !($("promptOutput")?.textContent || "").trim()) { toast("اكتب طلبك أولاً ثم اضغط جهّز البرومت"); $("taskInput")?.focus(); return; }
+    const built = buildFullPromptText();
+    lastGeneratedPrompt = built.text;
+    $("promptOutput").textContent = built.text;
+    const ok = await copyTextToClipboard(built.text);
+    const notice = $("dispatchNotice");
+    if (notice) notice.textContent = ok
+      ? "تم النسخ ✅ الآن افتح المنصة والصق البرومت (Ctrl+V)."
+      : "تعذر النسخ تلقائياً — انسخ البرومت يدوياً من الصندوق.";
+    toast(ok ? "تم نسخ البرومت" : "انسخ البرومت يدوياً");
+  });
+  on("openTabBtn", "click", async () => {
+    const task = ($("taskInput")?.value || "").trim();
+    const extra = ($("extraTextInput")?.value || "").trim();
+    if (!task && !extra) { toast("اكتب طلبك أولاً"); $("taskInput")?.focus(); return; }
+    const built = buildFullPromptText();
+    lastGeneratedPrompt = built.text;
+    $("promptOutput").textContent = built.text;
+    const copied = await copyTextToClipboard(built.text);
+    window.open(built.provider.url, "_blank", "noopener,noreferrer");
+    const notice = $("dispatchNotice");
+    if (notice) notice.textContent = copied
+      ? "تم فتح المنصة ونسخ البرومت ✅ الصقه هناك (Ctrl+V)."
+      : "تم فتح المنصة. انسخ البرومت من الصندوق ثم الصقه.";
+    toast(copied ? "تم فتح المنصة ونسخ البرومت" : "تم فتح المنصة");
+  });
+  on("refreshPluginsBtn", "click", () => runAutoPluginUpdate(true));
+  on("refreshPluginsBtn2", "click", () => runAutoPluginUpdate(true));
+  on("findSkillBtn", "click", findSkillFromGitHub);
 
   // فلتر المنصات
-  $("providerSearch").addEventListener("input", renderProviders);
+  on("providerSearch", "input", renderProviders);
   document.querySelectorAll("#providerTypeTabs .ptype-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       providerTypeFilter = btn.dataset.ptype;
@@ -1259,33 +1457,31 @@ function bindEvents() {
     });
   });
 
+  // Workflows (الوصفات السهلة)
+  on("createWorkflowBtn", "click", createNewWorkflow);
+  on("importWorkflowBtn", "click", () => $("importWorkflowInput") && $("importWorkflowInput").click());
+  on("importWorkflowInput", "change", importWorkflows);
+  on("exportWorkflowsBtn", "click", exportWorkflows);
+  on("addNodeBtn", "click", addNode);
+  on("saveWorkflowBtn", "click", saveCurrentWorkflow);
+  on("runWorkflowBtn", "click", () => { if (currentEditingWorkflow) runWorkflowById(currentEditingWorkflow.id); });
+  on("closeEditorBtn", "click", () => { const e=$("workflowEditor"); if(e) e.style.display = "none"; currentEditingWorkflow = null; });
+  on("closeNodeModalBtn", "click", closeNodeModal);
+  on("nodeModal", "click", (e) => { if (e.target === $("nodeModal")) closeNodeModal(); });
 
-  // أحداث الأتمتة
-  $("createWorkflowBtn").addEventListener("click", createNewWorkflow);
-  $("importWorkflowBtn").addEventListener("click", () => $("importWorkflowInput").click());
-  $("importWorkflowInput").addEventListener("change", importWorkflows);
-  $("exportWorkflowsBtn").addEventListener("click", exportWorkflows);
-  $("addNodeBtn").addEventListener("click", addNode);
-  $("saveWorkflowBtn").addEventListener("click", saveCurrentWorkflow);
-  $("runWorkflowBtn").addEventListener("click", () => { if (currentEditingWorkflow) runWorkflowById(currentEditingWorkflow.id); });
-  $("closeEditorBtn").addEventListener("click", () => { $("workflowEditor").style.display = "none"; currentEditingWorkflow = null; });
-  $("closeNodeModalBtn").addEventListener("click", closeNodeModal);
-  $("nodeModal").addEventListener("click", (e) => { if (e.target === $("nodeModal")) closeNodeModal(); });
+  // توافق العناصر المخفية (لا تظهر)
+  on("autoGenerateBtn", "click", autoGenerate);
+  on("autoCopyBtn", "click", autoCopy);
+  on("autoOpenBtn", "click", autoOpen);
+  on("autoFindSkillBtn", "click", autoFindSkill);
+  on("autoRunWorkflowBtn", "click", autoRunWorkflow);
+  on("autoTestAgentBtn", "click", autoTestAgent);
+  on("autoClearAllBtn", "click", autoClearAll);
+  on("sendLocalAgentBtn", "click", sendToLocalAgent);
+  on("routeTaskBtn", "click", () => {});
+  on("clearRouterBtn", "click", () => {});
 
-  // 🆕 Shoutrrr
-  $("saveShoutrrrBtn").addEventListener("click", saveShoutrrrConfig);
-  $("testShoutrrrBtn").addEventListener("click", testShoutrrr);
-
-  // 🆕 أزرار الأتمتة السريعة
-  $("autoGenerateBtn").addEventListener("click", autoGenerate);
-  $("autoCopyBtn").addEventListener("click", autoCopy);
-  $("autoOpenBtn").addEventListener("click", autoOpen);
-  $("autoFindSkillBtn").addEventListener("click", autoFindSkill);
-  $("autoRunWorkflowBtn").addEventListener("click", autoRunWorkflow);
-  $("autoTestAgentBtn").addEventListener("click", autoTestAgent);
-  $("autoClearAllBtn").addEventListener("click", autoClearAll);
-
-  // 🆕 اختصارات لوحة المفاتيح
+  // اختصار بسيط
   document.addEventListener("keydown", (e) => {
     if (e.ctrlKey && e.shiftKey) {
       switch (e.key) {
@@ -1293,9 +1489,6 @@ function bindEvents() {
         case "2": e.preventDefault(); autoCopy(); break;
         case "3": e.preventDefault(); autoOpen(); break;
         case "4": e.preventDefault(); autoFindSkill(); break;
-        case "5": e.preventDefault(); autoRunWorkflow(); break;
-        case "6": e.preventDefault(); autoTestAgent(); break;
-        case "7": e.preventDefault(); autoClearAll(); break;
       }
     }
   });
