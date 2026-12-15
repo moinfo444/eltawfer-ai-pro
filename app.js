@@ -221,7 +221,7 @@ function buildSkillExecutionCommand(skill) {
 function updateLinkedSkillSelector() {
   const sel = $("linkedSkillSelect");
   if (!sel) return;
-  const dKey = $("domainSelect").value;
+  const dKey = ($("domainSelect") && $("domainSelect").value) || "all";
   const domainMatched = PLUGINS.filter(p => dKey === "all" || p.category === dKey);
   const ordered = [...domainMatched, ...PLUGINS.filter(p => !domainMatched.some(m => m.repo === p.repo))];
   const options = ['<option value="">— بدون ربط مهارة —</option>']
@@ -340,9 +340,9 @@ function clearAllAttachments() {
 
 function buildFullPromptText() {
   const pKey = selectedProviderKey;
-  const dKey = $("domainSelect").value;
-  const provider = PROVIDERS[pKey] || PROVIDERS.gemini;
-  const rawTask = ($("taskInput").value || "").trim();
+  const dKey = ($("domainSelect") && $("domainSelect").value) || "all";
+  const provider = PROVIDERS[pKey] || PROVIDERS.gemini || Object.values(PROVIDERS)[0];
+  const rawTask = (($("taskInput") && $("taskInput").value) || "").trim();
   const extraText = $("extraTextInput") ? $("extraTextInput").value.trim() : "";
   const domainLabel = (DOMAIN_LABELS && DOMAIN_LABELS[dKey]) ? DOMAIN_LABELS[dKey] : "عام";
   const shouldBind = $("autoBindSkillCheck") ? $("autoBindSkillCheck").checked : true;
@@ -394,7 +394,7 @@ async function generateAndDispatchPrompt() {
   }
   const built = buildFullPromptText();
   lastGeneratedPrompt = built.text;
-  if ($("promptOutput")) $("promptOutput").textContent = built.text;
+  const _po=$("promptOutput"); if(_po) _po.textContent = built.text;
   const copied = await copyTextToClipboard(built.text);
   if (built.rawTask) {
     PROMPT_HISTORY = [built.rawTask, ...PROMPT_HISTORY.filter(x => x !== built.rawTask)].slice(0, 8);
@@ -405,7 +405,7 @@ async function generateAndDispatchPrompt() {
   if (notice) notice.textContent = copied
     ? `✅ تم توليد البرومت ونسخه (${new Date().toLocaleTimeString('ar-EG')}). الخطوة التالية: اضغط "فتح المنصة" ثم الصق البرومت داخل ${built.provider.title}.`
     : `✅ تم توليد البرومت (${new Date().toLocaleTimeString('ar-EG')}) لكن تعذر النسخ تلقائياً. انسخه يدوياً ثم افتح ${built.provider.title}.`;
-  $("promptOutput")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  const _po2=$("promptOutput"); if(_po2) _po2.scrollIntoView({ behavior: "smooth", block: "nearest" });
   toast(copied ? "تم توليد البرومت ونسخه" : "تم توليد البرومت (انسخه يدوياً)");
   return built;
 }
@@ -452,7 +452,7 @@ async function autoInstallSkill(skill) {
   if ($("localAgentPrompt")) $("localAgentPrompt").value = prompt;
   if ($("localAgentLog")) $("localAgentLog").textContent = `لم يتم تنفيذ أي أمر تلقائياً.\\nالأمر المقترح للمراجعة اليدوية:\\n${command}`;
   await copyTextToClipboard(command);
-  toast("تم نسخ أمر تثبيت المهارة — الصقه في أداة الذكاء");
+  toast("تم نسخ الأمر للمراجعة؛ لم يتم تنفيذه");
 }
 
 
@@ -497,16 +497,16 @@ function saveCurrentAsProject() {
 function renderProjects() {
   const box = $("savedProjectsList");
   if (!box) return;
-  if (!PROJECTS.length) { box.innerHTML = '<div class="muted-sm">لا توجد مشاريع محفوظة بعد.</div>'; return; }
+  if (!PROJECTS.length) { box.innerHTML = '<div class="muted-sm">لا توجد طلبات محفوظة بعد.</div>'; return; }
   box.innerHTML = PROJECTS.map(p => {
-    const meta = `${formatProjectDate(p.updatedAt || p.createdAt)} · ${(p.attachments||[]).length} مرفق · ${escapeHtml((PROVIDERS[p.provider] && PROVIDERS[p.provider].title) || p.provider || "منصة غير محددة")}`;
+    const meta = `${formatProjectDate(p.updatedAt || p.createdAt)} · ${(p.attachments||[]).length} مرفق · ${escapeHtml((PROVIDERS[p.provider] && PROVIDERS[p.provider].title) || p.provider || "منصة")}`;
     return `<div class="saved-project-item">
       <div class="saved-project-main">
-        <div class="saved-project-title">${escapeHtml(p.name || "مشروع")}</div>
-        <div class="saved-project-meta"><span class="project-status">${escapeHtml(p.status || "محفوظ")}</span> ${meta}</div>
+        <div class="saved-project-title">${escapeHtml(p.name || "طلب بدون اسم")}</div>
+        <div class="saved-project-meta"><span class="project-status ${escapeHtml(p.status || '')}">${escapeHtml(p.status || "محفوظ")}</span> ${meta}</div>
       </div>
       <div class="saved-project-actions">
-        <button class="secondary" data-project-action="open" data-project-id="${escapeHtml(p.id)}">استكمال</button>
+        <button class="secondary" data-project-action="open" data-project-id="${escapeHtml(p.id)}">فتح</button>
         <button class="secondary" data-project-action="rename" data-project-id="${escapeHtml(p.id)}">تسمية</button>
         <button class="danger" data-project-action="delete" data-project-id="${escapeHtml(p.id)}">حذف</button>
       </div>
@@ -519,47 +519,32 @@ function renderProjects() {
       const project = PROJECTS.find(x => x.id === id);
       if (!project) return;
       if (action === "open") {
-        if ($("taskInput")) $("taskInput").value = project.task || "";
-        if ($("extraTextInput")) $("extraTextInput").value = project.extraText || "";
-        if ($("promptOutput")) $("promptOutput").textContent = project.prompt || "";
-        if ($("domainSelect") && project.domain) $("domainSelect").value = project.domain;
-        if ($("providerSelect") && project.provider && PROVIDERS[project.provider]) {
-          $("providerSelect").value = project.provider;
-          selectedProviderKey = project.provider;
-          try { localStorage.setItem(STORAGE_KEYS.selectedProvider, selectedProviderKey); } catch {}
-        }
-        if (project.linkedSkill) {
-          selectedSkillRepo = project.linkedSkill;
-          try { localStorage.setItem(STORAGE_KEYS.linkedSkill, selectedSkillRepo); } catch {}
-          updateLinkedSkillSelector();
-        }
-        ATTACHMENTS = []; renderAttachments();
-        if ((project.attachments || []).length) {
-          const note = `تم استعادة المشروع محلياً. المرفقات السابقة (${project.attachments.length}) محفوظة كبيانات وصفية فقط ولا يمكن استرجاع ملفاتها تلقائياً من المتصفح؛ أعد إرفاق الملفات إن لزم.`;
-          const boxNote = $("localAgentLog"); if (boxNote) boxNote.textContent = note;
-          toast("تم استكمال المشروع (بدون ملفات المرفقات)");
-        } else { toast("تم استكمال المشروع"); }
-        switchTab("chatTab");
+        const taskEl=$("taskInput"); if (taskEl) taskEl.value = project.task || "";
+        const extraEl=$("extraTextInput"); if (extraEl) extraEl.value = project.extraText || "";
+        const outEl=$("promptOutput"); if (outEl) outEl.textContent = project.prompt || "";
+        const dEl=$("domainSelect"); if (dEl && project.domain) dEl.value = project.domain;
+        if (project.provider && PROVIDERS[project.provider]) { const ps=$("providerSelect"); if (ps) ps.value = project.provider; selectedProviderKey = project.provider; try { localStorage.setItem(STORAGE_KEYS.selectedProvider, selectedProviderKey); } catch {} }
+        if (project.linkedSkill) { selectedSkillRepo = project.linkedSkill; try { localStorage.setItem(STORAGE_KEYS.linkedSkill, selectedSkillRepo); } catch {} try { updateLinkedSkillSelector(); } catch(e){} }
+        if (Array.isArray(project.attachments)) { ATTACHMENTS = project.attachments.map(a => ({ ...a })); try{renderAttachments();}catch(e){} }
+        toast("تم فتح الطلب"); try { switchTab("chatTab"); } catch(e){}
       } else if (action === "rename") {
-        const name = window.prompt("اسم جديد للمشروع:", project.name || "");
-        if (name === null) return;
-        project.name = name.trim() || project.name; project.updatedAt = Date.now();
-        persistProjects(); renderProjects(); toast("تم تحديث اسم المشروع");
+        const name = window.prompt("اسم الطلب:", project.name || ""); if (name === null) return;
+        project.name = name.trim() || project.name || "طلب بدون اسم"; project.updatedAt = Date.now(); persistProjects(); renderProjects(); toast("تم تحديث الاسم");
       } else if (action === "delete") {
-        if (!confirm("حذف هذا المشروع المحفوظ؟")) return;
-        PROJECTS = PROJECTS.filter(x => x.id !== id); persistProjects(); renderProjects(); toast("تم حذف المشروع");
+        if (!confirm("حذف هذا الطلب؟")) return; PROJECTS = PROJECTS.filter(x => x.id !== id); persistProjects(); renderProjects(); toast("تم الحذف");
       }
     });
   });
 }
 function renderHistory() {
   const box = $("historyList");
-  if (!PROMPT_HISTORY.length) { box.innerHTML = '<div class="muted-sm">لا يوجد سجل.</div>'; return; }
+  if (!box) return;
+  if (!PROMPT_HISTORY.length) { box.innerHTML = '<div class="muted-sm">لا يوجد سجل بعد.</div>'; return; }
   box.innerHTML = PROMPT_HISTORY.map((item, idx) => `<button type="button" class="history-item" data-idx="${idx}">${escapeHtml(item)}</button>`).join("");
   box.querySelectorAll(".history-item").forEach(btn => {
     btn.addEventListener("click", () => {
       const i = Number(btn.dataset.idx);
-      if (!Number.isNaN(i) && PROMPT_HISTORY[i]) { $("taskInput").value = PROMPT_HISTORY[i]; toast("تم الاسترجاع"); }
+      if (!Number.isNaN(i) && PROMPT_HISTORY[i]) { const t=$("taskInput"); if(t) t.value = PROMPT_HISTORY[i]; toast("تم الاسترجاع"); }
     });
   });
 }
@@ -572,7 +557,7 @@ function buildSummaryText(dKey, newlyAdded, totalMatched) {
 }
 
 async function runAutoPluginUpdate(showToast) {
-  const dKey = $("domainSelect").value;
+  const dKey = ($("domainSelect") && $("domainSelect").value) || "all";
   const q = encodeURIComponent(DOMAIN_QUERIES[dKey] || DOMAIN_QUERIES.all);
   const newlyAdded = [];
   let totalMatched = 0;
@@ -590,16 +575,16 @@ async function runAutoPluginUpdate(showToast) {
     }
   } catch {}
   updateLinkedSkillSelector();
-  const tabBox = $("tabAddedSkillBox"); if (tabBox) tabBox.value = buildSummaryText(dKey, newlyAdded, totalMatched);
+  { const _tab=$("tabAddedSkillBox"); if(_tab) _tab.value = buildSummaryText(dKey, newlyAdded, totalMatched); }
   persistPlugins();
   renderPlugins();
   if (showToast) toast("تم التحديث");
 }
 
 function renderPlugins() {
-  const dKey = $("domainSelect").value;
-  const q = ($("searchPlugin").value || "").trim().toLowerCase();
-  const sort = $("sortPlugin").value;
+  const dKey = ($("domainSelect") && $("domainSelect").value) || "all";
+  const q = ((($("searchPlugin")||{}).value) || "").trim().toLowerCase();
+  const sort = (($("sortPlugin")||{}).value) || "name";
   let filtered = PLUGINS.filter(item => {
     const matchDomain = (dKey === "all") || (item.category === dKey);
     const matchFav = !onlyFavorites || Boolean(item.favorite);
@@ -609,14 +594,15 @@ function renderPlugins() {
   if (sort === "name") filtered.sort((a, b) => a.name.localeCompare(b.name, "ar"));
   else if (sort === "category") filtered.sort((a, b) => (a.domain_label || "").localeCompare(b.domain_label || "", "ar"));
 
-  $("pluginsCount").textContent = filtered.length;
-  $("statTotal").textContent = PLUGINS.length;
-  $("statSafe").textContent = PLUGINS.filter(p => /رسمي|مختبر/i.test(p.status || "")).length;
-  $("statOpen").textContent = PLUGINS.filter(p => /مفتوح/i.test(p.status || "")).length;
-  $("statFavs").textContent = PLUGINS.filter(p => Boolean(p.favorite)).length;
-  $("statDomains").textContent = new Set(PLUGINS.map(p => p.category)).size;
-
+  const setT=(id,v)=>{const el=$(id); if(el) el.textContent=String(v);};
+  setT("pluginsCount", filtered.length);
+  setT("statTotal", PLUGINS.length);
+  setT("statSafe", PLUGINS.filter(p => /رسمي|مختبر/i.test(p.status || "")).length);
+  setT("statOpen", PLUGINS.filter(p => /مفتوح/i.test(p.status || "")).length);
+  setT("statFavs", PLUGINS.filter(p => Boolean(p.favorite)).length);
+  setT("statDomains", new Set(PLUGINS.map(p => p.category)).size);
   const grid = $("pluginsGrid");
+  if (!grid) return;
   if (!filtered.length) { grid.innerHTML = '<div class="muted-sm">لا توجد عناصر.</div>'; return; }
   grid.innerHTML = filtered.map(item => {
     const isLinked = item.repo === selectedSkillRepo;
@@ -632,11 +618,11 @@ function renderPlugins() {
 function persistPlugins() { try { localStorage.setItem(STORAGE_KEYS.plugins, JSON.stringify(PLUGINS)); } catch {} }
 
 function saveNewPlugin() {
-  const name = $("newName").value.trim();
-  const repo = $("newRepo").value.trim();
+  const name = (($("newName")||{}).value||"").trim();
+  const repo = (($("newRepo")||{}).value||"").trim();
   if (!name || !repo) { toast("الاسم والرابط مطلوبان"); return; }
   if (!isSafeHttpUrl(repo)) { toast("يجب أن يبدأ الرابط بـ https://"); return; }
-  const cat = $("newCategory").value;
+  const cat = (($("newCategory")||{}).value) || "software";
   const entry = normalizePluginRecord({ name, repo, category: cat, domain_label: DOMAIN_LABELS[cat] || "برمجيات", install_cmd: $("newInstallCmd").value.trim(), status: $("newStatus").value.trim() || "مضاف يدوياً", safety_note: $("newSafety").value.trim() || "أضيف يدوياً.", favorite: false });
   if (!entry) { toast("تعذر الحفظ"); return; }
   PLUGINS.unshift(entry);
@@ -644,7 +630,7 @@ function saveNewPlugin() {
   persistPlugins();
   updateLinkedSkillSelector();
   renderPlugins();
-  $("addModal").classList.remove("open");
+  const _am=$("addModal"); if(_am) _am.classList.remove("open");
   ["newName", "newRepo", "newInstallCmd", "newStatus", "newSafety"].forEach(id => $(id).value = "");
   toast("تمت الإضافة");
 }
@@ -693,7 +679,7 @@ async function sendToLocalAgent() {
 function renderProviders() {
   const grid = $("providerGrid");
   if (!grid) return;
-  const search = ($("providerSearch").value || "").trim().toLowerCase();
+  const search = ((($("providerSearch")||{}).value) || "").trim().toLowerCase();
   const typeFilter = providerTypeFilter;
 
   const entries = Object.entries(PROVIDERS).filter(([k, p]) => {
@@ -860,27 +846,6 @@ function renderWorkflows() {
 }
 
 function createNewWorkflow() {
-  // Simple beginner-friendly recipe
-  const wf = {
-    id: `wf_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-    name: "وصفة سهلة: جهّز برومت وافتح المنصة",
-    description: "تجهز البرومت من طلبك ثم تفتح المنصة لتلصقه بنفسك.",
-    nodes: [
-      { id: `n_${Date.now()}_1`, type: "generate_prompt", config: { prompt: "" }, label: "جهّز البرومت" },
-      { id: `n_${Date.now()}_2`, type: "send_to_provider", config: { provider: selectedProviderKey || "chatgpt" }, label: "افتح المنصة" },
-      { id: `n_${Date.now()}_3`, type: "notify", config: { message: "جاهز! الصق البرومت في المنصة." }, label: "تذكير" }
-    ],
-    createdAt: Date.now(),
-    updatedAt: Date.now()
-  };
-  WORKFLOWS.push(wf);
-  saveWorkflows();
-  renderWorkflows();
-  editWorkflow(wf.id);
-  toast("تم إنشاء وصفة جاهزة — عدّلها ثم احفظ");
-  return;
-  // legacy below
-
   const wf = {
     id: `wf_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
     name: "Workflow جديد",
@@ -900,10 +865,10 @@ function editWorkflow(id) {
   const wf = WORKFLOWS.find(w => w.id === id);
   if (!wf) return;
   currentEditingWorkflow = wf;
-  $("workflowTitle").textContent = `تحرير: ${wf.name}`;
-  $("workflowName").value = wf.name;
-  $("workflowDesc").value = wf.description || "";
-  $("workflowEditor").style.display = "block";
+  const _wt=$("workflowTitle"); if(_wt) _wt.textContent = `تحرير: ${wf.name}`;
+  const _wn=$("workflowName"); if(_wn) _wn.value = wf.name;
+  const _wd=$("workflowDesc"); if(_wd) _wd.value = wf.description || "";
+  const _we=$("workflowEditor"); if(_we) _we.style.display = "block";
   renderNodes();
 }
 
@@ -935,7 +900,7 @@ function renderNodes() {
 }
 
 function addNode() {
-  const type = $("nodeTypeSelect").value;
+  const type = (($("nodeTypeSelect")||{}).value) || "generate";
   if (!type || !currentEditingWorkflow) { toast("اختر نوع العقدة"); return; }
   const nt = NODE_TYPES[type];
   currentEditingWorkflow.nodes.push({
@@ -945,7 +910,7 @@ function addNode() {
     label: nt.label
   });
   renderNodes();
-  $("nodeTypeSelect").value = "";
+  const _nts=$("nodeTypeSelect"); if(_nts) _nts.value = "";
   toast("تمت إضافة العقدة");
 }
 
@@ -960,7 +925,7 @@ function configureNode(idx) {
   if (!node) return;
   const nt = NODE_TYPES[node.type];
   if (!nt) { toast("هذه العقدة لم تعد مدعومة؛ احذفها من سير العمل."); return; }
-  $("nodeModalTitle").textContent = `إعدادات: ${nt.label}`;
+  const _nmt=$("nodeModalTitle"); if(_nmt) _nmt.textContent = `إعدادات: ${nt.label}`;
 
   let formHTML = "";
   if (node.type === "trigger_daily") {
@@ -983,8 +948,8 @@ function configureNode(idx) {
 
   formHTML += `<div class="btn-row"><button class="success" onclick="saveNodeConfig(${idx})">💾 حفظ</button><button class="secondary" onclick="closeNodeModal()">إلغاء</button></div>`;
 
-  $("nodeModalBody").innerHTML = formHTML;
-  $("nodeModal").classList.add("open");
+  const _nmb=$("nodeModalBody"); if(_nmb) _nmb.innerHTML = formHTML;
+  const _nm=$("nodeModal"); if(_nm) _nm.classList.add("open");
 }
 
 function saveNodeConfig(idx) {
@@ -992,23 +957,23 @@ function saveNodeConfig(idx) {
   if (!node) return;
 
   if (node.type === "trigger_daily") {
-    node.config.time = $("nodeConfigTime").value;
+    node.config.time = (($("nodeConfigTime")||{}).value) || "";
   } else if (node.type === "generate_prompt") {
-    node.config.prompt = $("nodeConfigPrompt").value;
-    node.config.provider = $("nodeConfigProvider").value;
+    node.config.prompt = (($("nodeConfigPrompt")||{}).value) || "";
+    node.config.provider = (($("nodeConfigProvider")||{}).value) || "gemini";
   } else if (node.type === "fetch_github") {
-    node.config.query = $("nodeConfigQuery").value;
+    node.config.query = (($("nodeConfigQuery")||{}).value) || "";
     node.config.count = parseInt($("nodeConfigCount").value) || 10;
   } else if (node.type === "find_skill") {
-    node.config.prompt = $("nodeConfigPrompt").value;
+    node.config.prompt = (($("nodeConfigPrompt")||{}).value) || "";
     node.config.count = parseInt($("nodeConfigCount").value) || 3;
   } else if (node.type === "send_to_provider") {
-    node.config.provider = $("nodeConfigProvider").value;
+    node.config.provider = (($("nodeConfigProvider")||{}).value) || "gemini";
   } else if (node.type === "shoutrrr_notify") {
-    node.config.platform = $("nodeConfigPlatform").value;
-    node.config.message = $("nodeConfigMessage").value;
+    node.config.platform = (($("nodeConfigPlatform")||{}).value) || "";
+    node.config.message = (($("nodeConfigMessage")||{}).value) || "";
   } else if (node.type === "notify") {
-    node.config.message = $("nodeConfigMessage").value;
+    node.config.message = (($("nodeConfigMessage")||{}).value) || "";
   }
 
   renderNodes();
@@ -1017,7 +982,7 @@ function saveNodeConfig(idx) {
 }
 
 function closeNodeModal() {
-  $("nodeModal").classList.remove("open");
+  const _nm2=$("nodeModal"); if(_nm2) _nm2.classList.remove("open");
 }
 
 function saveCurrentWorkflow() {
@@ -1236,7 +1201,7 @@ async function autoCopy() {
   showProgress(10, "📋 جاري النسخ...");
   const built = buildFullPromptText();
   lastGeneratedPrompt = built.text;
-  $("promptOutput").textContent = built.text;
+  { const _po=$("promptOutput"); if(_po) _po.textContent = built.text; }
   const ok = await copyTextToClipboard(built.text);
   const notice = $("dispatchNotice");
   if (notice) notice.textContent = ok
@@ -1340,15 +1305,19 @@ function initHelperAccordion() {
 }
 
 function switchTab(tabId) {
-  if (!$(tabId)) return;
-  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  const panel = $(tabId);
+  if (!panel) { console.warn("switchTab: missing panel", tabId); return; }
+  document.querySelectorAll(".tab-panel").forEach(p => { p.classList.remove("active"); if (p.id === tabId) p.style.display = ""; });
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-  $(tabId).classList.add("active");
+  panel.classList.add("active");
+  panel.style.display = "";
   const activeBtn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
   if (activeBtn) activeBtn.classList.add("active");
-  if (tabId === "pluginsTab") renderPlugins();
-  if (tabId === "providersTab") renderProviders();
-  if (tabId === "automationTab") renderWorkflows();
+  try { localStorage.setItem('activeTab', tabId); } catch(e) {}
+  if (tabId === "dashboardTab") { try { loadDashboard().catch(()=>{}); } catch (e) { console.warn("loadDashboard failed:", e); } }
+  if (tabId === "pluginsTab") { try { renderPlugins(); } catch(e){ console.warn("renderPlugins failed", e); } }
+  if (tabId === "providersTab") { try { renderProviders(); } catch(e){ console.warn("renderProviders failed", e); } }
+  if (tabId === "automationTab") { try { renderWorkflows(); } catch(e){ console.warn("renderWorkflows failed", e); } }
 }
 
 /* ===== التهيئة ===== */
@@ -1360,7 +1329,7 @@ async function init() {
   try { localStorage.removeItem(STORAGE_KEYS.shoutrrr); } catch {}
 
   const ps = $("providerSelect");
-  ps.innerHTML = Object.entries(PROVIDERS).map(([k, v]) => `<option value="${escapeHtml(k)}">${escapeHtml(v.title)}</option>`).join("");
+  if (ps) ps.innerHTML = Object.entries(PROVIDERS).map(([k, v]) => `<option value="${escapeHtml(k)}">${escapeHtml(v.title)}</option>`).join("");
 
   try {
     const res = await fetch("./verified_plugins.json");
@@ -1377,60 +1346,78 @@ async function init() {
 
   try { const hist = JSON.parse(localStorage.getItem(STORAGE_KEYS.history) || "[]"); if (Array.isArray(hist)) PROMPT_HISTORY = hist.map(x => String(x || "").trim()).filter(Boolean); } catch { PROMPT_HISTORY = []; }
 
-  loadProjects();
-  loadWorkflows();
-  loadShoutrrrConfig();
+  try { loadProjects(); } catch(e) { console.warn("loadProjects", e); }
+  try { loadWorkflows(); } catch(e) { console.warn("loadWorkflows", e); WORKFLOWS = []; }
+  try { loadShoutrrrConfig(); } catch(e) {}
 
-  bindEvents();
-  updateLinkedSkillSelector();
-  renderHistory();
-  renderAttachments();
-  renderProjects();
-  renderPlugins();
-  renderProviders();
-  initHelperAccordion();
+  try { bindEvents(); } catch(e) { console.error("bindEvents failed", e); }
+  try { updateLinkedSkillSelector(); } catch(e) { console.warn(e); }
+  try { renderHistory(); } catch(e) { console.warn(e); }
+  try { renderAttachments(); } catch(e) { console.warn(e); }
+  try { renderProjects(); } catch(e) { console.warn(e); }
+  try { renderPlugins(); } catch(e) { console.error("renderPlugins failed", e); }
+  try { renderProviders(); } catch(e) { console.error("renderProviders failed", e); }
+  try { initHelperAccordion(); } catch(e) { console.warn(e); }
+  try { loadDashboard().catch((e) => console.warn("Dashboard load failed:", e)); } catch (e) { console.warn("Dashboard load failed:", e); }
+  try { renderWorkflows(); } catch(e) { console.error("renderWorkflows failed", e); }
 
+  try { runAutoPluginUpdate(false).catch((e)=>console.warn("plugin update failed", e)); } catch(e) {}
 
-  await runAutoPluginUpdate(false);
+  const defaultTab = $("chatTab") ? "chatTab" : ($("homeTab") ? "homeTab" : ($("dashboardTab") ? "dashboardTab" : ((document.querySelector(".tab-panel")||{}).id)));
+  try { switchTab(defaultTab); } catch (e) {
+    console.warn("switchTab failed", e);
+    const el = defaultTab ? $(defaultTab) : null;
+    if (el) { document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active")); el.classList.add("active"); el.style.display = ""; }
+  }
+  const defEl = defaultTab ? $(defaultTab) : null;
+  if (defEl) { document.querySelectorAll(".tab-panel").forEach(p => { p.classList.toggle("active", p.id === defaultTab); if (p.id === defaultTab) p.style.display = ""; }); }
+  const defBtn = document.querySelector('.tab-btn[data-tab="' + defaultTab + '"]');
+  if (defBtn) { document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active")); defBtn.classList.add("active"); }
+  window.__eltawferReady = true;
+  console.log("Eltawfer ready", { providers: Object.keys(PROVIDERS).length, plugins: (PLUGINS||[]).length, workflows: (WORKFLOWS||[]).length, defaultTab });
 }
 
 function on(id, ev, fn){ const el=$(id); if(el) el.addEventListener(ev, fn); }
 function bindEvents() {
-  on("themeToggle", "click", () => { const cur = document.documentElement.getAttribute("data-theme"); const next = cur === "light" ? "" : "light"; if (next) document.documentElement.setAttribute("data-theme", "light"); else document.documentElement.removeAttribute("data-theme"); try { localStorage.setItem(STORAGE_KEYS.theme, next || "dark"); } catch {} });
+  on("themeToggle","click", () => { const cur = document.documentElement.getAttribute("data-theme"); const next = cur === "light" ? "" : "light"; if (next) document.documentElement.setAttribute("data-theme", "light"); else document.documentElement.removeAttribute("data-theme"); try { localStorage.setItem(STORAGE_KEYS.theme, next || "dark"); } catch {} });
   document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
-  on("linkedSkillSelect", "change", () => { selectedSkillRepo = $("linkedSkillSelect").value; try { localStorage.setItem(STORAGE_KEYS.linkedSkill, selectedSkillRepo); } catch {} renderLinkedSkillMeta(); renderPlugins(); });
-  on("copySkillRunCmdBtn", "click", async () => { const skill = getLinkedSkill(); if (!skill) { toast("اختر مهارة"); return; } const cmd = buildSkillExecutionCommand(skill); const ok = await copyTextToClipboard(cmd); const box=$("localAgentLog"); if(box) box.textContent = (ok?"تم نسخ الأمر. الصقه في أداة الذكاء (ChatGPT/Claude/Gemini) لتثبيت/استخدام المهارة.":"تعذر النسخ.") + "\n\nالأمر:\n"+cmd; toast(ok ? "تم نسخ أمر المهارة" : "تعذر النسخ"); });
-  on("downloadInstallerBtn", "click", () => downloadSkillInstallerBat(getLinkedSkill()));
-  on("downloadInstallerBtn2", "click", () => downloadSkillInstallerBat(getLinkedSkill()));
-  document.querySelectorAll(".preset-chip").forEach(chip => chip.addEventListener("click", () => { const t=$("taskInput"); if(t){ t.value = chip.dataset.preset || ""; t.focus(); } toast("تم وضع مثال جاهز — عدّله ثم اضغط جهّز البرومت"); }));
-  on("taskInput", "keydown", (e) => { if (e.ctrlKey && e.key === "Enter") generateAndDispatchPrompt(); });
-  on("clearHistoryBtn", "click", () => { PROMPT_HISTORY = []; try { localStorage.removeItem(STORAGE_KEYS.history); } catch {} renderHistory(); toast("تم المسح"); });
-  on("saveProjectBtn", "click", saveCurrentAsProject);
-  on("newProjectBtn", "click", () => { if($("taskInput")) $("taskInput").value=""; if($("extraTextInput")) $("extraTextInput").value=""; if($("promptOutput")) $("promptOutput").textContent="سيظهر البرومت هنا بعد الضغط على «جهّز البرومت»..."; toast("جاهز لطلب جديد"); });
-  on("clearProjectsBtn", "click", () => { if(!PROJECTS.length){toast("لا توجد طلبات محفوظة");return;} if(!confirm("مسح كل الطلبات المحفوظة؟")) return; PROJECTS=[]; try{localStorage.removeItem(STORAGE_KEYS.projects);}catch{} renderProjects(); toast("تم المسح"); });
-  on("domainSelect", "change", async () => { updateLinkedSkillSelector(); renderPlugins(); });
-  on("searchPlugin", "input", renderPlugins);
-  on("sortPlugin", "change", renderPlugins);
-  on("favFilterBtn", "click", () => { onlyFavorites = !onlyFavorites; $("favFilterBtn").classList.toggle("active-filter", onlyFavorites); renderPlugins(); });
-  on("generateBtn", "click", generateAndDispatchPrompt);
-  on("copyPromptWithAttachBtn", "click", async () => {
+  on("linkedSkillSelect","change", () => { selectedSkillRepo = $("linkedSkillSelect").value; try { localStorage.setItem(STORAGE_KEYS.linkedSkill, selectedSkillRepo); } catch {} renderLinkedSkillMeta(); renderPlugins(); });
+  on("copySkillRunCmdBtn","click", async () => { const skill = getLinkedSkill(); if (!skill) { toast("اختر مهارة"); return; } const ok = await copyTextToClipboard(buildSkillExecutionCommand(skill)); toast(ok ? "تم النسخ" : "تعذر النسخ"); });
+  on("autoInstallSkillBtn","click", () => autoInstallSkill(getLinkedSkill()));
+  on("downloadInstallerBtn","click", () => downloadSkillInstallerBat(getLinkedSkill()));
+  on("downloadInstallerBtn2","click", () => downloadSkillInstallerBat(getLinkedSkill()));
+  document.querySelectorAll(".preset-chip").forEach(chip => chip.addEventListener("click", () => { $("taskInput").value = chip.dataset.preset || ""; $("taskInput").focus(); toast("تم التطبيق"); }));
+  on("taskInput","keydown", (e) => { if (e.ctrlKey && e.key === "Enter") generateAndDispatchPrompt(); });
+  on("imageAttachInput","change", (e) => { handleFilesAdded(e.target.files, true); e.target.value = ""; });
+  on("multiAttachInput","change", (e) => { handleFilesAdded(e.target.files, false); e.target.value = ""; });
+  on("clearAttachmentsBtn","click", clearAllAttachments);
+  on("clearHistoryBtn","click", () => { PROMPT_HISTORY = []; try { localStorage.removeItem(STORAGE_KEYS.history); } catch {} renderHistory(); toast("تم المسح"); });
+  const saveProjectBtn = $("saveProjectBtn"); if (saveProjectBtn) saveProjectBtn.addEventListener("click", saveCurrentAsProject);
+  const newProjectBtn = $("newProjectBtn"); if (newProjectBtn) newProjectBtn.addEventListener("click", () => { if($("taskInput")) $("taskInput").value=""; if($("extraTextInput")) $("extraTextInput").value=""; if($("promptOutput")) $("promptOutput").textContent=""; clearAllAttachments(); toast("تم تجهيز مساحة مشروع جديدة (لم يتم الحذف من المحفوظات)"); });
+  const clearProjectsBtn = $("clearProjectsBtn"); if (clearProjectsBtn) clearProjectsBtn.addEventListener("click", () => { if(!PROJECTS.length){toast("لا توجد مشاريع لمسحها");return;} if(!confirm("هل تريد مسح جميع المشاريع المحفوظة محلياً؟")) return; PROJECTS=[]; try{localStorage.removeItem(STORAGE_KEYS.projects);}catch{} renderProjects(); toast("تم مسح المشاريع المحفوظة"); });
+  on("domainSelect","change", async () => { updateLinkedSkillSelector(); renderPlugins(); await runAutoPluginUpdate(false); });
+  on("searchPlugin","input", renderPlugins);
+  on("sortPlugin","change", renderPlugins);
+  on("favFilterBtn","click", () => { onlyFavorites = !onlyFavorites; $("favFilterBtn").classList.toggle("active-filter", onlyFavorites); renderPlugins(); });
+  on("generateBtn","click", generateAndDispatchPrompt);
+  on("copyPromptWithAttachBtn","click", async () => {
     const task = ($("taskInput")?.value || "").trim();
     const extra = ($("extraTextInput")?.value || "").trim();
-    if (!task && !extra && !($("promptOutput")?.textContent || "").trim()) { toast("اكتب طلبك أولاً ثم اضغط جهّز البرومت"); $("taskInput")?.focus(); return; }
+    if (!task && !extra && !ATTACHMENTS.length && !($("promptOutput")?.textContent || "").trim()) { toast("لا يوجد برومت لنسخه بعد"); $("taskInput")?.focus(); return; }
     const built = buildFullPromptText();
     lastGeneratedPrompt = built.text;
     $("promptOutput").textContent = built.text;
     const ok = await copyTextToClipboard(built.text);
     const notice = $("dispatchNotice");
     if (notice) notice.textContent = ok
-      ? "تم النسخ ✅ الآن افتح المنصة والصق البرومت (Ctrl+V)."
-      : "تعذر النسخ تلقائياً — انسخ البرومت يدوياً من الصندوق.";
-    toast(ok ? "تم نسخ البرومت" : "انسخ البرومت يدوياً");
+      ? `📋 تم نسخ البرومت. افتح ${built.provider.title} ثم الصقه هناك (لا يوجد إرسال تلقائي).`
+      : `⚠️ تعذر النسخ تلقائياً. انسخ البرومت يدوياً من صندوق المخرجات ثم افتح ${built.provider.title}.`;
+    toast(ok ? "تم نسخ البرومت" : "تعذر النسخ تلقائياً");
   });
-  on("openTabBtn", "click", async () => {
+  on("openTabBtn","click", async () => {
     const task = ($("taskInput")?.value || "").trim();
     const extra = ($("extraTextInput")?.value || "").trim();
-    if (!task && !extra) { toast("اكتب طلبك أولاً"); $("taskInput")?.focus(); return; }
+    if (!task && !extra && !ATTACHMENTS.length) { toast("اكتب المهمة أولاً قبل فتح المنصة"); $("taskInput")?.focus(); return; }
     const built = buildFullPromptText();
     lastGeneratedPrompt = built.text;
     $("promptOutput").textContent = built.text;
@@ -1438,16 +1425,27 @@ function bindEvents() {
     window.open(built.provider.url, "_blank", "noopener,noreferrer");
     const notice = $("dispatchNotice");
     if (notice) notice.textContent = copied
-      ? "تم فتح المنصة ونسخ البرومت ✅ الصقه هناك (Ctrl+V)."
-      : "تم فتح المنصة. انسخ البرومت من الصندوق ثم الصقه.";
-    toast(copied ? "تم فتح المنصة ونسخ البرومت" : "تم فتح المنصة");
+      ? `🌐 تم فتح ${built.provider.title} ونسخ البرومت. الصق البرومت داخل المنصة يدوياً ثم أرفق الملفات إن وجدت.`
+      : `🌐 تم فتح ${built.provider.title} لكن تعذر نسخ البرومت تلقائياً. انسخه يدوياً من صندوق المخرجات.`;
+    toast(copied ? `تم فتح ${built.provider.title} ونسخ البرومت` : `تم فتح ${built.provider.title} (انسخ البرومت يدوياً)`);
   });
-  on("refreshPluginsBtn", "click", () => runAutoPluginUpdate(true));
-  on("refreshPluginsBtn2", "click", () => runAutoPluginUpdate(true));
-  on("findSkillBtn", "click", findSkillFromGitHub);
+  on("refreshPluginsBtn","click", () => runAutoPluginUpdate(true));
+  on("refreshPluginsBtn2","click", () => runAutoPluginUpdate(true));
+  on("openAddModalBtn","click", () => $("addModal").classList.add("open"));
+  on("closeModalBtn","click", () => $("addModal").classList.remove("open"));
+  on("cancelNewPluginBtn","click", () => $("addModal").classList.remove("open"));
+  on("addModal","click", (e) => { if (e.target === $("addModal")) $("addModal").classList.remove("open"); });
+  on("saveNewPluginBtn","click", saveNewPlugin);
+  on("exportPluginsBtn","click", exportPlugins);
+  on("importPluginsInput","change", importPlugins);
+  on("resetDefaultsBtn","click", () => { PLUGINS = DEFAULT_PLUGINS.map(normalizePluginRecord).filter(Boolean); persistPlugins(); updateLinkedSkillSelector(); renderPlugins(); toast("تمت الاستعادة"); });
+  on("sendLocalAgentBtn","click", sendToLocalAgent);
+
+  // 🆕 Find Skill
+  on("findSkillBtn","click", findSkillFromGitHub);
 
   // فلتر المنصات
-  on("providerSearch", "input", renderProviders);
+  on("providerSearch","input", renderProviders);
   document.querySelectorAll("#providerTypeTabs .ptype-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       providerTypeFilter = btn.dataset.ptype;
@@ -1457,31 +1455,43 @@ function bindEvents() {
     });
   });
 
-  // Workflows (الوصفات السهلة)
-  on("createWorkflowBtn", "click", createNewWorkflow);
-  on("importWorkflowBtn", "click", () => $("importWorkflowInput") && $("importWorkflowInput").click());
-  on("importWorkflowInput", "change", importWorkflows);
-  on("exportWorkflowsBtn", "click", exportWorkflows);
-  on("addNodeBtn", "click", addNode);
-  on("saveWorkflowBtn", "click", saveCurrentWorkflow);
-  on("runWorkflowBtn", "click", () => { if (currentEditingWorkflow) runWorkflowById(currentEditingWorkflow.id); });
-  on("closeEditorBtn", "click", () => { const e=$("workflowEditor"); if(e) e.style.display = "none"; currentEditingWorkflow = null; });
-  on("closeNodeModalBtn", "click", closeNodeModal);
-  on("nodeModal", "click", (e) => { if (e.target === $("nodeModal")) closeNodeModal(); });
 
-  // توافق العناصر المخفية (لا تظهر)
-  on("autoGenerateBtn", "click", autoGenerate);
-  on("autoCopyBtn", "click", autoCopy);
-  on("autoOpenBtn", "click", autoOpen);
-  on("autoFindSkillBtn", "click", autoFindSkill);
-  on("autoRunWorkflowBtn", "click", autoRunWorkflow);
-  on("autoTestAgentBtn", "click", autoTestAgent);
-  on("autoClearAllBtn", "click", autoClearAll);
-  on("sendLocalAgentBtn", "click", sendToLocalAgent);
-  on("routeTaskBtn", "click", () => {});
-  on("clearRouterBtn", "click", () => {});
+  // أحداث الأتمتة
+  on("createWorkflowBtn","click", createNewWorkflow);
+  on("importWorkflowBtn","click", () => $("importWorkflowInput").click());
+  on("importWorkflowInput","change", importWorkflows);
+  on("exportWorkflowsBtn","click", exportWorkflows);
+  on("addNodeBtn","click", addNode);
+  on("saveWorkflowBtn","click", saveCurrentWorkflow);
+  on("runWorkflowBtn","click", () => { if (currentEditingWorkflow) runWorkflowById(currentEditingWorkflow.id); });
+  on("closeEditorBtn","click", () => { const _we2=$("workflowEditor"); if(_we2) _we2.style.display = "none"; currentEditingWorkflow = null; });
+  on("closeNodeModalBtn","click", closeNodeModal);
+  on("nodeModal","click", (e) => { if (e.target === $("nodeModal")) closeNodeModal(); });
 
-  // اختصار بسيط
+  // 🆕 Shoutrrr
+  on("saveShoutrrrBtn","click", saveShoutrrrConfig);
+  on("testShoutrrrBtn","click", testShoutrrr);
+
+  // 🆕 أزرار الأتمتة السريعة
+  on("autoGenerateBtn","click", autoGenerate);
+  on("autoCopyBtn","click", autoCopy);
+  on("autoOpenBtn","click", autoOpen);
+  on("autoFindSkillBtn","click", autoFindSkill);
+  const moreBtn = $("autoMoreBtn");
+  const moreBox = $("automationMore");
+  if (moreBtn && moreBox) {
+    moreBtn.addEventListener("click", () => {
+      const expanded = moreBtn.getAttribute("aria-expanded") === "true";
+      moreBtn.setAttribute("aria-expanded", String(!expanded));
+      moreBox.hidden = expanded;
+      moreBtn.textContent = expanded ? "⋯ المزيد" : "إخفاء الأدوات";
+    });
+  }
+  on("autoRunWorkflowBtn","click", autoRunWorkflow);
+  on("autoTestAgentBtn","click", autoTestAgent);
+  on("autoClearAllBtn","click", autoClearAll);
+
+  // 🆕 اختصارات لوحة المفاتيح
   document.addEventListener("keydown", (e) => {
     if (e.ctrlKey && e.shiftKey) {
       switch (e.key) {
@@ -1489,6 +1499,9 @@ function bindEvents() {
         case "2": e.preventDefault(); autoCopy(); break;
         case "3": e.preventDefault(); autoOpen(); break;
         case "4": e.preventDefault(); autoFindSkill(); break;
+        case "5": e.preventDefault(); autoRunWorkflow(); break;
+        case "6": e.preventDefault(); autoTestAgent(); break;
+        case "7": e.preventDefault(); autoClearAll(); break;
       }
     }
   });
