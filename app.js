@@ -1428,10 +1428,67 @@ function loadCustomProviders(){ try { const raw = localStorage.getItem(STORAGE_K
 function saveCustomProviders(obj){ try { localStorage.setItem(STORAGE_KEYS.customProviders, JSON.stringify(obj||{})); } catch {} }
 function mergeProviders(extra){ let added=0; for (const [k,v] of Object.entries(extra||{})) { if(!v||!v.url) continue; const key = String(k).toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,40) || ('p_'+Math.random().toString(36).slice(2,8)); if (PROVIDERS[key]) continue; const exists = Object.values(PROVIDERS).some(p => ((p.url||'').replace(/\/$/,'')) === String(v.url).replace(/\/$/,'')); if (exists) continue; PROVIDERS[key] = { title: v.title||key, url: v.url, type: v.type||'text', icon: v.icon||'🤖' }; added++; } return added; }
 function resetProvidersToDefault(){ if(!confirm('استعادة قائمة المنصات الافتراضية؟ سيتم حذف المنصات المضافة محلياً.')) return; try{localStorage.removeItem(STORAGE_KEYS.customProviders);}catch{} location.reload(); }
-async function autoDiscoverProviders(){ const status=$("providerDiscoverStatus"); if(status) status.textContent='جارٍ البحث عن منصات جديدة...'; const custom=loadCustomProviders(); let added=0; try { const res=await fetch('./providers_catalog.json',{cache:'no-store'}); if(res.ok){ const data=await res.json(); const list=(data&&data.providers)||{}; for(const [k,v] of Object.entries(list)){ if(!custom[k]) custom[k]=v; } added += mergeProviders(list); } } catch(e){ console.warn('catalog load failed', e); }
-  try { const q=encodeURIComponent('awesome ai tools directory'); const resp=await fetch('https://api.github.com/search/repositories?q='+q+'&sort=stars&per_page=5'); if(resp.ok){ const data=await resp.json(); const items=Array.isArray(data.items)?data.items:[]; for(const r of items){ const key='gh_'+String(r.id||r.name||Math.random()).toLowerCase(); const v={title:'GitHub: '+(r.full_name||r.name), url:r.html_url, type:'text', icon:'🐙'}; if(!custom[key] && !Object.values(PROVIDERS).some(p=>p.url===v.url)) { custom[key]=v; added += mergeProviders({[key]:v}); } } } } catch(e){ console.warn('github provider discover failed', e); }
-  saveCustomProviders(custom); try{ renderProviders(); }catch(e){} const ps=$("providerSelect"); if(ps){ const cur=selectedProviderKey; ps.innerHTML = Object.entries(PROVIDERS).map(([k,v])=>'<option value="'+escapeHtml(k)+'">'+escapeHtml(v.title)+'</option>').join(''); ps.value = PROVIDERS[cur]?cur:selectedProviderKey; }
-  if(status) status.textContent = added ? ('✅ تمت إضافة '+added+' منصة/مصدر جديد.') : 'لا توجد منصات جديدة لإضافتها الآن (أو مضافة مسبقاً).'; toast(added?('تمت إضافة '+added+' منصة'):'لا توجد إضافات جديدة'); }
+async function autoDiscoverProviders(){
+  const status=$("providerDiscoverStatus");
+  if(status) status.textContent='جارٍ البحث عن منصات جديدة وإضافتها...';
+  const btn = $("autoDiscoverProvidersBtn"); if(btn) { btn.disabled=true; btn.textContent='... جاري البحث'; }
+  try {
+    const custom=loadCustomProviders();
+    let added=0;
+    // Built-in fallback catalog (works even when opened as file://)
+    const builtinCatalog = {
+      poe:{title:"Poe (Quora)",url:"https://poe.com/",type:"text",icon:"💬"},
+      you:{title:"You.com AI",url:"https://you.com/",type:"text",icon:"🔎"},
+      phind:{title:"Phind",url:"https://www.phind.com/",type:"text",icon:"🧑‍💻"},
+      blackbox:{title:"Blackbox AI",url:"https://www.blackbox.ai/",type:"text",icon:"⬛"},
+      v0:{title:"v0 by Vercel",url:"https://v0.dev/",type:"text",icon:"▲"},
+      bolt:{title:"Bolt.new",url:"https://bolt.new/",type:"text",icon:"⚡"},
+      lovable:{title:"Lovable",url:"https://lovable.dev/",type:"text",icon:"💜"},
+      replit:{title:"Replit AI",url:"https://replit.com/ai",type:"text",icon:"🧩"},
+      cursor:{title:"Cursor",url:"https://www.cursor.com/",type:"text",icon:"🖱️"},
+      windsurf:{title:"Windsurf",url:"https://windsurf.com/",type:"text",icon:"🌊"},
+      gamma:{title:"Gamma",url:"https://gamma.app/",type:"text",icon:"📊"},
+      canva:{title:"Canva AI",url:"https://www.canva.com/ai/",type:"image",icon:"🎨"},
+      notionai:{title:"Notion AI",url:"https://www.notion.so/product/ai",type:"text",icon:"📝"},
+      jasper:{title:"Jasper",url:"https://www.jasper.ai/",type:"text",icon:"✍️"},
+      writesonic:{title:"Writesonic",url:"https://writesonic.com/",type:"text",icon:"📝"},
+      copyai:{title:"Copy.ai",url:"https://www.copy.ai/",type:"text",icon:"📄"},
+      character:{title:"Character.AI",url:"https://character.ai/",type:"text",icon:"🎭"},
+      pi:{title:"Pi AI",url:"https://pi.ai/",type:"text",icon:"🥧"},
+      cohere:{title:"Cohere",url:"https://coral.cohere.com/",type:"text",icon:"🧠"},
+      groq:{title:"Groq",url:"https://groq.com/",type:"text",icon:"🚀"},
+      ollama:{title:"Ollama",url:"https://ollama.com/",type:"text",icon:"🦙"},
+      lmstudio:{title:"LM Studio",url:"https://lmstudio.ai/",type:"text",icon:"🖥️"},
+      jan:{title:"Jan AI",url:"https://jan.ai/",type:"text",icon:"🪟"},
+      perplexitylabs:{title:"Perplexity Labs",url:"https://labs.perplexity.ai/",type:"text",icon:"🧪"},
+      sora:{title:"Sora (OpenAI)",url:"https://sora.com/",type:"video",icon:"🎬"},
+      capcut:{title:"CapCut AI",url:"https://www.capcut.com/",type:"video",icon:"✂️"},
+      descript:{title:"Descript",url:"https://www.descript.com/",type:"audio",icon:"🎙️"},
+      speechify:{title:"Speechify",url:"https://speechify.com/",type:"audio",icon:"🔊"},
+      spline:{title:"Spline AI",url:"https://spline.design/ai",type:"3d",icon:"🧊"},
+      masterpiece:{title:"Masterpiece X",url:"https://www.masterpiecex.com/",type:"3d",icon:"🎮"}
+    };
+    for(const [k,v] of Object.entries(builtinCatalog)){ if(!custom[k]) custom[k]=v; }
+    added += mergeProviders(builtinCatalog);
+    // optional local catalog file (when served over http)
+    try { const res=await fetch('./providers_catalog.json',{cache:'no-store'}); if(res.ok){ const data=await res.json(); const list=(data&&data.providers)||{}; for(const [k,v] of Object.entries(list)){ if(!custom[k]) custom[k]=v; } added += mergeProviders(list); } } catch(e){ console.warn('catalog load failed', e); }
+    // optional GitHub discovery (best effort, may fail due to rate limit/CORS)
+    try { const q=encodeURIComponent('awesome ai tools directory'); const resp=await fetch('https://api.github.com/search/repositories?q='+q+'&sort=stars&per_page=5'); if(resp.ok){ const data=await resp.json(); const items=Array.isArray(data.items)?data.items:[]; for(const r of items){ const key='gh_'+String(r.id||r.name||Math.random()).toLowerCase(); const v={title:'GitHub: '+(r.full_name||r.name), url:r.html_url, type:'text', icon:'🐙'}; if(!custom[key] && !Object.values(PROVIDERS).some(p=>p.url===v.url)) { custom[key]=v; added += mergeProviders({[key]:v}); } } } } catch(e){ console.warn('github provider discover failed', e); }
+    saveCustomProviders(custom);
+    try{ renderProviders(); }catch(e){ console.error('renderProviders after discover', e); }
+    const ps=$("providerSelect"); if(ps){ const cur=selectedProviderKey; ps.innerHTML = Object.entries(PROVIDERS).map(([k,v])=>'<option value="'+escapeHtml(k)+'">'+escapeHtml(v.title)+'</option>').join(''); ps.value = PROVIDERS[cur]?cur:selectedProviderKey; }
+    const msg = added ? ('✅ تمت إضافة '+added+' منصة جديدة إلى القائمة.') : 'لا توجد منصات جديدة لإضافتها الآن (المنصات موجودة بالفعل).';
+    if(status) status.textContent = msg;
+    toast(added?('تمت إضافة '+added+' منصة'):'كل المنصات مضافة بالفعل');
+  } catch(e) {
+    console.error('autoDiscoverProviders failed', e);
+    const msg = '❌ تعذر الإكمال: ' + (e && e.message ? e.message : e);
+    const status=$("providerDiscoverStatus"); if(status) status.textContent = msg;
+    toast('حدث خطأ أثناء البحث');
+  } finally {
+    const btn2 = $("autoDiscoverProvidersBtn"); if(btn2) { btn2.disabled=false; btn2.textContent='🔎 بحث تلقائي وإضافة منصات'; }
+  }
+}
 
 /* ===== Skill install wizard ===== */
 let currentInstallSkill = null;
