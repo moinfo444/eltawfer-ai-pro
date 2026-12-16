@@ -1,5 +1,5 @@
 /* ===== بيانات المنصات (56+) ===== */
-const PROVIDERS = {
+let PROVIDERS = {
   gemini:     { title: "Google Gemini (جمناي)", url: "https://gemini.google.com/app", type: "text", icon: "🟢" },
   claude:     { title: "Anthropic Claude (كلود)", url: "https://claude.ai/new", type: "text", icon: "🟣" },
   chatgpt:    { title: "ChatGPT / OpenAI", url: "https://chatgpt.com/", type: "text", icon: "🟩" },
@@ -131,7 +131,9 @@ const STORAGE_KEYS = {
   selectedProvider: "eltawfer_selected_provider_v1",
   workflows: "eltawfer_workflows_v1",
   shoutrrr: "eltawfer_shoutrrr_config_v1",
-  projects: "eltawfer_projects_v1"
+  projects: "eltawfer_projects_v1",
+  customProviders: "eltawfer_custom_providers_v1",
+  aiEngine: "eltawfer_ai_engine_v1"
 };
 
 let PLUGINS = [];
@@ -447,14 +449,8 @@ function downloadSkillInstallerBat(skill) {
 async function autoInstallSkill(skill) {
   const target = skill || getLinkedSkill();
   if (!target) { toast("اختر مهارة أولاً"); return; }
-  const command = buildSkillExecutionCommand(target);
-  const prompt = `مراجعة تثبيت المهارة: ${target.name}\\nالأمر المقترح: ${target.install_cmd}\\n\\nراجع المصدر والأمر قبل التنفيذ.`;
-  if ($("localAgentPrompt")) $("localAgentPrompt").value = prompt;
-  if ($("localAgentLog")) $("localAgentLog").textContent = `لم يتم تنفيذ أي أمر تلقائياً.\\nالأمر المقترح للمراجعة اليدوية:\\n${command}`;
-  await copyTextToClipboard(command);
-  toast("تم نسخ الأمر للمراجعة؛ لم يتم تنفيذه");
+  openSkillInstallWizard(target.repo);
 }
-
 
 function loadProjects() {
   try {
@@ -606,11 +602,11 @@ function renderPlugins() {
   if (!filtered.length) { grid.innerHTML = '<div class="muted-sm">لا توجد عناصر.</div>'; return; }
   grid.innerHTML = filtered.map(item => {
     const isLinked = item.repo === selectedSkillRepo;
-    return `<div class="plugin-card ${isLinked ? "linked-active" : ""}"> <div> <div class="card-top-row"> <div> <span class="tag">${escapeHtml(item.domain_label)}</span> <span class="tag safe">${escapeHtml(item.status)}</span> </div> <button type="button" class="fav-btn ${item.favorite ? "active" : ""}" data-fav="${escapeHtml(item.repo)}">★</button> </div> <h3 style="margin:10px 0 6px;">${escapeHtml(item.name)}</h3> <p style="margin:0 0 8px; font-size:12.5px; opacity:.85;">${escapeHtml(item.safety_note)}</p> <div class="card-cmd-preview">${escapeHtml(item.install_cmd)}</div> </div> <div class="card-actions-bar"> <button type="button" class="success mini-action-btn" data-bind-repo="${escapeHtml(item.repo)}">${isLinked ? "✓ مربوطة" : "🔗 ربط"}</button> <button type="button" class="warn mini-action-btn" data-auto-install="${escapeHtml(item.repo)}">🚀 تثبيت</button> </div> <div class="card-footer"> <a href="${escapeHtml(item.repo)}" target="_blank">فتح ↗</a> <button type="button" class="del-btn" data-del="${escapeHtml(item.repo)}">حذف</button> </div> </div>`;
+    return `<div class="plugin-card ${isLinked ? "linked-active" : ""}"> <div> <div class="card-top-row"> <div> <span class="tag">${escapeHtml(item.domain_label)}</span> <span class="tag safe">${escapeHtml(item.status)}</span> </div> <button type="button" class="fav-btn ${item.favorite ? "active" : ""}" data-fav="${escapeHtml(item.repo)}">★</button> </div> <h3 style="margin:10px 0 6px;">${escapeHtml(item.name)}</h3> <p style="margin:0 0 8px; font-size:12.5px; opacity:.85;">${escapeHtml(item.safety_note)}</p> <div class="card-cmd-preview">${escapeHtml(item.install_cmd)}</div> </div> <div class="card-actions-bar"> <button type="button" class="success mini-action-btn" data-bind-repo="${escapeHtml(item.repo)}">${isLinked ? "✓ مربوطة" : "🔗 ربط"}</button> <button type="button" class="warn mini-action-btn" data-auto-install="${escapeHtml(item.repo)}">📥 تثبيت/استخدام</button> </div> <div class="card-footer"> <a href="${escapeHtml(item.repo)}" target="_blank">فتح ↗</a> <button type="button" class="del-btn" data-del="${escapeHtml(item.repo)}">حذف</button> </div> </div>`;
   }).join("");
 
   grid.querySelectorAll("[data-bind-repo]").forEach(btn => btn.addEventListener("click", () => bindSkillByRepo(btn.dataset.bindRepo, true)));
-  grid.querySelectorAll("[data-auto-install]").forEach(btn => btn.addEventListener("click", () => { const t = PLUGINS.find(p => p.repo === btn.dataset.autoInstall); if (t) { bindSkillByRepo(t.repo, false); autoInstallSkill(t); } }));
+  grid.querySelectorAll("[data-auto-install]").forEach(btn => btn.addEventListener("click", () => { const t = PLUGINS.find(p => p.repo === btn.dataset.autoInstall); if (t) { bindSkillByRepo(t.repo, false); openSkillInstallWizard(t.repo); } }));
   grid.querySelectorAll(".fav-btn").forEach(btn => btn.addEventListener("click", () => { const t = PLUGINS.find(p => p.repo === btn.dataset.fav); if (t) { t.favorite = !t.favorite; persistPlugins(); renderPlugins(); } }));
   grid.querySelectorAll(".del-btn").forEach(btn => btn.addEventListener("click", () => { PLUGINS = PLUGINS.filter(p => p.repo !== btn.dataset.del); if (selectedSkillRepo === btn.dataset.del) selectedSkillRepo = ""; persistPlugins(); updateLinkedSkillSelector(); renderPlugins(); toast("تم الحذف"); }));
 }
@@ -1328,6 +1324,7 @@ async function init() {
   // إزالة بيانات Shoutrrr القديمة التي كانت تحفظ محلياً.
   try { localStorage.removeItem(STORAGE_KEYS.shoutrrr); } catch {}
 
+  try { const custom = loadCustomProviders(); mergeProviders(custom); } catch(e) { console.warn('custom providers load failed', e); }
   const ps = $("providerSelect");
   if (ps) ps.innerHTML = Object.entries(PROVIDERS).map(([k, v]) => `<option value="${escapeHtml(k)}">${escapeHtml(v.title)}</option>`).join("");
 
@@ -1349,6 +1346,7 @@ async function init() {
   try { loadProjects(); } catch(e) { console.warn("loadProjects", e); }
   try { loadWorkflows(); } catch(e) { console.warn("loadWorkflows", e); WORKFLOWS = []; }
   try { loadShoutrrrConfig(); } catch(e) {}
+  try { loadAiEngineConfig(); } catch(e) { console.warn('loadAiEngineConfig', e); }
 
   try { bindEvents(); } catch(e) { console.error("bindEvents failed", e); }
   try { updateLinkedSkillSelector(); } catch(e) { console.warn(e); }
@@ -1378,15 +1376,92 @@ async function init() {
 }
 
 function on(id, ev, fn){ const el=$(id); if(el) el.addEventListener(ev, fn); }
+
+/* ===== AI Engine (WebLLM / External OpenAI-compatible) ===== */
+let AI_ENGINE = { mode: "none", webllmModel: "Llama-3.2-1B-Instruct-q4f16_1-MLC", baseUrl: "", model: "", apiKey: "" };
+let webllmEngine = null; let webllmEngineModel = "";
+function loadAiEngineConfig() {
+  try { const raw = localStorage.getItem(STORAGE_KEYS.aiEngine); if (raw) AI_ENGINE = { ...AI_ENGINE, ...JSON.parse(raw) }; } catch {}
+  const mode = $("aiEngineMode"); if (mode) mode.value = AI_ENGINE.mode || "none";
+  const wm = $("webllmModel"); if (wm) wm.value = AI_ENGINE.webllmModel || wm.value;
+  const base = $("externalApiBase"); if (base) base.value = AI_ENGINE.baseUrl || "";
+  const model = $("externalApiModel"); if (model) model.value = AI_ENGINE.model || "";
+  const key = $("externalApiKey"); if (key) key.value = AI_ENGINE.apiKey || "";
+}
+function saveAiEngineConfig(showToast=true) {
+  AI_ENGINE = { mode: ((($("aiEngineMode")||{}).value) || "none"), webllmModel: ((($("webllmModel")||{}).value) || "Llama-3.2-1B-Instruct-q4f16_1-MLC"), baseUrl: (((($("externalApiBase")||{}).value)||"").trim().replace(/\/$/, "")), model: (((($("externalApiModel")||{}).value)||"").trim()), apiKey: (((($("externalApiKey")||{}).value)||"").trim()) };
+  try { localStorage.setItem(STORAGE_KEYS.aiEngine, JSON.stringify(AI_ENGINE)); } catch {}
+  if (showToast) toast("تم حفظ إعدادات المحرك");
+  setAiEngineStatus("تم الحفظ. الوضع: " + (AI_ENGINE.mode === "none" ? "نسخ/لصق" : AI_ENGINE.mode));
+}
+function setAiEngineStatus(msg){ const el=$("aiEngineStatus"); if(el) el.textContent = msg; }
+async function ensureWebLLM() {
+  if (webllmEngine && webllmEngineModel === AI_ENGINE.webllmModel) return webllmEngine;
+  setAiEngineStatus("جاري تحميل WebLLM... أول مرة قد يأخذ وقتاً.");
+  const mod = await import("https://esm.run/@mlc-ai/web-llm");
+  const engine = await mod.CreateMLCEngine(AI_ENGINE.webllmModel, { initProgressCallback: (p) => { try { setAiEngineStatus("تحميل الموديل: " + (p.text || (Math.round((p.progress||0)*100)+"%"))); } catch {} } });
+  webllmEngine = engine; webllmEngineModel = AI_ENGINE.webllmModel; return engine;
+}
+async function runAiEngine(prompt) {
+  const mode = AI_ENGINE.mode || ((($("aiEngineMode")||{}).value) || "none");
+  if (mode === "none") throw new Error("المحرك غير مفعّل. اختر WebLLM أو مزود خارجي.");
+  if (mode === "webllm") {
+    const engine = await ensureWebLLM();
+    const res = await engine.chat.completions.create({ messages: [{ role: "system", content: "أنت مساعد عربي. حسّن البرومت واجعله واضحاً ومباشراً وقابل للنسخ. أعد البرومت فقط." }, { role: "user", content: prompt }], temperature: 0.4, max_tokens: 900 });
+    return (((res||{}).choices||[])[0]?.message?.content || "").trim();
+  }
+  const baseUrl = AI_ENGINE.baseUrl || (((($("externalApiBase")||{}).value)||"").trim().replace(/\/$/, ""));
+  const model = AI_ENGINE.model || (((($("externalApiModel")||{}).value)||"").trim());
+  const apiKey = AI_ENGINE.apiKey || (((($("externalApiKey")||{}).value)||"").trim());
+  if (!baseUrl || !model) throw new Error("أدخل Base URL واسم الموديل.");
+  const headers = { "Content-Type": "application/json" }; if (apiKey) headers["Authorization"] = "Bearer " + apiKey;
+  const resp = await fetch(baseUrl + "/chat/completions", { method: "POST", headers, body: JSON.stringify({ model, messages: [{ role: "system", content: "أنت مساعد عربي. حسّن البرومت واجعله واضحاً ومباشراً وقابل للنسخ. أعد البرومت فقط." }, { role: "user", content: prompt }], temperature: 0.4 }) });
+  const data = await resp.json().catch(()=> ({}));
+  if (!resp.ok) throw new Error((data?.error?.message || data?.message) || ("HTTP " + resp.status));
+  return String(data?.choices?.[0]?.message?.content || data?.choices?.[0]?.text || "").trim();
+}
+async function testAiEngine(){ try { saveAiEngineConfig(false); setAiEngineStatus("جاري اختبار المحرك..."); const out = await runAiEngine("اكتب جملة عربية قصيرة تقول: المحرك يعمل بنجاح."); setAiEngineStatus("✅ يعمل.\n\n"+out); toast("المحرك يعمل"); } catch(e){ console.error(e); setAiEngineStatus("❌ فشل الاختبار: "+(e?.message||e)); toast("فشل اختبار المحرك"); } }
+async function improvePromptWithAi(){ const current = ((($("promptOutput")||{}).textContent)||"").trim(); const task = ((($("taskInput")||{}).value)||"").trim(); const base = current && !current.includes("سيظهر البرومت") ? current : (buildFullPromptText().text || task); if (!base || base.includes("[اكتب طلبك هنا]")) { toast("اكتب طلبك أولاً"); return; } try { saveAiEngineConfig(false); setAiEngineStatus("جاري تحسين البرومت..."); const improved = await runAiEngine("حسّن هذا البرومت للمبتدئ واجعله أوضح وأقصر بدون فقدان المطلوب:\n\n"+base); if(!improved) throw new Error("لم يرجع نص"); const out=$("promptOutput"); if(out) out.textContent=improved; lastGeneratedPrompt=improved; setAiEngineStatus("✅ تم تحسين البرومت."); toast("تم تحسين البرومت"); } catch(e){ console.error(e); setAiEngineStatus("❌ تعذر التحسين: "+(e?.message||e)+"\n\nWebLLM يحتاج متصفح حديث واتصال أول مرة. المزود الخارجي يحتاج Base URL صحيح."); toast("تعذر تحسين البرومت"); } }
+
+/* ===== Provider auto-discovery ===== */
+function loadCustomProviders(){ try { const raw = localStorage.getItem(STORAGE_KEYS.customProviders); const obj = raw?JSON.parse(raw):{}; if(obj && typeof obj==='object') return obj; } catch {} return {}; }
+function saveCustomProviders(obj){ try { localStorage.setItem(STORAGE_KEYS.customProviders, JSON.stringify(obj||{})); } catch {} }
+function mergeProviders(extra){ let added=0; for (const [k,v] of Object.entries(extra||{})) { if(!v||!v.url) continue; const key = String(k).toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,40) || ('p_'+Math.random().toString(36).slice(2,8)); if (PROVIDERS[key]) continue; const exists = Object.values(PROVIDERS).some(p => ((p.url||'').replace(/\/$/,'')) === String(v.url).replace(/\/$/,'')); if (exists) continue; PROVIDERS[key] = { title: v.title||key, url: v.url, type: v.type||'text', icon: v.icon||'🤖' }; added++; } return added; }
+function resetProvidersToDefault(){ if(!confirm('استعادة قائمة المنصات الافتراضية؟ سيتم حذف المنصات المضافة محلياً.')) return; try{localStorage.removeItem(STORAGE_KEYS.customProviders);}catch{} location.reload(); }
+async function autoDiscoverProviders(){ const status=$("providerDiscoverStatus"); if(status) status.textContent='جارٍ البحث عن منصات جديدة...'; const custom=loadCustomProviders(); let added=0; try { const res=await fetch('./providers_catalog.json',{cache:'no-store'}); if(res.ok){ const data=await res.json(); const list=(data&&data.providers)||{}; for(const [k,v] of Object.entries(list)){ if(!custom[k]) custom[k]=v; } added += mergeProviders(list); } } catch(e){ console.warn('catalog load failed', e); }
+  try { const q=encodeURIComponent('awesome ai tools directory'); const resp=await fetch('https://api.github.com/search/repositories?q='+q+'&sort=stars&per_page=5'); if(resp.ok){ const data=await resp.json(); const items=Array.isArray(data.items)?data.items:[]; for(const r of items){ const key='gh_'+String(r.id||r.name||Math.random()).toLowerCase(); const v={title:'GitHub: '+(r.full_name||r.name), url:r.html_url, type:'text', icon:'🐙'}; if(!custom[key] && !Object.values(PROVIDERS).some(p=>p.url===v.url)) { custom[key]=v; added += mergeProviders({[key]:v}); } } } } catch(e){ console.warn('github provider discover failed', e); }
+  saveCustomProviders(custom); try{ renderProviders(); }catch(e){} const ps=$("providerSelect"); if(ps){ const cur=selectedProviderKey; ps.innerHTML = Object.entries(PROVIDERS).map(([k,v])=>'<option value="'+escapeHtml(k)+'">'+escapeHtml(v.title)+'</option>').join(''); ps.value = PROVIDERS[cur]?cur:selectedProviderKey; }
+  if(status) status.textContent = added ? ('✅ تمت إضافة '+added+' منصة/مصدر جديد.') : 'لا توجد منصات جديدة لإضافتها الآن (أو مضافة مسبقاً).'; toast(added?('تمت إضافة '+added+' منصة'):'لا توجد إضافات جديدة'); }
+
+/* ===== Skill install wizard ===== */
+let currentInstallSkill = null;
+function getSkillTargetUrl(target){ if(target==='chatgpt') return 'https://chatgpt.com/'; if(target==='claude') return 'https://claude.ai/new'; if(target==='gemini') return 'https://gemini.google.com/app'; return (PROVIDERS[selectedProviderKey]&&PROVIDERS[selectedProviderKey].url)||'https://chatgpt.com/'; }
+function buildSkillInstallGuide(skill, target){ const platformName = target==='chatgpt'?'ChatGPT':target==='claude'?'Claude':target==='gemini'?'Gemini':'منصتك'; const steps = ['1) افتح '+platformName+'.', target==='chatgpt'?'2) أنشئ Project/Custom GPT أو محادثة جديدة ثم ضع التعليمات في Instructions.':target==='claude'?'2) أنشئ Project أو محادثة جديدة وضع التعليمات في Project Instructions.':target==='gemini'?'2) أنشئ Gem/تعليمات مخصصة أو الصق التعليمات في بداية المحادثة.':'2) افتح مكان التعليمات المخصصة (System/Instructions) أو ابدأ محادثة جديدة.', '3) انسخ "أمر التثبيت" بالأسفل والصقه هناك.', '4) أرسل الأمر ثم اكتب طلبك. يمكنك أيضاً استخدام البرومت من صفحة "اصنع البرومت".', '', 'اسم المهارة: '+(skill?.name||''), 'المصدر: '+(skill?.repo||''), (skill?.install_cmd?('أمر التثبيت المرجعي: '+skill.install_cmd):'')].filter(Boolean).join('\n'); const command = ['أريدك أن تستخدم هذه المهارة/الإضافة عند مساعدتي.', 'اسم المهارة: '+(skill?.name||''), 'رابط المهارة: '+(skill?.repo||''), (skill?.install_cmd?('أمر التثبيت/الاستخدام (مرجع): '+skill.install_cmd):''), '', 'التعليمات:', '- اقرأ وصف المهارة من الرابط وافهم طريقة استخدامها.', '- إذا احتجت ملف skill أو إعدادات، اطلب مني ما يلزم خطوة واحدة في كل مرة.', '- بعد ذلك أكد أنك جاهز واطلب مني أول مهمة لتنفيذها بهذه المهارة.', '- اجعل الشرح بالعربية وبأسلوب بسيط.'].filter(Boolean).join('\n'); return {steps, command}; }
+function openSkillInstallWizard(repo){ const skill = (PLUGINS||[]).find(p=>p.repo===repo) || getLinkedSkill(); if(!skill){ toast('اختر مهارة أولاً'); return; } currentInstallSkill = skill; const modal=$("skillInstallModal"); const title=$("skillInstallTitle"); if(title) title.textContent='تثبيت المهارة: '+(skill.name||''); const desc=$("skillInstallDesc"); if(desc) desc.textContent='انسخ الأمر الجاهز والصقه في منصة الذكاء. لا يمكن للمتصفح تثبيت المهارة داخل حسابك تلقائياً.'; refreshSkillInstallWizard(); if(modal) modal.classList.add('open'); }
+function refreshSkillInstallWizard(){ if(!currentInstallSkill) return; const target=((($("skillInstallTarget")||{}).value)||'chatgpt'); const g=buildSkillInstallGuide(currentInstallSkill,target); const stepsEl=$("skillInstallSteps"); if(stepsEl) stepsEl.textContent=g.steps; const cmdEl=$("skillInstallCommand"); if(cmdEl) cmdEl.value=g.command; }
 function bindEvents() {
   on("themeToggle","click", () => { const cur = document.documentElement.getAttribute("data-theme"); const next = cur === "light" ? "" : "light"; if (next) document.documentElement.setAttribute("data-theme", "light"); else document.documentElement.removeAttribute("data-theme"); try { localStorage.setItem(STORAGE_KEYS.theme, next || "dark"); } catch {} });
   document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
   on("linkedSkillSelect","change", () => { selectedSkillRepo = $("linkedSkillSelect").value; try { localStorage.setItem(STORAGE_KEYS.linkedSkill, selectedSkillRepo); } catch {} renderLinkedSkillMeta(); renderPlugins(); });
-  on("copySkillRunCmdBtn","click", async () => { const skill = getLinkedSkill(); if (!skill) { toast("اختر مهارة"); return; } const ok = await copyTextToClipboard(buildSkillExecutionCommand(skill)); toast(ok ? "تم النسخ" : "تعذر النسخ"); });
-  on("autoInstallSkillBtn","click", () => autoInstallSkill(getLinkedSkill()));
+    on("copySkillRunCmdBtn","click", async () => { const skill = getLinkedSkill(); if (!skill) { toast("اختر مهارة"); return; } const ok = await copyTextToClipboard(buildSkillExecutionCommand(skill)); toast(ok ? "تم النسخ" : "تعذر النسخ"); });
+  on("autoInstallSkillBtn","click", () => openSkillInstallWizard((getLinkedSkill()||{}).repo));
   on("downloadInstallerBtn","click", () => downloadSkillInstallerBat(getLinkedSkill()));
   on("downloadInstallerBtn2","click", () => downloadSkillInstallerBat(getLinkedSkill()));
-  document.querySelectorAll(".preset-chip").forEach(chip => chip.addEventListener("click", () => { $("taskInput").value = chip.dataset.preset || ""; $("taskInput").focus(); toast("تم التطبيق"); }));
+  // skill install wizard
+  on("closeSkillInstallModal","click", () => { const m=$("skillInstallModal"); if(m) m.classList.remove("open"); });
+  on("skillInstallModal","click", (e) => { const m=$("skillInstallModal"); if(e.target===m) m.classList.remove("open"); });
+  on("skillInstallTarget","change", refreshSkillInstallWizard);
+  on("copySkillInstallPromptBtn","click", async () => { const ok = await copyTextToClipboard((($("skillInstallCommand")||{}).value)||""); toast(ok?"تم نسخ أمر التثبيت":"تعذر النسخ"); });
+  on("openSkillInstallTargetBtn","click", () => { const t=(($("skillInstallTarget")||{}).value)||'chatgpt'; window.open(getSkillTargetUrl(t), '_blank', 'noopener'); });
+  on("copySkillLinkBtn","click", async () => { const url = (currentInstallSkill&&currentInstallSkill.repo)||''; if(!url){toast('لا يوجد رابط');return;} const ok=await copyTextToClipboard(url); toast(ok?'تم نسخ الرابط':'تعذر النسخ'); });
+  // AI engine
+  on("saveAiEngineBtn","click", () => saveAiEngineConfig(true));
+  on("testAiEngineBtn","click", testAiEngine);
+  on("aiImprovePromptBtn","click", improvePromptWithAi);
+  // provider discovery
+  on("autoDiscoverProvidersBtn","click", autoDiscoverProviders);
+  on("resetProvidersBtn","click", resetProvidersToDefault);
+document.querySelectorAll(".preset-chip").forEach(chip => chip.addEventListener("click", () => { $("taskInput").value = chip.dataset.preset || ""; $("taskInput").focus(); toast("تم التطبيق"); }));
   on("taskInput","keydown", (e) => { if (e.ctrlKey && e.key === "Enter") generateAndDispatchPrompt(); });
   on("imageAttachInput","change", (e) => { handleFilesAdded(e.target.files, true); e.target.value = ""; });
   on("multiAttachInput","change", (e) => { handleFilesAdded(e.target.files, false); e.target.value = ""; });

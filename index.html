@@ -232,6 +232,55 @@
       </div>
     </div>
 
+
+        <div class="card" style="margin-top:16px">
+          <h3 style="margin-top:0">🧠 محرك الذكاء (اختياري)</h3>
+          <p class="muted-sm">الافتراضي: نسخ/لصق بدون API. اختياريًا: فعّل WebLLM (يعمل داخل المتصفح، قد يحتاج تحميل موديل) أو مزود خارجي متوافق مع OpenAI API لتحسين البرومت تلقائياً.</p>
+          <div class="controls-bar">
+            <div>
+              <label>نوع المحرك</label>
+              <select id="aiEngineMode">
+                <option value="none">بدون (الافتراضي - نسخ/لصق)</option>
+                <option value="webllm">WebLLM (محلي داخل المتصفح)</option>
+                <option value="external">مزود خارجي (OpenAI-compatible)</option>
+              </select>
+            </div>
+            <div>
+              <label>موديل WebLLM</label>
+              <select id="webllmModel">
+                <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama-3.2-1B (خفيف)</option>
+                <option value="Phi-3.5-mini-instruct-q4f16_1-MLC">Phi-3.5-mini</option>
+                <option value="gemma-2-2b-it-q4f16_1-MLC">Gemma-2-2B</option>
+              </select>
+            </div>
+          </div>
+          <div class="controls-bar" style="margin-top:8px">
+            <div>
+              <label>Base URL (للمزود الخارجي / Ollama / LM Studio)</label>
+              <input id="externalApiBase" type="text" placeholder="https://api.openai.com/v1 أو http://localhost:11434/v1">
+            </div>
+            <div>
+              <label>اسم الموديل</label>
+              <input id="externalApiModel" type="text" placeholder="gpt-4o-mini / llama3.1 ...">
+            </div>
+          </div>
+          <div class="controls-bar" style="margin-top:8px">
+            <div>
+              <label>API Key (يحفظ محلياً على جهازك فقط)</label>
+              <input id="externalApiKey" type="password" placeholder="sk-... (اختياري لبعض المزودات المحلية)">
+            </div>
+            <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap">
+              <button class="secondary" id="saveAiEngineBtn">💾 حفظ</button>
+              <button class="secondary" id="testAiEngineBtn">🧪 اختبار</button>
+              <button class="primary" id="aiImprovePromptBtn">✨ حسّن البرومت</button>
+            </div>
+          </div>
+          <div id="aiEngineStatus" class="output-box" style="min-height:60px;font-size:12px">المحرك غير مفعّل. الوضع الافتراضي: نسخ/لصق.</div>
+        </div>
+
+      </div>
+    </div>
+
     <!-- ====== تبويب المنصات 56+ ====== -->
     <div class="tab-panel" id="providersTab">
       <div class="card">
@@ -246,7 +295,12 @@
           <button class="ptype-btn thr" data-ptype="3d">🧊 3D</button>
           <button class="ptype-btn aws" data-ptype="aws">🟠 AWS</button>
         </div>
-        <input type="text" id="providerSearch" placeholder="🔍 ابحث عن منصة...">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0">
+          <input type="text" id="providerSearch" placeholder="ابحث عن منصة..." style="flex:1;min-width:220px">
+          <button class="secondary" id="autoDiscoverProvidersBtn">🔎 بحث تلقائي وإضافة منصات</button>
+          <button class="secondary" id="resetProvidersBtn">↺ استعادة الافتراضي</button>
+        </div>
+        <div id="providerDiscoverStatus" class="muted-sm" style="margin:6px 0 10px"></div>
         <div class="provider-grid" id="providerGrid"></div>
       </div>
     </div>
@@ -510,6 +564,39 @@
 </main>
 
 <footer><div class="container">حقوق محمد عبد الحميد حسن - مكتبة التوفير عفيف © 2026</div></footer>
+
+<!-- Modal تثبيت مهارة -->
+<div class="modal" id="skillInstallModal">
+  <div class="modal-content" style="max-width:760px">
+    <div class="modal-head">
+      <h3 id="skillInstallTitle">تثبيت المهارة خطوة بخطوة</h3>
+      <button class="icon-btn" id="closeSkillInstallModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="muted-sm" id="skillInstallDesc"></p>
+      <div class="controls-bar">
+        <div>
+          <label>أين ستستخدم المهارة؟</label>
+          <select id="skillInstallTarget">
+            <option value="chatgpt">ChatGPT (Project / Custom GPT)</option>
+            <option value="claude">Claude (Project / Instructions)</option>
+            <option value="gemini">Gemini (Gem / تعليمات)</option>
+            <option value="other">منصة أخرى / عام</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap">
+          <button class="primary" id="copySkillInstallPromptBtn">📋 نسخ أمر التثبيت</button>
+          <button class="secondary" id="openSkillInstallTargetBtn">↗ فتح المنصة</button>
+          <button class="secondary" id="copySkillLinkBtn">🔗 نسخ رابط المهارة</button>
+        </div>
+      </div>
+      <div class="output-box" id="skillInstallSteps" style="min-height:140px;white-space:pre-wrap"></div>
+      <label style="margin-top:10px;display:block">الأمر/البرومت الجاهز (الصقه في المنصة)</label>
+      <textarea class="small-textarea" id="skillInstallCommand" style="min-height:140px"></textarea>
+      <p class="muted-sm" style="margin-top:8px">ملاحظة: المتصفح لا يستطيع تثبيت مهارة داخل حسابك تلقائياً. هذه النافذة تجهز لك الأمر والخطوات لتنسخها وتلصقها بنفسك.</p>
+    </div>
+  </div>
+</div>
 
 <!-- Modal إضافة مهارة -->
 <div class="modal" id="addModal">
