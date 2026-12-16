@@ -1217,6 +1217,57 @@ async function waitForAgentJob(jobId, appendLog, maxWaitMs) {
   throw new Error('انتهت مهلة انتظار نتيجة الوكيل');
 }
 
+async 
+function showProgress(percent, text) {
+  const bar = $("automationProgress");
+  const fill = $("progressFill");
+  const txt = $("progressText");
+  if (bar) bar.style.display = "block";
+  if (fill) fill.style.width = Math.max(0, Math.min(100, Number(percent)||0)) + "%";
+  if (txt) txt.textContent = text || "";
+}
+function hideProgress() {
+  const bar = $("automationProgress");
+  if (bar) bar.style.display = "none";
+}
+function autoGenerate() {
+  showProgress(10, "جاري تجهيز البرومبت...");
+  try {
+    const built = generateAndDispatchPrompt();
+    if (!built) { showProgress(100, "لم يتم تجهيز البرومبت"); setTimeout(hideProgress, 1200); return; }
+    showProgress(100, "✅ تم تجهيز البرومبت");
+  } catch(e) {
+    console.error(e);
+    showProgress(100, "حدث خطأ");
+    toast("تعذر تجهيز البرومبت");
+  }
+  setTimeout(hideProgress, 1200);
+}
+async function autoCopy() {
+  const text = (($("promptOutput")||{}).textContent || "").trim() || lastGeneratedPrompt || buildFullPromptText().text;
+  if (!text || text.includes("سيظهر البرومت")) { toast("جهّز البرومبت أولاً"); return; }
+  const ok = await copyTextToClipboard(text);
+  showProgress(100, ok ? "✅ تم النسخ" : "❌ تعذر النسخ");
+  toast(ok ? "تم نسخ البرومبت" : "تعذر النسخ");
+  setTimeout(hideProgress, 1000);
+}
+async function autoOpen() {
+  const provider = PROVIDERS[selectedProviderKey] || PROVIDERS.gemini;
+  const text = (($("promptOutput")||{}).textContent || "").trim() || buildFullPromptText().text;
+  if (text && !text.includes("سيظهر البرومت")) { try { await copyTextToClipboard(text); } catch {} }
+  if (provider && provider.url) window.open(provider.url, '_blank', 'noopener');
+  toast("تم فتح المنصة (والبرومبت منسوخ إن وُجد)");
+}
+async function autoFindSkill() {
+  showProgress(10, "جاري البحث عن مهارة...");
+  try { await findSkillFromGitHub(); showProgress(100, "تم البحث"); }
+  catch(e){ console.error(e); showProgress(100, "فشل البحث"); }
+  setTimeout(hideProgress, 1200);
+}
+function loadShoutrrrConfig() { /* optional, no-op */ }
+function saveShoutrrrConfig() { toast("حفظ إعدادات الإشعارات غير مفعّل في هذه النسخة"); }
+async function testShoutrrr() { toast("اختبار الإشعار غير مفعّل في هذه النسخة"); }
+async function sendToShoutrrr(platform, message) { console.log('shoutrrr placeholder', platform, message); return false; }
 async function autoRunWorkflow() {
   if (!WORKFLOWS.length) {
     toast("لا توجد Workflows. أنشئ واحدة أولاً");
@@ -1597,6 +1648,8 @@ document.querySelectorAll(".preset-chip").forEach(chip => chip.addEventListener(
   on("runWorkflowBtn","click", () => { if (currentEditingWorkflow) runWorkflowById(currentEditingWorkflow.id); });
   on("closeEditorBtn","click", () => { const _we2=$("workflowEditor"); if(_we2) _we2.style.display = "none"; currentEditingWorkflow = null; });
   on("closeNodeModalBtn","click", closeNodeModal);
+  on("cancelNodeModalBtn","click", closeNodeModal);
+  on("saveNodeConfigBtn","click", saveNodeConfig);
   on("nodeModal","click", (e) => { if (e.target === $("nodeModal")) closeNodeModal(); });
 
   // 🆕 Shoutrrr
