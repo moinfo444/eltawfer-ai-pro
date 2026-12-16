@@ -24,7 +24,6 @@ let PROVIDERS = {
   imagen:     { title: "Google Imagen 3", url: "https://imagen.google.com/", type: "image", icon: "🖼️" },
   ideogram:   { title: "Ideogram", url: "https://ideogram.ai/", type: "image", icon: "🔣" },
   midjourney: { title: "Midjourney", url: "https://www.midjourney.com/", type: "image", icon: "🌌" },
-  dalle:      { title: "DALL-E 3 (OpenAI)", url: "https://openai.com/dall-e-3", type: "image", icon: "🎭" },
   stability:  { title: "Stable Diffusion (Stability)", url: "https://platform.stability.ai/", type: "image", icon: "🎪" },
   leonardo:   { title: "Leonardo AI", url: "https://leonardo.ai/", type: "image", icon: "🦁" },
   firefly:    { title: "Adobe Firefly", url: "https://firefly.adobe.com/", type: "image", icon: "🔥" },
@@ -35,7 +34,7 @@ let PROVIDERS = {
   civitai:    { title: "Civitai", url: "https://civitai.com/", type: "image", icon: "🏛️" },
   recraft:    { title: "Recraft AI", url: "https://www.recraft.ai/", type: "image", icon: "✏️" },
   clipdrop:   { title: "Clipdrop (by Stability)", url: "https://clipdrop.co/", type: "image", icon: "📎" },
-  veo:        { title: "Google Veo 2", url: "https://deepmind.google/technologies/veo/", type: "video", icon: "🎥" },
+  veo:        { title: "Google Veo", url: "https://deepmind.google/technologies/veo/", type: "video", icon: "🎥" },
   kling:      { title: "Kling AI", url: "https://klingai.com/", type: "video", icon: "🎞️" },
   runway:     { title: "Runway Gen-3", url: "https://runwayml.com/", type: "video", icon: "🛫" },
   pika:       { title: "Pika", url: "https://pika.art/", type: "video", icon: "⚡" },
@@ -405,7 +404,7 @@ async function generateAndDispatchPrompt() {
   }
   const notice = $("dispatchNotice");
   if (notice) notice.textContent = copied
-    ? `✅ تم توليد البرومت ونسخه (${new Date().toLocaleTimeString('ar-EG')}). الخطوة التالية: اضغط "فتح المنصة" ثم الصق البرومت داخل ${built.provider.title}.`
+    ? `✅ تم توليد البرومت ونسخه (${new Date().toLocaleTimeString('ar-EG')}). الخطوة التالية: اضغط "فتح المنصة" ثم الصق البرومت داخل ${built.provider.title}.${ATTACHMENTS.some(a => a.isImage) ? " وأعد رفع الصورة هناك." : ""}`
     : `✅ تم توليد البرومت (${new Date().toLocaleTimeString('ar-EG')}) لكن تعذر النسخ تلقائياً. انسخه يدوياً ثم افتح ${built.provider.title}.`;
   const _po2=$("promptOutput"); if(_po2) _po2.scrollIntoView({ behavior: "smooth", block: "nearest" });
   toast(copied ? "تم توليد البرومت ونسخه" : "تم توليد البرومت (انسخه يدوياً)");
@@ -1310,7 +1309,6 @@ function switchTab(tabId) {
   const activeBtn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
   if (activeBtn) activeBtn.classList.add("active");
   try { localStorage.setItem('activeTab', tabId); } catch(e) {}
-  if (tabId === "dashboardTab") { try { loadDashboard().catch(()=>{}); } catch (e) { console.warn("loadDashboard failed:", e); } }
   if (tabId === "pluginsTab") { try { renderPlugins(); } catch(e){ console.warn("renderPlugins failed", e); } }
   if (tabId === "providersTab") { try { renderProviders(); } catch(e){ console.warn("renderProviders failed", e); } }
   if (tabId === "automationTab") { try { renderWorkflows(); } catch(e){ console.warn("renderWorkflows failed", e); } }
@@ -1324,7 +1322,7 @@ async function init() {
   // إزالة بيانات Shoutrrr القديمة التي كانت تحفظ محلياً.
   try { localStorage.removeItem(STORAGE_KEYS.shoutrrr); } catch {}
 
-  try { const custom = loadCustomProviders(); mergeProviders(custom); } catch(e) { console.warn('custom providers load failed', e); }
+  try { const custom = loadCustomProviders(); delete custom.sora; mergeProviders(custom); } catch(e) { console.warn('custom providers load failed', e); }
   const ps = $("providerSelect");
   if (ps) ps.innerHTML = Object.entries(PROVIDERS).map(([k, v]) => `<option value="${escapeHtml(k)}">${escapeHtml(v.title)}</option>`).join("");
 
@@ -1335,7 +1333,7 @@ async function init() {
 
   let loadedSaved = [];
   try { const saved = localStorage.getItem(STORAGE_KEYS.plugins); if (saved) { const parsed = JSON.parse(saved); if (Array.isArray(parsed)) loadedSaved = parsed.map(normalizePluginRecord).filter(Boolean); } } catch {}
-  PLUGINS = loadedSaved.length ? loadedSaved : DEFAULT_PLUGINS.map(normalizePluginRecord).filter(Boolean);
+  PLUGINS = (loadedSaved.length ? loadedSaved : DEFAULT_PLUGINS.map(normalizePluginRecord).filter(Boolean)).filter(p => p && !/google-gemini\/gemini-cli|containrrr\/shoutrrr|aws\.amazon\.com\/q\//.test(p.repo));
 
   try { selectedSkillRepo = localStorage.getItem(STORAGE_KEYS.linkedSkill) || ""; } catch {}
   try { selectedProviderKey = localStorage.getItem(STORAGE_KEYS.selectedProvider) || "gemini"; } catch {}
@@ -1356,10 +1354,9 @@ async function init() {
   try { renderPlugins(); } catch(e) { console.error("renderPlugins failed", e); }
   try { renderProviders(); } catch(e) { console.error("renderProviders failed", e); }
   try { initHelperAccordion(); } catch(e) { console.warn(e); }
-  try { loadDashboard().catch((e) => console.warn("Dashboard load failed:", e)); } catch (e) { console.warn("Dashboard load failed:", e); }
   try { renderWorkflows(); } catch(e) { console.error("renderWorkflows failed", e); }
 
-  try { runAutoPluginUpdate(false).catch((e)=>console.warn("plugin update failed", e)); } catch(e) {}
+  // لا تُضاف مستودعات GitHub تلقائياً؛ الإضافة بزر التحديث فقط.
 
   const defaultTab = $("chatTab") ? "chatTab" : ($("homeTab") ? "homeTab" : ($("dashboardTab") ? "dashboardTab" : ((document.querySelector(".tab-panel")||{}).id)));
   try { switchTab(defaultTab); } catch (e) {
@@ -1372,6 +1369,7 @@ async function init() {
   const defBtn = document.querySelector('.tab-btn[data-tab="' + defaultTab + '"]');
   if (defBtn) { document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active")); defBtn.classList.add("active"); }
   window.__eltawferReady = true;
+  document.dispatchEvent(new Event("eltawfer:ready"));
   console.log("Eltawfer ready", { providers: Object.keys(PROVIDERS).length, plugins: (PLUGINS||[]).length, workflows: (WORKFLOWS||[]).length, defaultTab });
 }
 
@@ -1381,7 +1379,7 @@ function on(id, ev, fn){ const el=$(id); if(el) el.addEventListener(ev, fn); }
 let AI_ENGINE = { mode: "none", webllmModel: "Llama-3.2-1B-Instruct-q4f16_1-MLC", baseUrl: "", model: "", apiKey: "" };
 let webllmEngine = null; let webllmEngineModel = "";
 function loadAiEngineConfig() {
-  try { const raw = localStorage.getItem(STORAGE_KEYS.aiEngine); if (raw) AI_ENGINE = { ...AI_ENGINE, ...JSON.parse(raw) }; } catch {}
+  try { const raw = localStorage.getItem(STORAGE_KEYS.aiEngine); if (raw) { AI_ENGINE = { ...AI_ENGINE, ...JSON.parse(raw), apiKey: "" }; localStorage.setItem(STORAGE_KEYS.aiEngine, JSON.stringify({ ...AI_ENGINE, apiKey: undefined })); } } catch {}
   const mode = $("aiEngineMode"); if (mode) mode.value = AI_ENGINE.mode || "none";
   const wm = $("webllmModel"); if (wm) wm.value = AI_ENGINE.webllmModel || wm.value;
   const base = $("externalApiBase"); if (base) base.value = AI_ENGINE.baseUrl || "";
@@ -1390,7 +1388,7 @@ function loadAiEngineConfig() {
 }
 function saveAiEngineConfig(showToast=true) {
   AI_ENGINE = { mode: ((($("aiEngineMode")||{}).value) || "none"), webllmModel: ((($("webllmModel")||{}).value) || "Llama-3.2-1B-Instruct-q4f16_1-MLC"), baseUrl: (((($("externalApiBase")||{}).value)||"").trim().replace(/\/$/, "")), model: (((($("externalApiModel")||{}).value)||"").trim()), apiKey: (((($("externalApiKey")||{}).value)||"").trim()) };
-  try { localStorage.setItem(STORAGE_KEYS.aiEngine, JSON.stringify(AI_ENGINE)); } catch {}
+  try { localStorage.setItem(STORAGE_KEYS.aiEngine, JSON.stringify({ ...AI_ENGINE, apiKey: undefined })); } catch {}
   if (showToast) toast("تم حفظ إعدادات المحرك");
   setAiEngineStatus("تم الحفظ. الوضع: " + (AI_ENGINE.mode === "none" ? "نسخ/لصق" : AI_ENGINE.mode));
 }
@@ -1461,7 +1459,6 @@ async function autoDiscoverProviders(){
       lmstudio:{title:"LM Studio",url:"https://lmstudio.ai/",type:"text",icon:"🖥️"},
       jan:{title:"Jan AI",url:"https://jan.ai/",type:"text",icon:"🪟"},
       perplexitylabs:{title:"Perplexity Labs",url:"https://labs.perplexity.ai/",type:"text",icon:"🧪"},
-      sora:{title:"Sora (OpenAI)",url:"https://sora.com/",type:"video",icon:"🎬"},
       capcut:{title:"CapCut AI",url:"https://www.capcut.com/",type:"video",icon:"✂️"},
       descript:{title:"Descript",url:"https://www.descript.com/",type:"audio",icon:"🎙️"},
       speechify:{title:"Speechify",url:"https://speechify.com/",type:"audio",icon:"🔊"},
@@ -1527,7 +1524,7 @@ document.querySelectorAll(".preset-chip").forEach(chip => chip.addEventListener(
   const saveProjectBtn = $("saveProjectBtn"); if (saveProjectBtn) saveProjectBtn.addEventListener("click", saveCurrentAsProject);
   const newProjectBtn = $("newProjectBtn"); if (newProjectBtn) newProjectBtn.addEventListener("click", () => { if($("taskInput")) $("taskInput").value=""; if($("extraTextInput")) $("extraTextInput").value=""; if($("promptOutput")) $("promptOutput").textContent=""; clearAllAttachments(); toast("تم تجهيز مساحة مشروع جديدة (لم يتم الحذف من المحفوظات)"); });
   const clearProjectsBtn = $("clearProjectsBtn"); if (clearProjectsBtn) clearProjectsBtn.addEventListener("click", () => { if(!PROJECTS.length){toast("لا توجد مشاريع لمسحها");return;} if(!confirm("هل تريد مسح جميع المشاريع المحفوظة محلياً؟")) return; PROJECTS=[]; try{localStorage.removeItem(STORAGE_KEYS.projects);}catch{} renderProjects(); toast("تم مسح المشاريع المحفوظة"); });
-  on("domainSelect","change", async () => { updateLinkedSkillSelector(); renderPlugins(); await runAutoPluginUpdate(false); });
+  on("domainSelect","change", async () => { updateLinkedSkillSelector(); renderPlugins(); });
   on("searchPlugin","input", renderPlugins);
   on("sortPlugin","change", renderPlugins);
   on("favFilterBtn","click", () => { onlyFavorites = !onlyFavorites; $("favFilterBtn").classList.toggle("active-filter", onlyFavorites); renderPlugins(); });

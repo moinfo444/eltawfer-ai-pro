@@ -16,10 +16,13 @@
   }
 
   const rules = [
+    { words: ['عرض تقديمي','تقديمي','شرائح','سلايد','presentation'], domain: 'writing', provider: 'gamma', reason: 'العروض التقديمية' },
+    { words: ['ترجم','translat'], domain: 'writing', provider: 'gemini', reason: 'الترجمة' },
+    { words: ['مصادر','مراجع','research'], domain: 'writing', provider: 'perplexity', reason: 'البحث عن المصادر' },
+    { words: ['موقع','صفحة ويب','موقع إلكتروني','موقع الكتروني','html','css','javascript','برمجة','كود','تطبيق','برنامج'], domain: 'webdev', provider: 'opencode', reason: 'تطوير الويب والبرمجيات' },
     { words: ['تصميم','صمم','صورة','صور','بوستر','شعار','لوجو','اعلان','إعلان','جرافيك','طباعة','غلاف'], domain: 'graphics', provider: 'ideogram', reason: 'التصميم وتوليد الصور والمواد البصرية' },
     { words: ['فيديو','مونتاج','تحريك','موشن','انيميشن','أنيميشن','مشهد'], domain: 'video', provider: 'runway', reason: 'إنشاء الفيديو والتحرير والحركة' },
     { words: ['صوت','تعليق صوتي','دبلجة','موسيقى','اغنية','أغنية','تحويل النص الى كلام','تحويل النص إلى كلام'], domain: 'writing', provider: 'elevenlabs', reason: 'الصوت والتعليق الصوتي' },
-    { words: ['موقع','صفحة ويب','موقع إلكتروني','موقع الكتروني','html','css','javascript','برمجة','كود','تطبيق','برنامج'], domain: 'webdev', provider: 'opencode', reason: 'تطوير الويب والبرمجيات' },
     { words: ['بيانات','تحليل','excel','إكسل','احصاء','إحصاء','جدول','تقارير','استبيان'], domain: 'data', provider: 'deepseek', reason: 'تحليل البيانات وبناء التقارير' },
     { words: ['بحث','مصادر','مراجع','مقال','محتوى','كتابة','تلخيص','ترجمة','سيرة ذاتية','خطاب'], domain: 'writing', provider: 'claude', reason: 'البحث والكتابة والتحرير' },
     { words: ['أتمتة','اتمتة','workflow','سير عمل','وكيل','agent','سكريبت','سكربت','تلقائي'], domain: 'automation', provider: 'opencode', reason: 'الأتمتة والوكلاء والمهام المتكررة' },
@@ -66,6 +69,7 @@
 
   function initDashboard() {
     refreshDashboardCounts();
+    document.addEventListener('eltawfer:ready', refreshDashboardCounts);
     $('routeTaskBtn')?.addEventListener('click', routeTask);
     $('settingsThemeBtn')?.addEventListener('click', () => $('themeToggle')?.click());
     $('providerSelect')?.addEventListener('change', (event) => {

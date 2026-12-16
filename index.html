@@ -37,15 +37,12 @@
       <button class="tab-btn" data-tab="pluginsTab">⬡ <span>المهارات الجاهزة</span></button>
       <button class="tab-btn" data-tab="automationTab">⚡ <span>أتمتة سهلة</span></button>
       <button class="tab-btn" data-tab="helperTab">❓ <span>مساعدة</span></button>
-      <button class="tab-btn" data-tab="dashboardTab" style="display:none">⌂ <span>لوحة التحكم</span></button>
-      <button class="tab-btn" data-tab="shoutrrrTab" style="display:none">🔌 <span>التكاملات</span></button>
-      <button class="tab-btn" data-tab="cliTab" style="display:none">⌁ <span>أدوات CLI</span></button>
-      <button class="tab-btn" data-tab="settingsTab" style="display:none">⚙ <span>الإعدادات</span></button>
+      <button class="tab-btn" data-tab="dashboardTab">⌂ <span>لوحة التحكم</span></button>
         </nav>
         <div class="sidebar-foot"><span class="status-dot"></span><span>واجهة المتصفح نشطة</span></div>
       </aside>
       <section class="workspace">
-        <section class="dashboard-panel tab-panel" id="dashboardTab" style="display:none">
+        <section class="dashboard-panel tab-panel" id="dashboardTab">
           <div class="welcome-row"><div><div class="eyebrow">WORKSPACE OVERVIEW</div><h2>مرحباً بك في مساحة عملك</h2><p class="muted-sm">تابع أدواتك وابدأ المهمة المناسبة من مكان واحد.</p></div><button class="primary-action" type="button" data-go-tab="chatTab">＋ ابدأ مهمة جديدة</button></div>
           <div class="dashboard-stats">
             <article class="dash-stat"><span class="dash-stat-icon">◈</span><div><strong id="dashProvidersCount">—</strong><small>منصة متاحة</small></div></article>
@@ -61,7 +58,7 @@
               <div id="routerResult" class="router-result" aria-live="polite"><span class="muted-sm">سيظهر هنا اقتراح المنصة والتخصص بعد تحليل المهمة.</span></div>
             </article>
             <article class="card service-card"><div class="section-heading"><div><span class="eyebrow">SYSTEM STATUS</span><h3>حالة الخدمات</h3></div></div>
-              <div class="service-row"><span><i class="service-dot good"></i> واجهة المتصفح</span><b>نشطة</b></div><div class="service-row"><span><i class="service-dot good"></i> مكتبة المهارات المحلية</span><b>محلية</b></div><div class="service-row"><span><i class="service-dot warn"></i> مزودو AI عبر API</span><b>غير مربوطين</b></div><div class="service-row"><span><i class="service-dot warn"></i> تكامل Shoutrrr</span><b>غير مفعّل (يتطلب Backend)</b></div>
+              <div class="service-row"><span><i class="service-dot good"></i> واجهة المتصفح</span><b>نشطة</b></div><div class="service-row"><span><i class="service-dot good"></i> مكتبة المهارات المحلية</span><b>محلية</b></div><div class="service-row"><span><i class="service-dot warn"></i> مزودو AI عبر API</span><b>غير مربوطين</b></div>
               <p class="status-note">الحالات تعكس وظائف هذه النسخة الثابتة محلياً داخل المتصفح، وليست فحصاً حياً لخوادم أو تثبيتات خارجية.</p></article>
           </div>
           <div class="card quick-access-card"><div class="section-heading"><div><span class="eyebrow">QUICK ACCESS</span><h3>الوصول السريع</h3></div></div><div class="quick-access-grid">
@@ -69,7 +66,7 @@
           </div></div>
 
     <!-- 🆕 شريط أزرار الأتمتة السريعة -->
-    <div class="automation-quick-bar" style="display:none">
+    <div class="automation-quick-bar">
       <div class="automation-bar-title">⚡ إجراءات سريعة:</div>
       <div class="automation-bar-btns">
         <button class="auto-btn" id="autoGenerateBtn" title="Ctrl+Shift+1">⚡ توليد البرومت</button>
@@ -266,7 +263,7 @@
           </div>
           <div class="controls-bar" style="margin-top:8px">
             <div>
-              <label>API Key (يحفظ محلياً على جهازك فقط)</label>
+              <label>API Key (لا يُحفظ، ويُمسح عند إغلاق الصفحة)</label>
               <input id="externalApiKey" type="password" placeholder="sk-... (اختياري لبعض المزودات المحلية)">
             </div>
             <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap">
@@ -281,7 +278,7 @@
       </div>
     </div>
 
-    <!-- ====== تبويب المنصات 56+ ====== -->
+    <!-- ====== تبويب المنصات 55+ ====== -->
     <div class="tab-panel" id="providersTab">
       <div class="card">
         <h3 style="margin-top:0">🤖 منصات الذكاء الاصطناعي (مكان واحد)</h3>
@@ -352,7 +349,6 @@
               <option value="fetch_github">🔍 جلب GitHub</option>
               <option value="find_skill">🔍 Find Skill AI</option>
               <option value="send_to_provider">🤖 إرسال لمنصة AI</option>
-              <option value="shoutrrr_notify">📢 Shoutrrr</option>
               <option value="notify">🔔 إشعار</option>
             </select>
             <button class="secondary" id="addNodeBtn">➕ إضافة</button>
@@ -364,31 +360,7 @@
     </div>
 
     <!-- ====== تبويب التكاملات ====== -->
-    <div class="tab-panel" id="shoutrrrTab" style="display:none">
-      <div class="card">
-        <h3 style="margin-top:0">🔌 التكاملات</h3>
-        <p class="muted-sm">هذه المنطقة مخصصة للخدمات التي تحتاج ربطاً خلفياً آمناً. لا يتم تفعيل أي تكامل خارجي تلقائياً داخل نسخة GitHub Pages.</p>
-        <div class="integration-card">
-          <div class="integration-head">
-            <div>
-              <strong>Shoutrrr — إشعارات متعددة المنصات</strong>
-              <p class="muted-sm">إرسال تنبيهات إلى Telegram/Discord/Slack/Email وغيرها عبر خادم وسيط.</p>
-            </div>
-            <span class="integration-badge warn">غير مفعّل</span>
-          </div>
-          <div class="callout warn" style="margin-top:0">
-            <strong>لماذا هو غير مفعّل الآن؟</strong>
-            نسخة المتصفح الثابتة لا تحفظ بيانات اعتماد ولا ترسل إشعارات مباشرة. لتفعيله لاحقاً يلزم Backend (مثل Cloudflare Workers) مع تخزين أسرار آمن والتحقق من الطلبات.
-          </div>
-          <p class="muted-sm">مرجع المشروع: <a href="https://github.com/containrrr/shoutrrr" target="_blank" rel="noopener noreferrer">Shoutrrr على GitHub</a>.</p>
-          <div class="output-box" id="shoutrrrLog" style="min-height:70px">حالة التكامل: غير موصول بخادم خلفي. لا يوجد إرسال فعلي.</div>
-          <div class="btn-row">
-            <button class="secondary" id="saveShoutrrrBtn" disabled>الحفظ غير متاح حالياً</button>
-            <button class="secondary" id="testShoutrrrBtn" disabled>الاختبار غير متاح حالياً</button>
-          </div>
-        </div>
-      </div>
-    </div>
+    
 
     <!-- ====== تبويب المهارات ====== -->
     <div class="tab-panel" id="pluginsTab">
@@ -428,9 +400,8 @@
         <div class="helper-toc">
           <div class="helper-toc-item" data-scroll="helper-start"><span class="emoji">🚀</span><strong>البدء السريع</strong><small>5 دقائق</small></div>
           <div class="helper-toc-item" data-scroll="helper-automation"><span class="emoji">⚡</span><strong>الأتمتة السريعة</strong><small>الأزرار الجديدة</small></div>
-          <div class="helper-toc-item" data-scroll="helper-providers"><span class="emoji">🤖</span><strong>المنصات 56+</strong><small>Flux, Veo, AWS...</small></div>
+          <div class="helper-toc-item" data-scroll="helper-providers"><span class="emoji">🤖</span><strong>المنصات 55+</strong><small>Flux, Veo, AWS...</small></div>
           <div class="helper-toc-item" data-scroll="helper-findskill"><span class="emoji">🔍</span><strong>Find Skill AI</strong><small>البحث الذكي</small></div>
-          <div class="helper-toc-item" data-scroll="helper-shoutrrr"><span class="emoji">📢</span><strong>Shoutrrr</strong><small>تكامل إشعارات مستقبلي</small></div>
           <div class="helper-toc-item" data-scroll="helper-tips"><span class="emoji">💡</span><strong>نصائح</strong><small>أفضل الممارسات</small></div>
         </div>
         <div class="accordion" id="helperAccordion">
@@ -470,12 +441,12 @@
           </div>
 
           <div class="acc-item" id="helper-providers">
-            <div class="acc-head"><span class="acc-num">3</span><span class="acc-title">🤖 المنصات (56+)</span><span class="acc-toggle">▼</span></div>
+            <div class="acc-head"><span class="acc-num">3</span><span class="acc-title">🤖 المنصات (55+)</span><span class="acc-toggle">▼</span></div>
             <div class="acc-body">
               <div class="feature-grid">
                 <div class="feature-item"><span class="emoji">📝</span><strong>نصوص (17)</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)">Gemini, Claude, ChatGPT, DeepSeek, Qwen, Grok, Mistral...</p></div>
-                <div class="feature-item"><span class="emoji">🎨</span><strong>صور (17)</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)">Magnific, KREA, Flux, Imagen, Midjourney, DALL-E 3...</p></div>
-                <div class="feature-item"><span class="emoji">🎬</span><strong>فيديو (9)</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)">Veo 2, Kling, Runway, Pika, Luma...</p></div>
+                <div class="feature-item"><span class="emoji">🎨</span><strong>صور (16)</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)">Magnific, KREA, Flux, Imagen, Midjourney, Ideogram...</p></div>
+                <div class="feature-item"><span class="emoji">🎬</span><strong>فيديو (9)</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)">Veo, Kling, Runway, Pika, Luma...</p></div>
                 <div class="feature-item"><span class="emoji">🎵</span><strong>صوت (6)</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)">ElevenLabs, Suno, Udio, Murf...</p></div>
                 <div class="feature-item"><span class="emoji">🧊</span><strong>3D (6)</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)">Meshy, Tripo3D, Rodin, CSM...</p></div>
                 <div class="feature-item"><span class="emoji">🟠</span><strong>AWS (2)</strong><p style="margin:6px 0 0;font-size:11px;color:var(--muted)">Amazon Q, Bedrock</p></div>
@@ -496,22 +467,7 @@
             </div>
           </div>
 
-          <div class="acc-item" id="helper-shoutrrr">
-            <div class="acc-head"><span class="acc-num">5</span><span class="acc-title">🔌 التكاملات / Shoutrrr</span><span class="acc-toggle">▼</span></div>
-            <div class="acc-body">
-              <div class="callout warn" style="margin-top:0">
-                <strong>حالة التكامل: غير مفعّل حالياً</strong>
-                لا يوجد إرسال إشعارات فعلي من نسخة GitHub Pages. واجهة Shoutrrr داخل المشروع للعرض والتخطيط فقط حتى يتم ربط Backend آمن.
-              </div>
-              <p>عند التفعيل لاحقاً، سيكون الهدف إرسال تنبيهات إلى قنوات مثل Telegram أو Discord أو Slack عبر خادم وسيط يحفظ الأسرار بشكل آمن.</p>
-              <ol class="step-list">
-                <li>إنشاء Backend آمن (مثلاً Cloudflare Worker) لاستقبال الطلبات.</li>
-                <li>حفظ Service URLs/Secrets في بيئة الخادم وليس في المتصفح.</li>
-                <li>إضافة تحقق وصلاحيات قبل أي إرسال فعلي.</li>
-                <li>بعدها فقط يتم تفعيل زر الاختبار/الإرسال.</li>
-              </ol>
-            </div>
-          </div>
+          
 
           <div class="acc-item" id="helper-tips">
             <div class="acc-head"><span class="acc-num">6</span><span class="acc-title">💡 نصائح احترافية</span><span class="acc-toggle">▼</span></div>
@@ -530,34 +486,10 @@
     </div>
 
     <!-- ====== تبويب الإعدادات ====== -->
-    <div class="tab-panel" id="settingsTab" style="display:none">
-      <div class="card">
-        <div class="section-heading"><div><span class="eyebrow">PREFERENCES & SECURITY</span><h3>الإعدادات والتكاملات</h3></div></div>
-        <div class="settings-grid">
-          <section class="settings-item"><h4>المظهر</h4><p class="muted-sm">التبديل بين الوضع الداكن والفاتح. يحفظ الاختيار محلياً على هذا المتصفح.</p><button class="secondary" type="button" id="settingsThemeBtn">تبديل المظهر</button></section>
-          <section class="settings-item"><h4>اللغة</h4><p class="muted-sm">لغة الواجهة الحالية: العربية. دعم واجهة إنجليزية كاملة يحتاج مرحلة ترجمة مستقلة.</p><span class="settings-state">العربية — مفعّلة</span></section>
-          <section class="settings-item"><h4>مفاتيح API</h4><p class="muted-sm">لا تحفظ هذه النسخة مفاتيح API في المتصفح، ولا توفر اتصالاً مباشراً بمزودي النماذج. أضف المفاتيح لاحقاً عبر Backend آمن فقط.</p><span class="settings-state warning-state">لا يوجد مخزن أسرار خلفي</span></section>
-          <section class="settings-item"><h4>التكاملات والصلاحيات</h4><p class="muted-sm">Shoutrrr والجدولة والتنفيذ المحلي تتطلب API خلفية وتحقق صلاحيات وقائمة سماح للعمليات.</p><span class="settings-state warning-state">تتطلب Backend</span></section>
-        </div>
-      </div>
-    </div>
+    
 
     <!-- ====== تبويب CLI ====== -->
-    <div class="tab-panel" id="cliTab" style="display:none">
-      <div class="card">
-        <h3 style="margin-top:0">🖥️ حالة أدوات CLI</h3>
-        <div class="callout info" style="margin-top:0">
-          <strong>ملاحظة مهمة</strong>
-          هذه الصفحة لا تستطيع فحص جهازك. المسارات أدناه مرجعية فقط، و"غير مؤكد" تعني أن التثبيت لم يتم التحقق منه من داخل المتصفح.
-        </div>
-        <div class="cli-grid">
-          <div class="cli-box"><h4>⚡ Gemini CLI</h4><p>المسار المرجعي: <code>~/.gemini/skills</code></p><p class="status-pill muted-pill">غير مؤكد — يتطلب تثبيتاً محلياً</p></div>
-          <div class="cli-box"><h4>🟣 Claude Code</h4><p>المسار المرجعي: <code>~/.claude/skills</code></p><p class="status-pill muted-pill">غير مؤكد — يتطلب تثبيتاً محلياً</p></div>
-          <div class="cli-box"><h4>🔷 OpenCode</h4><p>المسار المرجعي: <code>~/.config/opencode/skills</code></p><p class="status-pill muted-pill">غير مؤكد — يتطلب تثبيتاً محلياً</p></div>
-          <div class="cli-box"><h4>🟠 Amazon Q CLI</h4><p>المسار المرجعي: <code>~/.aws/q</code></p><p class="status-pill muted-pill">غير مؤكد — يتطلب تثبيتاً محلياً</p></div>
-        </div>
-      </div>
-    </div>
+    
       </section>
     </div>
   </div>
@@ -640,6 +572,7 @@
 </div>
 
 <div class="toast" id="toast"></div>
+<p class="muted-sm" style="text-align:center;padding:0 12px">🔒 الخصوصية: سجلك ومشاريعك تُحفظ في متصفحك. البحث عن المهارات يرسل كلمات البحث إلى GitHub، وتحسين البرومت بمزود خارجي يرسل نصك إليه.</p>
 <script src="app.js"></script>
 <script src="dashboard.js"></script>
 </body>

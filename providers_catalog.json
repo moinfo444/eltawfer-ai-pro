@@ -145,12 +145,6 @@
       "type": "text",
       "icon": "🧪"
     },
-    "sora": {
-      "title": "Sora (OpenAI)",
-      "url": "https://sora.com/",
-      "type": "video",
-      "icon": "🎬"
-    },
     "capcut": {
       "title": "CapCut AI",
       "url": "https://www.capcut.com/",
