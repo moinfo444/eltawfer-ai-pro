@@ -17,7 +17,20 @@
         <p class="muted-sm brand-subtitle">مساحة موحدة للذكاء الاصطناعي والمهارات والأتمتة</p>
       </div>
       <div class="header-actions">
-        <span class="badge-live" id="agentStatus" style="background:rgba(245,158,11,.16);color:#fcd34d;border-color:rgba(245,158,11,.4)">● فحص الوكيل يدوي</span>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <select id="agentBrowserSelect" title="المتصفح الذي سيستخدمه الوكيل المحلي" style="max-width:260px">
+            <option value="auto">تلقائي (أفضل متصفح متاح)</option>
+            <option value="chrome">Google Chrome</option>
+            <option value="edge">Microsoft Edge</option>
+            <option value="brave">Brave</option>
+            <option value="firefox">Firefox</option>
+            <option value="opera">Opera</option>
+            <option value="egolite">Ego Lite (إن كان مدعوماً)</option>
+            <option value="playwright-chromium">Playwright Chromium</option>
+          </select>
+          <button class="secondary" id="testAgentBtnTop">🔌 فحص الوكيل</button>
+          <span class="badge-live" id="agentStatus" style="background:rgba(245,158,11,.16);color:#fcd34d;border-color:rgba(245,158,11,.4)">⚪ لم يتم فحص الوكيل</span>
+        </div>
         <button class="icon-btn" id="themeToggle" title="تبديل المظهر">🌓</button>
       </div>
     </div>
@@ -217,14 +230,36 @@
             <button class="secondary" id="downloadInstallerBtn2">⬇️ تحميل الأمر (.txt)</button>
           </div>
 
-          <h3 style="margin-top:18px">🚀 أوامر التثبيت والمراجعة</h3>
-          <p class="muted-sm">تجهيز ونسخ أوامر التثبيت للمراجعة اليدوية؛ لا يتم تنفيذ أوامر على جهازك من المتصفح.</p>
-          <textarea class="small-textarea" id="localAgentPrompt" placeholder="أمر التثبيت..."></textarea>
+          <h3 style="margin-top:18px">🤖 تنفيذ حقيقي عبر الوكيل المحلي (Windows)</h3>
+          <p class="muted-sm">للتنفيذ الفعلي (فتح المتصفح، لصق البرومبت، الإرسال، انتظار الرد، استخراج النتيجة) شغّل <b>RUN_AGENT.bat</b> من مجلد <code>eltawfer-local-agent</code> ثم افحص الاتصال. إذا طلبت المنصة تسجيل دخول/CAPTCHA أكملها يدوياً في المتصفح الذي فتحه الوكيل.</p>
+          <div class="controls-bar">
+            <div>
+              <label>المتصفح المستخدم</label>
+              <select id="agentBrowserSelect2">
+                <option value="auto">تلقائي (أفضل متصفح متاح)</option>
+                <option value="chrome">Google Chrome</option>
+                <option value="edge">Microsoft Edge</option>
+                <option value="brave">Brave</option>
+                <option value="firefox">Firefox</option>
+                <option value="opera">Opera</option>
+                <option value="egolite">Ego Lite (إن كان مدعوماً)</option>
+                <option value="playwright-chromium">Playwright Chromium</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap">
+              <button class="secondary" id="testAgentBtn">🔌 فحص اتصال الوكيل</button>
+              <button class="primary" id="runAgentTaskBtn">▶ تشغيل المهمة الآن (تنفيذ حقيقي)</button>
+            </div>
+          </div>
+          <label style="display:block;margin-top:10px">البرومبت الذي سيتم إرساله (يمكن تعديله)</label>
+          <textarea class="small-textarea" id="localAgentPrompt" placeholder="سيتم تعبئته تلقائياً من البرومبت المجهز..."></textarea>
           <div class="btn-row">
-            <button class="success" id="sendLocalAgentBtn">📋 نسخ للمراجعة</button>
+            <button class="success" id="sendLocalAgentBtn">📋 نسخ البرومبت</button>
             <button class="secondary" id="downloadInstallerBtn">⬇️ تحميل الأمر (.txt)</button>
           </div>
-          <div class="output-box" id="localAgentLog" style="min-height:80px;font-size:12px">سجل التثبيت...</div>
+          <label style="display:block;margin-top:10px">آخر نتيجة مستلمة من الوكيل</label>
+          <div class="output-box" id="agentLastResult" style="min-height:90px;font-size:12px;white-space:pre-wrap">لا توجد نتيجة بعد.</div>
+          <div class="output-box" id="localAgentLog" style="min-height:100px;font-size:12px">سجل التنفيذ...</div>
         </div>
       </div>
     </div>

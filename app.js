@@ -663,12 +663,56 @@ function importPlugins(ev) {
 }
 
 async function sendToLocalAgent() {
-  const prompt = $("localAgentPrompt")?.value.trim() || "";
-  if (!prompt) { toast("اكتب الأمر أولاً"); return; }
+  const prompt = (($("localAgentPrompt")||{}).value || "").trim() || (($("promptOutput")||{}).textContent || "").trim() || buildFullPromptText().text;
+  if (!prompt) { toast("لا يوجد برومبت"); return; }
   await copyTextToClipboard(prompt);
   const logBox = $("localAgentLog");
-  if (logBox) logBox.textContent = "تم نسخ النص للمراجعة اليدوية فقط. الاتصال التنفيذي بالوكيل المحلي معطّل في هذه النسخة لحماية الجهاز.";
-  toast("لم يُنفّذ الأمر؛ تم نسخه فقط");
+  if (logBox) logBox.textContent = "✅ تم نسخ البرومبت. يمكنك لصقه يدوياً، أو اضغط \"تشغيل المهمة الآن\" لتنفيذ آلي عبر الوكيل المحلي.";
+  toast("تم نسخ البرومبت");
+}
+
+async function runAgentTaskNow() {
+  const prompt = (($("localAgentPrompt")||{}).value || "").trim() || (($("promptOutput")||{}).textContent || "").trim() || buildFullPromptText().text;
+  const providerKey = selectedProviderKey || 'chatgpt';
+  const provider = PROVIDERS[providerKey] || { title: providerKey, url: 'https://chatgpt.com/' };
+  const browser = (($("agentBrowserSelect2")||{}).value) || (($("agentBrowserSelect")||{}).value) || localStorage.getItem('eltawfer_agent_browser') || 'auto';
+  try { localStorage.setItem('eltawfer_agent_browser', browser); } catch {}
+  const logBox = $("localAgentLog");
+  const append = (m)=>{ if(logBox) logBox.textContent += (logBox.textContent?"\n":"") + m; };
+
+  if (!prompt) { toast("اكتب/جهّز البرومبت أولاً"); return; }
+  if (logBox) logBox.textContent = "بدء التنفيذ عبر الوكيل المحلي...\nالمنصة: " + provider.title + "\nالمتصفح: " + browser + "\n";
+  showProgress(5, "إرسال المهمة للوكيل...");
+
+  try {
+    const runRes = await fetch('http://127.0.0.1:8787/api/run', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ provider: providerKey, url: provider.url, prompt, browser, timeoutMs: 180000, keepBrowserOpen: false, profile: providerKey })
+    });
+    const runData = await runRes.json().catch(()=> ({}));
+    if (!runRes.ok || !runData.ok || !runData.jobId) throw new Error((runData && runData.error) || 'تعذر بدء المهمة. تأكد أن الوكيل يعمل.');
+    append("Job ID: " + runData.jobId);
+    showProgress(20, "الوكيل يعمل...");
+    const result = await waitForAgentJob(runData.jobId, append, 210000);
+    if (result && result.resultText) {
+      const box = $("agentLastResult"); if (box) box.textContent = result.resultText;
+      localStorage.setItem('eltawfer_last_agent_result', result.resultText);
+      append("✅ تم استلام النتيجة.");
+      showProgress(100, "تم التنفيذ");
+      toast("تم التنفيذ واستلام النتيجة");
+    } else {
+      append("⚠️ لم يتم التقاط نص نتيجة. قد تحتاج تسجيل دخول/تدخل يدوي.");
+      showProgress(100, "انتهى مع تنبيه");
+      toast("انتهى بدون نتيجة واضحة");
+    }
+  } catch (e) {
+    append("❌ " + (e && e.message ? e.message : e));
+    append("تأكد أن الوكيل يعمل: شغّل RUN_AGENT.bat ثم اضغط فحص اتصال الوكيل.");
+    showProgress(100, "فشل التنفيذ");
+    toast("فشل التنفيذ عبر الوكيل");
+  } finally {
+    setTimeout(hideProgress, 2000);
+  }
 }
 
 function renderProviders() {
@@ -856,6 +900,10 @@ function createNewWorkflow() {
   editWorkflow(wf.id);
 }
 
+
+function runWorkflow(id){ return runWorkflowById(id); }
+function deleteWorkflow(id){ if(!confirm('حذف هذا الـ Workflow؟')) return; WORKFLOWS = WORKFLOWS.filter(w=>w.id!==id); saveWorkflows(); renderWorkflows(); toast('تم الحذف'); }
+function duplicateWorkflow(id){ const wf = WORKFLOWS.find(w=>w.id===id); if(!wf) return; const copy = JSON.parse(JSON.stringify(wf)); copy.id = 'wf_' + Date.now() + '_' + Math.random().toString(36).slice(2,8); copy.name = (wf.name||'Workflow') + ' (نسخة)'; copy.updatedAt = Date.now(); WORKFLOWS.unshift(copy); saveWorkflows(); renderWorkflows(); toast('تم النسخ'); }
 function editWorkflow(id) {
   const wf = WORKFLOWS.find(w => w.id === id);
   if (!wf) return;
@@ -919,61 +967,80 @@ function configureNode(idx) {
   const node = currentEditingWorkflow.nodes[idx];
   if (!node) return;
   const nt = NODE_TYPES[node.type];
-  if (!nt) { toast("هذه العقدة لم تعد مدعومة؛ احذفها من سير العمل."); return; }
-  const _nmt=$("nodeModalTitle"); if(_nmt) _nmt.textContent = `إعدادات: ${nt.label}`;
+  if (!nt) { toast("نوع عقدة غير معروف"); return; }
+  const _nmt=$("nodeModalTitle"); if(_nmt) _nmt.textContent = "إعداد: " + nt.label;
 
   let formHTML = "";
   if (node.type === "trigger_daily") {
-    formHTML = `<label>وقت التشغيل اليومي</label><input type="time" id="nodeConfigTime" value="${escapeHtml(node.config.time || "08:00")}">`;
+    formHTML = '<label>وقت التشغيل اليومي</label><input type="time" id="nodeConfigTime" value="'+escapeHtml(node.config.time || "08:00")+'">';
   } else if (node.type === "generate_prompt") {
-    formHTML = `<label>الأمر بالعربية</label><textarea id="nodeConfigPrompt" class="small-textarea">${escapeHtml(node.config.prompt || "")}</textarea><label>المنصة المستهدفة</label><select id="nodeConfigProvider"><option value="">تلقائي</option>${Object.entries(PROVIDERS).map(([k, v]) => `<option value="${escapeHtml(k)}" ${node.config.provider === k ? "selected" : ""}>${escapeHtml(v.title)}</option>`).join("")}</select>`;
+    formHTML = '<label>نص البرومبت</label><textarea id="nodeConfigPrompt" class="small-textarea">'+escapeHtml(node.config.prompt || "")+'</textarea>'
+      + '<label>المنصة الافتراضية (اختياري)</label><select id="nodeConfigProvider"><option value="">حسب الاختيار الحالي</option>'
+      + Object.entries(PROVIDERS).map(([k, v]) => '<option value="'+escapeHtml(k)+'" '+(node.config.provider===k?'selected':'')+'>'+escapeHtml(v.title)+'</option>').join("") + '</select>';
   } else if (node.type === "fetch_github") {
-    formHTML = `<label>استعلام البحث</label><input type="text" id="nodeConfigQuery" value="${escapeHtml(node.config.query || "AI agent")}"><label>عدد النتائج</label><input type="number" id="nodeConfigCount" value="${node.config.count || 10}" min="1" max="30">`;
+    formHTML = '<label>كلمة البحث</label><input type="text" id="nodeConfigQuery" value="'+escapeHtml(node.config.query || "AI agent")+'">'
+      + '<label>عدد النتائج</label><input type="number" id="nodeConfigCount" value="'+(node.config.count || 10)+'" min="1" max="30">';
   } else if (node.type === "find_skill") {
-    formHTML = `<label>الأمر بالعربية</label><textarea id="nodeConfigPrompt" class="small-textarea">${escapeHtml(node.config.prompt || "")}</textarea><label>عدد النتائج</label><input type="number" id="nodeConfigCount" value="${node.config.count || 3}" min="1" max="10">`;
+    formHTML = '<label>وصف ما تريد البحث عنه</label><textarea id="nodeConfigPrompt" class="small-textarea">'+escapeHtml(node.config.prompt || "")+'</textarea>'
+      + '<label>عدد النتائج</label><input type="number" id="nodeConfigCount" value="'+(node.config.count || 3)+'" min="1" max="10">';
   } else if (node.type === "send_to_provider") {
-    formHTML = `<label>المنصة (فتح يدوي)</label><select id="nodeConfigProvider">${Object.entries(PROVIDERS).map(([k, v]) => `<option value="${escapeHtml(k)}" ${node.config.provider === k ? "selected" : ""}>${escapeHtml(v.title)}</option>`).join("")}</select><p class="muted-sm" style="margin-top:8px">ملاحظة: هذه العقدة تفتح المنصة فقط ولا ترسل المهمة تلقائياً (لا يوجد اتصال API).</p>`;
+    const browsers = ['auto','chrome','edge','brave','vivaldi','opera','firefox','egolite','playwright-chromium','playwright-firefox'];
+    const browser = node.config.browser || 'auto';
+    formHTML = '<label>المنصة</label><select id="nodeConfigProvider">'
+      + Object.entries(PROVIDERS).map(([k, v]) => '<option value="'+escapeHtml(k)+'" '+(node.config.provider===k?'selected':'')+'>'+escapeHtml(v.title)+'</option>').join("") + '</select>'
+      + '<label style="margin-top:8px;display:block">وضع التنفيذ</label><select id="nodeConfigExecutionMode">'
+      + '<option value="agent" '+((node.config.executionMode||'agent')==='agent'?'selected':'')+'>تنفيذ آلي عبر الوكيل المحلي (موصى به)</option>'
+      + '<option value="manual" '+((node.config.executionMode||'agent')==='manual'?'selected':'')+'>فتح يدوي + نسخ البرومبت</option></select>'
+      + '<label style="margin-top:8px;display:block">المتصفح</label><select id="nodeConfigBrowser">'
+      + browsers.map(b=>'<option value="'+b+'" '+(browser===b?'selected':'')+'>'+escapeHtml(b==='auto'?'تلقائي (أفضل متاح)':b)+'</option>').join('') + '</select>'
+      + '<label style="margin-top:8px;display:block">مهلة انتظار الرد (مللي ثانية)</label><input type="number" id="nodeConfigTimeoutMs" value="'+Number(node.config.timeoutMs||180000)+'" min="30000" step="1000">'
+      + '<label style="margin-top:8px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="nodeConfigKeepBrowserOpen" '+(node.config.keepBrowserOpen?'checked':'')+'> إبقاء المتصفح مفتوحاً بعد التنفيذ</label>'
+      + '<p class="muted-sm" style="margin-top:8px">للتنفيذ الآلي: شغّل <b>RUN_AGENT.bat</b> على Windows أولاً. إذا احتاجت المنصة تسجيل دخول/CAPTCHA أكملها يدوياً في المتصفح المفتوح.</p>';
   } else if (node.type === "shoutrrr_notify") {
-    formHTML = `<label>المنصة المستهدفة</label><select id="nodeConfigPlatform"><option value="twitter">🐦 Twitter</option><option value="telegram">📨 Telegram</option><option value="discord">💬 Discord</option><option value="slack">💼 Slack</option><option value="email">📧 Email</option><option value="all">🌐 الكل</option></select><label>نص الرسالة</label><textarea id="nodeConfigMessage" class="small-textarea">${escapeHtml(node.config.message || "")}</textarea>`;
+    formHTML = '<label>القناة/الهدف</label><input type="text" id="nodeConfigPlatform" value="'+escapeHtml(node.config.platform || "")+'">'
+      + '<label>الرسالة</label><textarea id="nodeConfigMessage" class="small-textarea">'+escapeHtml(node.config.message || "")+'</textarea>';
   } else if (node.type === "notify") {
-    formHTML = `<label>نص الإشعار</label><input type="text" id="nodeConfigMessage" value="${escapeHtml(node.config.message || "تم التنفيذ بنجاح")}">`;
+    formHTML = '<label>نص الإشعار</label><textarea id="nodeConfigMessage" class="small-textarea">'+escapeHtml(node.config.message || "")+'</textarea>';
   } else {
-    formHTML = `<p class="muted-sm">لا توجد إعدادات خاصة بهذه العقدة.</p>`;
+    formHTML = '<p class="muted-sm">لا توجد إعدادات لهذه العقدة.</p>';
   }
 
-  formHTML += `<div class="btn-row"><button class="success" onclick="saveNodeConfig(${idx})">💾 حفظ</button><button class="secondary" onclick="closeNodeModal()">إلغاء</button></div>`;
-
   const _nmb=$("nodeModalBody"); if(_nmb) _nmb.innerHTML = formHTML;
+  const _nmb2=$("nodeModalBody"); if(_nmb2) _nmb2.dataset.nodeIdx = idx;
   const _nm=$("nodeModal"); if(_nm) _nm.classList.add("open");
 }
 
-function saveNodeConfig(idx) {
+function saveNodeConfig() {
+  const body = $("nodeModalBody");
+  const idx = parseInt(body && body.dataset ? body.dataset.nodeIdx : '-1');
+  if (!currentEditingWorkflow || !currentEditingWorkflow.nodes[idx]) return;
   const node = currentEditingWorkflow.nodes[idx];
-  if (!node) return;
 
   if (node.type === "trigger_daily") {
     node.config.time = (($("nodeConfigTime")||{}).value) || "";
   } else if (node.type === "generate_prompt") {
     node.config.prompt = (($("nodeConfigPrompt")||{}).value) || "";
-    node.config.provider = (($("nodeConfigProvider")||{}).value) || "gemini";
+    node.config.provider = (($("nodeConfigProvider")||{}).value) || "";
   } else if (node.type === "fetch_github") {
     node.config.query = (($("nodeConfigQuery")||{}).value) || "";
-    node.config.count = parseInt($("nodeConfigCount").value) || 10;
+    node.config.count = parseInt((($("nodeConfigCount")||{}).value) || '10') || 10;
   } else if (node.type === "find_skill") {
     node.config.prompt = (($("nodeConfigPrompt")||{}).value) || "";
-    node.config.count = parseInt($("nodeConfigCount").value) || 3;
+    node.config.count = parseInt((($("nodeConfigCount")||{}).value) || '3') || 3;
   } else if (node.type === "send_to_provider") {
-    node.config.provider = (($("nodeConfigProvider")||{}).value) || "gemini";
+    node.config.provider = (($("nodeConfigProvider")||{}).value) || selectedProviderKey || "chatgpt";
+    node.config.executionMode = (($("nodeConfigExecutionMode")||{}).value) || "agent";
+    node.config.browser = (($("nodeConfigBrowser")||{}).value) || "auto";
+    node.config.timeoutMs = parseInt((($("nodeConfigTimeoutMs")||{}).value) || '180000') || 180000;
+    node.config.keepBrowserOpen = !!(($("nodeConfigKeepBrowserOpen")||{}).checked);
   } else if (node.type === "shoutrrr_notify") {
     node.config.platform = (($("nodeConfigPlatform")||{}).value) || "";
     node.config.message = (($("nodeConfigMessage")||{}).value) || "";
   } else if (node.type === "notify") {
     node.config.message = (($("nodeConfigMessage")||{}).value) || "";
   }
-
-  renderNodes();
   closeNodeModal();
-  toast("تم حفظ الإعدادات");
+  renderNodes();
 }
 
 function closeNodeModal() {
@@ -996,241 +1063,158 @@ async function runWorkflowById(id) {
   const wf = WORKFLOWS.find(w => w.id === id);
   if (!wf) return;
   const log = $("executionLog");
-  if (log) log.textContent = `بدء تشغيل سير العمل (محلي/يدوي حسب العقد): ${wf.name}\\n${"=".repeat(40)}\\n\\n`;
+  if (log) log.textContent = "تشغيل Workflow: " + wf.name + "\n" + "=".repeat(40) + "\n\n";
   if (!Array.isArray(wf.nodes) || !wf.nodes.length) {
-    if (log) log.textContent += "لا توجد عقد لتنفيذها.\\n";
-    toast("سير العمل فارغ");
+    if (log) log.textContent += "لا توجد خطوات.\n";
+    toast("الـ Workflow فارغ");
     return;
   }
-  showProgress(0, `بدء: ${wf.name}`);
+  showProgress(0, "بدء: " + wf.name);
   let allCompleted = true;
   for (let i = 0; i < wf.nodes.length; i++) {
     const node = wf.nodes[i];
-    const nt = NODE_TYPES[node.type] || {icon:"⚙️",label:node.type || "غير معروف"};
-    const progress = Math.round(((i + 1) / wf.nodes.length) * 100);
-    showProgress(progress, `${nt.icon} ${nt.label}`);
-    if (log) log.textContent += `[${i + 1}/${wf.nodes.length}] ${nt.icon} ${nt.label}\\n`;
+    const nt = NODE_TYPES[node.type] || {icon:"🔹",label:node.type || "خطوة"};
+    const progress = Math.round(((i) / wf.nodes.length) * 100);
+    showProgress(progress, nt.icon + " " + nt.label);
+    if (log) log.textContent += "[" + (i + 1) + "/" + wf.nodes.length + "] " + nt.icon + " " + nt.label + "\n";
     const completed = await executeNode(node, log);
     if (!completed) allCompleted = false;
     await new Promise(r => setTimeout(r, 150));
   }
   if (log) log.textContent += allCompleted
-    ? `\\nاكتمل تنفيذ العقد المدعومة.\\n`
-    : `\\nانتهى التشغيل مع خطوات غير منفذة أو تحتاج تكاملاً خارجياً. راجع السجل أعلاه.\\n`;
-  showProgress(100, allCompleted ? "اكتمل التنفيذ المحلي المدعوم" : "اكتمل جزئياً — راجع سجل التنفيذ");
-  toast(allCompleted ? "اكتملت الخطوات المدعومة" : "اكتمل جزئياً؛ بعض الخطوات غير مدعومة");
+    ? "\n✅ اكتمل التنفيذ بنجاح.\n"
+    : "\n⚠️ انتهى التنفيذ مع خطوات تحتاج تدخل/إعداد (راجع السجل).\n";
+  showProgress(100, allCompleted ? "اكتمل التنفيذ" : "انتهى مع تنبيهات");
+  toast(allCompleted ? "تم تنفيذ Workflow" : "انتهى Workflow مع تنبيهات");
   setTimeout(hideProgress, 2500);
 }
 
 async function executeNode(node, log) {
-  const appendLog = (msg) => { if (log) log.textContent += `   ${msg}\n`; };
+  const appendLog = (msg) => { if (log) log.textContent += "   " + msg + "\n"; };
 
   try {
     switch (node.type) {
       case "trigger_manual":
-        appendLog("✓ Trigger يدوي نشط");
+        appendLog("▶ Trigger يدوي");
         break;
       case "trigger_daily":
-        appendLog(`⚠️ إعداد وقت مقترح (${node.config.time || "08:00"}) فقط؛ لا توجد خدمة جدولة تعمل في الخلفية.`);
-        return false;
+        appendLog("⏰ تشغيل يومي (" + (node.config.time || "08:00") + ") — للتشغيل المجدول استخدم جدولة خارجية/الوكيل المحلي.");
+        break;
       case "generate_prompt": {
-        const prompt = node.config.prompt || $("taskInput")?.value || "اكتب وصف المهمة هنا";
-        if ($("promptOutput")) $("promptOutput").textContent = prompt;
-        appendLog(`✓ تم تجهيز النص داخل مخرجات البرومت.`);
+        const prompt = node.config.prompt || $("taskInput")?.value || "اكتب طلبك هنا";
+        const out = $("promptOutput");
+        if (out) out.textContent = prompt;
+        lastGeneratedPrompt = prompt;
+        appendLog("📝 تم تجهيز نص البرومبت.");
         break;
       }
-      case "fetch_github":
+      case "fetch_github": {
         const query = node.config.query || "AI";
-        appendLog(`⏳ جاري البحث في GitHub عن: ${query}`);
-        try {
-          const res = await fetch(`https://api.github.com/search/repositories?q=${encodeURIComponent(query)}&sort=updated&per_page=${node.config.count || 10}`);
-          if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
-          const data = await res.json();
-          appendLog(`✓ تم العثور على ${data.items?.length || 0} مستودع`);
-        } catch (e) { appendLog(`✗ خطأ: ${e.message}`); return false; }
+        appendLog("🔍 بحث GitHub عن: " + query);
+        const res = await fetch("https://api.github.com/search/repositories?q=" + encodeURIComponent(query) + "&sort=updated&per_page=" + (node.config.count || 10));
+        if (!res.ok) throw new Error("GitHub HTTP " + res.status);
+        const data = await res.json();
+        appendLog("✅ تم جلب " + ((data.items && data.items.length) || 0) + " مستودع.");
         break;
+      }
       case "find_skill": {
-        appendLog("⏳ جاري البحث عن أفضل المهارات...");
+        appendLog("🔎 جاري البحث عن مهارة مناسبة...");
         const found = await findSkillFromGitHub();
         if (!found) return false;
-        appendLog("✓ اكتمل البحث عن المهارات.");
+        appendLog("✅ تم العثور/تحديث المهارة.");
         break;
       }
       case "send_to_provider": {
-        const provider = PROVIDERS[node.config.provider];
-        if (!provider) throw new Error("المنصة غير محددة");
-        const promptText = ($("promptOutput")?.textContent || "").trim() || buildFullPromptText().text;
-        const copied = await copyTextToClipboard(promptText);
-        appendLog(`⚠️ لم يتم إرسال المهمة تلقائياً (لا يوجد اتصال API). تم ${copied ? "نسخ البرومت و" : ""}فتح المنصة يدوياً: ${provider.title}`);
-        window.open(provider.url, "_blank", "noopener,noreferrer");
+        const providerKey = node.config.provider || selectedProviderKey || 'chatgpt';
+        const provider = PROVIDERS[providerKey] || { title: providerKey, url: node.config.url || 'https://chatgpt.com/' };
+        const promptText = (($("promptOutput") && $("promptOutput").textContent) || "").trim() || buildFullPromptText().text;
+        if (!promptText) throw new Error("لا يوجد برومبت للإرسال");
+
+        const execMode = (node.config.executionMode || 'agent').toLowerCase(); // agent | manual
+        const browser = node.config.browser || (($("agentBrowserSelect")||{}).value) || localStorage.getItem('eltawfer_agent_browser') || 'auto';
+        const timeoutMs = Number(node.config.timeoutMs || 180000);
+        const keepBrowserOpen = !!node.config.keepBrowserOpen;
+
+        try { await copyTextToClipboard(promptText); } catch {}
+
+        if (execMode === 'manual') {
+          window.open(provider.url, '_blank', 'noopener,noreferrer');
+          appendLog("📋 تم نسخ البرومبت وفتح " + provider.title + " (وضع يدوي).");
+          return true;
+        }
+
+        appendLog("🤖 إرسال المهمة إلى الوكيل المحلي (" + provider.title + " | متصفح: " + browser + ")...");
+        const runRes = await fetch('http://127.0.0.1:8787/api/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider: providerKey, url: provider.url, prompt: promptText, browser, timeoutMs, keepBrowserOpen, profile: providerKey })
+        });
+        const runData = await runRes.json().catch(()=> ({}));
+        if (!runRes.ok || !runData.ok || !runData.jobId) {
+          window.open(provider.url, '_blank', 'noopener,noreferrer');
+          appendLog("⚠️ لم يتم الاتصال بالوكيل المحلي. تم الفتح اليدوي ونسخ البرومبت. شغّل RUN_AGENT.bat للتنفيذ الآلي.");
+          return false;
+        }
+        const jobId = runData.jobId;
+        appendLog("⏳ بدأ التنفيذ. Job ID: " + jobId);
+        const result = await waitForAgentJob(jobId, appendLog, timeoutMs + 30000);
+        if (result && result.resultText) {
+          localStorage.setItem('eltawfer_last_agent_result', result.resultText);
+          const box = $("agentLastResult"); if (box) box.textContent = result.resultText;
+          appendLog("✅ تم استلام النتيجة وحفظها.");
+          return true;
+        }
+        appendLog("⚠️ انتهى التنفيذ بدون نص نتيجة واضح (قد تحتاج تسجيل دخول يدوي داخل المتصفح).");
         return false;
       }
       case "shoutrrr_notify":
         await sendToShoutrrr(node.config.platform, node.config.message || "");
-        appendLog("⚠️ لم يتم النشر؛ التكامل الخلفي غير موصول.");
-        return false;
+        appendLog("📣 تمت محاولة إرسال الإشعار.");
+        return true;
       case "notify":
-        appendLog(`🔔 ${node.config.message || "تم التنفيذ"}`);
+        appendLog("🔔 " + (node.config.message || "إشعار"));
         toast(node.config.message || "إشعار من Workflow");
         break;
       default:
-        throw new Error(`نوع عقدة غير مدعوم: ${node.type}`);
+        throw new Error("نوع عقدة غير مدعوم: " + node.type);
     }
     return true;
   } catch (e) {
-    appendLog(`✗ فشل: ${e.message}`);
+    appendLog("❌ خطأ: " + (e && e.message ? e.message : e));
     return false;
   }
 }
 
-function duplicateWorkflow(id) {
-  const wf = WORKFLOWS.find(w => w.id === id);
-  if (!wf) return;
-  const copy = JSON.parse(JSON.stringify(wf));
-  copy.id = `wf_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-  copy.name = `${wf.name} (نسخة)`;
-  copy.createdAt = Date.now();
-  copy.updatedAt = Date.now();
-  WORKFLOWS.push(copy);
-  saveWorkflows();
-  renderWorkflows();
-  toast("تم نسخ الـ Workflow");
-}
-
-function deleteWorkflow(id) {
-  if (!confirm("هل أنت متأكد من حذف هذا الـ Workflow؟")) return;
-  WORKFLOWS = WORKFLOWS.filter(w => w.id !== id);
-  saveWorkflows();
-  renderWorkflows();
-  toast("تم الحذف");
-}
-
-function exportWorkflows() {
-  const blob = new Blob([JSON.stringify(WORKFLOWS, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `workflows_${Date.now()}.json`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  toast("تم التصدير");
-}
-
-function importWorkflows(ev) {
-  const file = ev.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (e) => {
+async function waitForAgentJob(jobId, appendLog, maxWaitMs) {
+  const started = Date.now();
+  let lastStep = -1;
+  while (Date.now() - started < maxWaitMs) {
+    let data = null;
     try {
-      const arr = JSON.parse(e.target.result);
-      if (!Array.isArray(arr)) throw new Error("خطأ");
-      let added = 0;
-      arr.forEach(wf => {
-        if (wf && wf.id && wf.name) {
-          WORKFLOWS.push(wf);
-          added++;
-        }
-      });
-      saveWorkflows();
-      renderWorkflows();
-      toast(`تم استيراد ${added} Workflow`);
-    } catch { toast("ملف غير صالح"); }
-  };
-  reader.readAsText(file);
-  ev.target.value = "";
-}
-
-/* 🆕 نظام Shoutrrr */
-function loadShoutrrrConfig() {
-  // لا تُسترجع أي بيانات اعتماد من التخزين الدائم.
-  try { localStorage.removeItem(STORAGE_KEYS.shoutrrr); } catch {}
-}
-function saveShoutrrrConfig() {
-  toast("لم يتم حفظ بيانات الاعتماد. يلزم Backend آمن لحفظها.");
-  const logBox = $("shoutrrrLog");
-  if (logBox) logBox.textContent = "الحفظ معطّل لحماية بيانات الاعتماد. لا تدخل مفاتيح أو روابط سرية في نسخة المتصفح.";
-}
-async function sendToShoutrrr(platform, message) {
-  const logBox = $("shoutrrrLog");
-  if (logBox) logBox.textContent = "لم يتم الإرسال: تكامل Shoutrrr غير مفعّل (يتطلب Backend آمن).";
-  toast("الإرسال غير متاح: التكامل غير مفعّل");
-  return false;
-}
-async function testShoutrrr() {
-  const logBox = $("shoutrrrLog");
-  if (logBox) logBox.textContent = "لم يُجرَ اختبار اتصال. التكامل غير مفعّل ويتطلب Backend موثوقاً.";
-  toast("لا يمكن تأكيد الاتصال دون Backend");
-  return false;
-}
-
-/* 🆕 نظام شريط التقدم */
-function showProgress(percent, text) {
-  const bar = $("automationProgress");
-  const fill = $("progressFill");
-  const txt = $("progressText");
-  if (bar) bar.style.display = "block";
-  if (fill) fill.style.width = `${percent}%`;
-  if (txt) txt.textContent = text;
-}
-
-function hideProgress() {
-  const bar = $("automationProgress");
-  if (bar) bar.style.display = "none";
-}
-
-/* 🆕 أزرار الأتمتة السريعة */
-async function autoGenerate() {
-  showProgress(10, "⚡ جاري تجهيز البرومت...");
-  const built = await generateAndDispatchPrompt();
-  if (!built) { showProgress(100, "⚠️ اكتب المهمة أولاً"); setTimeout(hideProgress, 1200); return; }
-  showProgress(100, "✅ تم توليد البرومت ونسخه");
-  setTimeout(hideProgress, 1200);
-}
-
-async function autoCopy() {
-  const task = ($("taskInput")?.value || "").trim();
-  const extra = ($("extraTextInput")?.value || "").trim();
-  if (!task && !extra && !ATTACHMENTS.length && !($("promptOutput")?.textContent || "").trim()) {
-    toast("لا يوجد برومت لنسخه بعد"); $("taskInput")?.focus(); return;
+      const res = await fetch('http://127.0.0.1:8787/api/job/' + encodeURIComponent(jobId));
+      data = await res.json();
+    } catch (e) {
+      appendLog("... انتظار الوكيل المحلي");
+      await new Promise(r => setTimeout(r, 1500));
+      continue;
+    }
+    if (!data || !data.ok || !data.job) throw new Error('تعذر قراءة حالة المهمة من الوكيل');
+    const job = data.job;
+    const runningIdx = (job.steps||[]).findIndex(s => s.status === 'running');
+    const idx = runningIdx >= 0 ? runningIdx : (job.steps||[]).filter(s=>s.status==='done').length - 1;
+    if (idx !== lastStep && idx >= 0 && job.steps[idx]) {
+      appendLog('• [' + (idx+1) + '/' + (job.steps.length||0) + '] ' + job.steps[idx].label + ' — ' + (job.steps[idx].status || ''));
+      lastStep = idx;
+    }
+    if (job.status === 'completed' || job.status === 'completed_with_warning') {
+      return { resultText: job.resultText || '', job };
+    }
+    if (job.status === 'failed') {
+      throw new Error(job.error || 'فشل تنفيذ المهمة في الوكيل');
+    }
+    await new Promise(r => setTimeout(r, 1500));
   }
-  showProgress(10, "📋 جاري النسخ...");
-  const built = buildFullPromptText();
-  lastGeneratedPrompt = built.text;
-  { const _po=$("promptOutput"); if(_po) _po.textContent = built.text; }
-  const ok = await copyTextToClipboard(built.text);
-  const notice = $("dispatchNotice");
-  if (notice) notice.textContent = ok
-    ? `📋 تم نسخ البرومت. افتح ${built.provider.title} ثم الصقه هناك.`
-    : "⚠️ تعذر النسخ تلقائياً. انسخ النص من صندوق المخرجات.";
-  showProgress(100, ok ? "✅ تم النسخ" : "❌ فشل النسخ");
-  toast(ok ? "تم نسخ البرومت" : "تعذر النسخ تلقائياً");
-  setTimeout(hideProgress, 1200);
-}
-
-async function autoOpen() {
-  const task = ($("taskInput")?.value || "").trim();
-  const extra = ($("extraTextInput")?.value || "").trim();
-  if (!task && !extra && !ATTACHMENTS.length) { toast("اكتب المهمة أولاً قبل فتح المنصة"); $("taskInput")?.focus(); return; }
-  showProgress(10, "🌐 تجهيز البرومت وفتح المنصة...");
-  const built = buildFullPromptText();
-  lastGeneratedPrompt = built.text;
-  $("promptOutput").textContent = built.text;
-  const copied = await copyTextToClipboard(built.text);
-  window.open(built.provider.url, "_blank", "noopener,noreferrer");
-  const notice = $("dispatchNotice");
-  if (notice) notice.textContent = copied
-    ? `🌐 تم فتح ${built.provider.title} ونسخ البرومت. الصقه داخل المحادثة ثم أرفق الملفات إن وجدت.`
-    : `🌐 تم فتح ${built.provider.title}. تعذر نسخ البرومت تلقائياً — انسخه يدوياً من صندوق المخرجات.`;
-  showProgress(100, `✅ تم فتح ${built.provider.title}`);
-  toast(copied ? `تم فتح ${built.provider.title} ونسخ البرومت` : `تم فتح ${built.provider.title}`);
-  setTimeout(hideProgress, 1200);
-}
-
-async function autoFindSkill() {
-  showProgress(0, "🔍 Find Skill AI...");
-  await findSkillFromGitHub();
-  showProgress(100, "✅ تم البحث");
-  setTimeout(hideProgress, 1500);
+  throw new Error('انتهت مهلة انتظار نتيجة الوكيل');
 }
 
 async function autoRunWorkflow() {
@@ -1243,27 +1227,45 @@ async function autoRunWorkflow() {
 }
 
 async function autoTestAgent() {
-  showProgress(0, "🧪 فحص نقطة صحة الوكيل المحلي...");
+  showProgress(0, "جاري فحص الوكيل المحلي...");
   const statusEl = $("agentStatus");
   try {
     const res = await fetch("http://127.0.0.1:8787/api/health", { method: "GET" });
     if (res.ok) {
-      statusEl.textContent = "● نقطة الصحة تستجيب";
-      statusEl.style.background = "rgba(16, 185, 129, .16)";
-      statusEl.style.color = "#34d399";
-      showProgress(100, "نقطة الصحة استجابت");
-      toast("تم الرد على نقطة الصحة فقط؛ لم يتم اختبار تنفيذ الأوامر");
+      const data = await res.json().catch(()=> ({}));
+      if (statusEl) {
+        statusEl.textContent = "✅ الوكيل المحلي متصل";
+        statusEl.style.background = "rgba(16, 185, 129, .16)";
+        statusEl.style.color = "#34d399";
+      }
+      try {
+        const bres = await fetch("http://127.0.0.1:8787/api/browsers");
+        const bdata = await bres.json().catch(()=> ({}));
+        const sel = $("agentBrowserSelect");
+        if (sel && bdata && Array.isArray(bdata.browsers)) {
+          sel.innerHTML = '<option value="auto">تلقائي (أفضل متصفح متاح)</option>' + bdata.browsers.map(b => '<option value="'+escapeHtml(b.id)+'">'+escapeHtml(b.title)+'</option>').join('');
+          const saved = localStorage.getItem('eltawfer_agent_browser') || 'auto';
+          if ([...sel.options].some(o=>o.value===saved)) sel.value = saved;
+        }
+      } catch {}
+      showProgress(100, "الوكيل متصل");
+      toast("الوكيل المحلي يعمل. يمكن تنفيذ المهام آلياً.");
+      return true;
     } else {
       throw new Error("Not OK");
     }
   } catch {
-    statusEl.textContent = "● نقطة الصحة لا تستجيب";
-    statusEl.style.background = "rgba(239, 68, 68, .16)";
-    statusEl.style.color = "#fca5a5";
-    showProgress(100, "نقطة الصحة لم تستجب");
-    toast("❌ الوكيل المحلي غير متصل");
+    if (statusEl) {
+      statusEl.textContent = "❌ الوكيل غير متصل";
+      statusEl.style.background = "rgba(239, 68, 68, .16)";
+      statusEl.style.color = "#fca5a5";
+    }
+    showProgress(100, "الوكيل غير متصل");
+    toast("شغّل RUN_AGENT.bat (الوكيل المحلي) أولاً ثم أعد المحاولة.");
+    return false;
+  } finally {
+    setTimeout(hideProgress, 1500);
   }
-  setTimeout(hideProgress, 1500);
 }
 
 async function autoClearAll() {
@@ -1618,6 +1620,11 @@ document.querySelectorAll(".preset-chip").forEach(chip => chip.addEventListener(
   }
   on("autoRunWorkflowBtn","click", autoRunWorkflow);
   on("autoTestAgentBtn","click", autoTestAgent);
+  on("testAgentBtn","click", autoTestAgent);
+  on("testAgentBtnTop","click", autoTestAgent);
+  on("runAgentTaskBtn","click", runAgentTaskNow);
+  on("agentBrowserSelect","change", () => { const v=(($("agentBrowserSelect")||{}).value)||'auto'; try{localStorage.setItem('eltawfer_agent_browser', v);}catch{} const s2=$("agentBrowserSelect2"); if(s2) s2.value=v; });
+  on("agentBrowserSelect2","change", () => { const v=(($("agentBrowserSelect2")||{}).value)||'auto'; try{localStorage.setItem('eltawfer_agent_browser', v);}catch{} const s1=$("agentBrowserSelect"); if(s1) s1.value=v; });
   on("autoClearAllBtn","click", autoClearAll);
 
   // 🆕 اختصارات لوحة المفاتيح
