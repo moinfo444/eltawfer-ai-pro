@@ -1,0 +1,14 @@
+{
+  "name": "eltawfer-local-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local execution agent for Eltawfer AI Pro (Windows, multi-browser)",
+  "scripts": {
+    "start": "node agent.mjs",
+    "install-browsers": "npx playwright install chromium firefox"
+  },
+  "dependencies": {
+    "playwright": "^1.52.0"
+  }
+}

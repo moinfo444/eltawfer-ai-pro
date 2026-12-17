@@ -586,3 +586,6 @@ footer { color:var(--muted); }
 .callout.info{background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.8}
 .eyebrow{font-size:11px;letter-spacing:.08em;color:#7dd3fc;margin-bottom:6px;font-weight:700}
 @media (max-width: 800px){ .simple-steps{grid-template-columns:1fr} }
+
+.start-steps{margin:0 0 16px;padding:12px 34px 12px 12px;border:1px solid var(--accent-2);border-radius:10px;line-height:2}
+.owner{text-align:center;padding:16px;font-size:13px;opacity:.8}

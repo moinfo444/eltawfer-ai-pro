@@ -154,7 +154,8 @@ const toast = (msg) => {
   if (!t) return;
   t.textContent = msg;
   t.classList.add("show");
-  setTimeout(() => t.classList.remove("show"), 2300);
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove("show"), 2300);
 };
 
 function isSafeHttpUrl(raw) {
@@ -1217,7 +1218,6 @@ async function waitForAgentJob(jobId, appendLog, maxWaitMs) {
   throw new Error('انتهت مهلة انتظار نتيجة الوكيل');
 }
 
-async 
 function showProgress(percent, text) {
   const bar = $("automationProgress");
   const fill = $("progressFill");
@@ -1230,10 +1230,10 @@ function hideProgress() {
   const bar = $("automationProgress");
   if (bar) bar.style.display = "none";
 }
-function autoGenerate() {
+async function autoGenerate() {
   showProgress(10, "جاري تجهيز البرومبت...");
   try {
-    const built = generateAndDispatchPrompt();
+    const built = await generateAndDispatchPrompt();
     if (!built) { showProgress(100, "لم يتم تجهيز البرومبت"); setTimeout(hideProgress, 1200); return; }
     showProgress(100, "✅ تم تجهيز البرومبت");
   } catch(e) {
@@ -1253,6 +1253,7 @@ async function autoCopy() {
 }
 async function autoOpen() {
   const provider = PROVIDERS[selectedProviderKey] || PROVIDERS.gemini;
+  if (!(($("taskInput")||{}).value || "").trim() && !lastGeneratedPrompt) { toast("اكتب المهمة أولاً"); $("taskInput")?.focus(); return; }
   const text = (($("promptOutput")||{}).textContent || "").trim() || buildFullPromptText().text;
   if (text && !text.includes("سيظهر البرومت")) { try { await copyTextToClipboard(text); } catch {} }
   if (provider && provider.url) window.open(provider.url, '_blank', 'noopener');
@@ -1292,7 +1293,7 @@ async function autoTestAgent() {
       try {
         const bres = await fetch("http://127.0.0.1:8787/api/browsers");
         const bdata = await bres.json().catch(()=> ({}));
-        const sel = $("agentBrowserSelect");
+        for (const sel of [$("agentBrowserSelect"), $("agentBrowserSelect2")])
         if (sel && bdata && Array.isArray(bdata.browsers)) {
           sel.innerHTML = '<option value="auto">تلقائي (أفضل متصفح متاح)</option>' + bdata.browsers.map(b => '<option value="'+escapeHtml(b.id)+'">'+escapeHtml(b.title)+'</option>').join('');
           const saved = localStorage.getItem('eltawfer_agent_browser') || 'auto';
@@ -1411,7 +1412,8 @@ async function init() {
 
   // لا تُضاف مستودعات GitHub تلقائياً؛ الإضافة بزر التحديث فقط.
 
-  const defaultTab = $("chatTab") ? "chatTab" : ($("homeTab") ? "homeTab" : ($("dashboardTab") ? "dashboardTab" : ((document.querySelector(".tab-panel")||{}).id)));
+  let savedTab = ""; try { savedTab = localStorage.getItem("activeTab") || ""; } catch {}
+  const defaultTab = $(savedTab)?.classList.contains("tab-panel") ? savedTab : $("chatTab") ? "chatTab" : ($("homeTab") ? "homeTab" : ($("dashboardTab") ? "dashboardTab" : ((document.querySelector(".tab-panel")||{}).id)));
   try { switchTab(defaultTab); } catch (e) {
     console.warn("switchTab failed", e);
     const el = defaultTab ? $(defaultTab) : null;
