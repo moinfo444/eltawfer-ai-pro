@@ -130,8 +130,11 @@
   async function init() {
     if (!$('marketingTab')) return;
     try {
-      const r = await fetch('data/marketing_commands.json');
-      if (r.ok) MKT_CMDS = (await r.json()).commands || [];
+      try {
+        const r = await window.__eltawferFetch('data/marketing_commands.json');
+        if (r.ok) MKT_CMDS = (await r.json()).commands || [];
+      } catch {}
+      if (!MKT_CMDS.length) MKT_CMDS = ((typeof window.getEmbeddedJson === 'function') ? window.getEmbeddedJson('data/marketing_commands.json') : null)?.commands || [];
     } catch {}
     renderMktCommands();
     const saved = load();

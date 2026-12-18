@@ -16,7 +16,10 @@
 
   async function initTemplates() {
     const sel = $('templateSelect'); if (!sel) return;
-    let data; try { data = await (await fetch('data/templates.json')).json(); } catch (e) { sel.disabled = true; return; }
+    let data;
+    try { data = await (await window.__eltawferFetch('data/templates.json')).json(); }
+    catch (e) { data = (typeof window.getEmbeddedJson === 'function') ? window.getEmbeddedJson('data/templates.json') : null; }
+    if (!data) { sel.disabled = true; return; }
     const templates = data.templates || [];
     const groups = data.groups || {};
     Object.entries(groups).forEach(([k, label]) => {

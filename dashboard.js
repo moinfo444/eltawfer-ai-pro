@@ -56,7 +56,10 @@
   }
 
   function initDashboard() {
-    fetch('data/router_rules.json').then(r => r.json()).then(j => { if (Array.isArray(j.rules)) rules = j.rules; }).catch(() => {});
+    window.__eltawferFetch('data/router_rules.json').then(r => r.json()).then(j => { if (Array.isArray(j.rules)) rules = j.rules; }).catch(() => {
+    const embedded = (typeof window.getEmbeddedJson === 'function') ? window.getEmbeddedJson('data/router_rules.json') : null;
+    if (embedded && Array.isArray(embedded.rules)) rules = embedded.rules;
+  });
     refreshDashboardCounts();
     document.addEventListener('eltawfer:ready', refreshDashboardCounts);
     $('routeTaskBtn')?.addEventListener('click', routeTask);
