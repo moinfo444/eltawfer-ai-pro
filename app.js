@@ -90,6 +90,20 @@ let selectedProviderKey = "gemini";
 let lastGeneratedPrompt = "";
 let onlyFavorites = false;
 let providerTypeFilter = "all";
+let providerPlanFilter = "all";
+const PROVIDER_PLANS = {
+  free: new Set(["gemini","claude","chatgpt","deepseek","qwen","perplexity","grok","mistral","copilot","metaai","kimi","glm","huggingchat","opencode","stability","playground","civitai","seaart","haiper","meshy","gamma","trellis"]),
+  limited: new Set(["together","openrouter","bedrock","amazonq","magnific","krea","flux","imagen","ideogram","runway","pika","luma","minimax","elevenlabs","suno","udio","meshy","tripo","rodin","csm","lumaGenie","recraft","clipdrop","firefly","leonardo"]),
+  paid: new Set(["midjourney","nightcafe","tensor","veo","kling","heygen","synthesia","murf","playht","aiva"]),
+  labels: { free: "مجاني بالكامل", limited: "مجاني محدود / توكنات", paid: "مدفوع / اشتراك" },
+  classes: { free: "free", limited: "limited", paid: "paid" }
+};
+function getProviderPlan(k) {
+  if (PROVIDER_PLANS.free.has(k)) return "free";
+  if (PROVIDER_PLANS.limited.has(k)) return "limited";
+  if (PROVIDER_PLANS.paid.has(k)) return "paid";
+  return "limited";
+}
 let WORKFLOWS = [];
 let currentEditingWorkflow = null;
 
@@ -603,53 +617,69 @@ function importPlugins(ev) {
 
 
 function renderProviders() {
-  const grid = $("providerGrid");
-  if (!grid) return;
+  const TYPE_TAG_CLASS = { text: "txt", image: "img", video: "vid", audio: "aud", "3d": "thr", aws: "aws" };
+  const TYPE_LABELS = { text: "?? ????", image: "?? ???", video: "?? ?????", audio: "?? ???", "3d": "?? 3D", aws: "?? AWS" };
   const search = ((($("providerSearch")||{}).value) || "").trim().toLowerCase();
-  const typeFilter = providerTypeFilter;
 
-  const entries = Object.entries(PROVIDERS).filter(([k, p]) => {
-    if (typeFilter !== "all" && p.type !== typeFilter) return false;
+  const matches = (k, p) => {
+    if (providerTypeFilter !== "all" && p.type !== providerTypeFilter) return false;
+    if (providerPlanFilter !== "all" && getProviderPlan(k) !== providerPlanFilter) return false;
     if (search && !(`${p.title} ${k}`.toLowerCase().includes(search))) return false;
     return true;
-  });
+  };
 
-  if (!entries.length) {
-    grid.innerHTML = '<div class="muted-sm">لا توجد منصات مطابقة.</div>';
+  const cardHtml = ([k, p]) => {
+    const isSelected = k === selectedProviderKey;
+    const plan = getProviderPlan(k);
+    const tagClass = TYPE_TAG_CLASS[p.type] || "txt";
+    return `<div class="provider-card ${isSelected ? "selected" : ""}" data-pkey="${escapeHtml(k)}"><div class="provider-card-head"><span class="ptype-tag ${tagClass}">${TYPE_LABELS[p.type] || ""}</span><span class="plan-badge ${PROVIDER_PLANS.classes[plan]}">${PROVIDER_PLANS.labels[plan]}</span></div><h4>${escapeHtml(p.icon)} ${escapeHtml(p.title)}</h4><small>${escapeHtml(p.url)}</small><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="mini-action-btn ${isSelected ? "success" : "secondary"}" data-open="${escapeHtml(k)}">${isSelected ? "? ??????" : "??? ?"}</button></div></div>`;
+  };
+
+  const wire = (grid) => {
+    grid.querySelectorAll(".provider-card").forEach(card => {
+      card.addEventListener("click", (e) => {
+        if (e.target.closest("button")) return;
+        selectedProviderKey = card.dataset.pkey;
+        try { localStorage.setItem(STORAGE_KEYS.selectedProvider, selectedProviderKey); } catch {}
+        renderProviders();
+        toast(`?? ??????: ${PROVIDERS[selectedProviderKey].title}`);
+      });
+    });
+    grid.querySelectorAll("[data-open]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const k = btn.dataset.open;
+        selectedProviderKey = k;
+        try { localStorage.setItem(STORAGE_KEYS.selectedProvider, k); } catch {}
+        renderProviders();
+        const p = PROVIDERS[k];
+        if (p && p.url) window.open(p.url, "_blank", "noopener,noreferrer");
+      });
+    });
+  };
+
+  const legacy = $("providerGrid");
+  const entries = Object.entries(PROVIDERS).filter(([k, p]) => matches(k, p));
+  const groupedMode = !!$("providerGridFree");
+
+  if (groupedMode) {
+    ["free","limited","paid"].forEach(plan => {
+      const wrap = document.querySelector('.provider-group[data-plan-group="'+plan+'"]');
+      const grid = $("providerGrid" + plan.charAt(0).toUpperCase() + plan.slice(1));
+      const list = entries.filter(([k]) => getProviderPlan(k) === plan);
+      if (wrap) wrap.hidden = providerPlanFilter !== "all" && providerPlanFilter !== plan;
+      if (grid) { grid.innerHTML = list.length ? list.map(cardHtml).join("") : '<div class="muted-sm">?? ???? ????? ?????? ?? ??? ?????.</div>'; wire(grid); }
+    });
+    if (legacy) legacy.hidden = true;
     return;
   }
 
-  const TYPE_TAG_CLASS = { text: "txt", image: "img", video: "vid", audio: "aud", "3d": "thr", aws: "aws" };
-  const TYPE_LABELS = { text: "📝 نصوص", image: "🎨 صور", video: "🎬 فيديو", audio: "🎵 صوت", "3d": "🧊 3D", aws: "🟠 AWS" };
-
-  grid.innerHTML = entries.map(([k, p]) => {
-    const isSelected = k === selectedProviderKey;
-    const tagClass = TYPE_TAG_CLASS[p.type] || "txt";
-    return `<div class="provider-card ${isSelected ? "selected" : ""}" data-pkey="${escapeHtml(k)}"><span class="ptype-tag ${tagClass}">${TYPE_LABELS[p.type] || ""}</span><h4>${escapeHtml(p.icon)} ${escapeHtml(p.title)}</h4><small>${escapeHtml(p.url)}</small><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="mini-action-btn ${isSelected ? "success" : "secondary"}" data-open="${escapeHtml(k)}">${isSelected ? "✓ مختارة" : "فتح ↗"}</button></div></div>`;
-  }).join("");
-
-  grid.querySelectorAll(".provider-card").forEach(card => {
-    card.addEventListener("click", (e) => {
-      if (e.target.closest("button")) return;
-      selectedProviderKey = card.dataset.pkey;
-      try { localStorage.setItem(STORAGE_KEYS.selectedProvider, selectedProviderKey); } catch {}
-      renderProviders();
-      toast(`تم اختيار: ${PROVIDERS[selectedProviderKey].title}`);
-    });
-  });
-  grid.querySelectorAll("[data-open]").forEach(btn => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const k = btn.dataset.open;
-      selectedProviderKey = k;
-      try { localStorage.setItem(STORAGE_KEYS.selectedProvider, k); } catch {}
-      renderProviders();
-      window.open(PROVIDERS[k].url, "_blank", "noopener,noreferrer");
-    });
-  });
+  if (legacy) {
+    legacy.hidden = false;
+    if (!entries.length) legacy.innerHTML = '<div class="muted-sm">?? ???? ????? ??????.</div>';
+    else { legacy.innerHTML = entries.map(cardHtml).join(""); wire(legacy); }
+  }
 }
-
-/* 🆕 نظام Find Skill AI */
 async function findSkillFromGitHub(taskOverride = "") {
   const task = String(taskOverride || $("taskInput")?.value || "").trim();
   if (!task) { toast("اكتب أمراً أولاً"); return false; }
@@ -700,6 +730,7 @@ async function findSkillFromGitHub(taskOverride = "") {
     return false;
   }
 }
+
 
 function extractKeywords(text) {
   const stopWords = ["صمّم", "اعمل", "أنشئ", "حوّل", "ولّد", "اكتب", "لي", "هذا", "هذه", "ذلك", "تلك", "على", "إلى", "من", "في", "مع", "عن", "عند", "إذا", "ثم", "أو", "و", "لا", "لم", "لن", "كان", "يكون", "هو", "هي", "هم", "أنا", "نحن", "أنت", "أنتم"];
@@ -1500,6 +1531,18 @@ document.querySelectorAll(".preset-chip").forEach(chip => chip.addEventListener(
   on("clearHistoryBtn","click", () => { PROMPT_HISTORY = []; try { localStorage.removeItem(STORAGE_KEYS.history); } catch {} renderHistory(); toast("تم المسح"); });
   const saveProjectBtn = $("saveProjectBtn"); if (saveProjectBtn) saveProjectBtn.addEventListener("click", saveCurrentAsProject);
   const newProjectBtn = $("newProjectBtn"); if (newProjectBtn) newProjectBtn.addEventListener("click", () => { if($("taskInput")) $("taskInput").value=""; if($("extraTextInput")) $("extraTextInput").value=""; if($("promptOutput")) $("promptOutput").textContent=""; clearAllAttachments(); toast("تم تجهيز مساحة مشروع جديدة (لم يتم الحذف من المحفوظات)"); });
+  const clearPromptBtn = $("clearPromptBtn"); if (clearPromptBtn) clearPromptBtn.addEventListener("click", () => {
+    const out = $("promptOutput");
+    if (out) out.textContent = "سيظهر البرومت الجاهز هنا بعد الضغط على «توليد البرومت»...";
+    lastGeneratedPrompt = "";
+    if ($("taskInput")) $("taskInput").value = "";
+    if ($("extraTextInput")) $("extraTextInput").value = "";
+    clearAllAttachments();
+    const notice = $("dispatchNotice");
+    if (notice) notice.textContent = "🗑️ تم حذف البرومت ومسح المدخلات. اكتب مهمة جديدة وابدأ من جديد.";
+    toast("تم حذف البرومت — جاهز لبرومت جديد");
+    $("taskInput")?.focus();
+  });
   const clearProjectsBtn = $("clearProjectsBtn"); if (clearProjectsBtn) clearProjectsBtn.addEventListener("click", () => { if(!PROJECTS.length){toast("لا توجد مشاريع لمسحها");return;} if(!confirm("هل تريد مسح جميع المشاريع المحفوظة محلياً؟")) return; PROJECTS=[]; try{localStorage.removeItem(STORAGE_KEYS.projects);}catch{} renderProjects(); toast("تم مسح المشاريع المحفوظة"); });
   on("domainSelect","change", async () => { updateLinkedSkillSelector(); renderPlugins(); });
   on("searchPlugin","input", renderPlugins);
@@ -1556,6 +1599,14 @@ document.querySelectorAll(".preset-chip").forEach(chip => chip.addEventListener(
     btn.addEventListener("click", () => {
       providerTypeFilter = btn.dataset.ptype;
       document.querySelectorAll("#providerTypeTabs .ptype-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderProviders();
+    });
+  });
+  document.querySelectorAll("#providerPlanTabs .ptype-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      providerPlanFilter = btn.dataset.pplan;
+      document.querySelectorAll("#providerPlanTabs .ptype-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       renderProviders();
     });
