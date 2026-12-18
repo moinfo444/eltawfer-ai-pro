@@ -1240,23 +1240,17 @@ async function init() {
   try { localStorage.removeItem(STORAGE_KEYS.shoutrrr); } catch {}
 
   try {
-    const pr = await window.__eltawferFetch("./data/providers.json");
+    const pr = await fetch("./data/providers.json");
     if (pr.ok) { const pd = await pr.json(); mergeProviders((pd && pd.providers) || {}); }
-  } catch(e) {
-    const embedded = (typeof window.getEmbeddedJson === 'function') ? (window.getEmbeddedJson('./data/providers.json') || window.getEmbeddedJson('data/providers.json')) : null;
-    if (embedded && embedded.providers) mergeProviders(embedded.providers);
-  }
+  } catch(e) { console.warn('providers.json load failed', e); }
   try { const custom = loadCustomProviders(); delete custom.sora; mergeProviders(custom); } catch(e) { console.warn('custom providers load failed', e); }
   const ps = $("providerSelect");
   if (ps) ps.innerHTML = Object.entries(PROVIDERS).map(([k, v]) => `<option value="${escapeHtml(k)}">${escapeHtml(v.title)}</option>`).join("");
 
   try {
-    const res = await window.__eltawferFetch("./verified_plugins.json");
+    const res = await fetch("./verified_plugins.json");
     if (res.ok) { const loaded = await res.json(); if (Array.isArray(loaded) && loaded.length) { const cleaned = loaded.map(normalizePluginRecord).filter(Boolean); if (cleaned.length) DEFAULT_PLUGINS = [...cleaned, ...DEFAULT_PLUGINS.filter(p => !cleaned.some(c => c.repo === p.repo))]; } }
-  } catch {
-    const embedded = (typeof window.getEmbeddedJson === 'function') ? (window.getEmbeddedJson('./verified_plugins.json') || window.getEmbeddedJson('verified_plugins.json')) : null;
-    if (Array.isArray(embedded) && embedded.length) { const cleaned = embedded.map(normalizePluginRecord).filter(Boolean); if (cleaned.length) DEFAULT_PLUGINS = [...cleaned, ...DEFAULT_PLUGINS.filter(p => !cleaned.some(c => c.repo === p.repo))]; }
-  }
+  } catch {}
 
   let loadedSaved = [];
   try { const saved = localStorage.getItem(STORAGE_KEYS.plugins); if (saved) { const parsed = JSON.parse(saved); if (Array.isArray(parsed)) loadedSaved = parsed.map(normalizePluginRecord).filter(Boolean); } } catch {}
@@ -1445,8 +1439,8 @@ async function autoDiscoverProviders(){
     for(const [k,v] of Object.entries(builtinCatalog)){ if(!custom[k]) custom[k]=v; }
     added += mergeProviders(builtinCatalog);
     // optional local catalog file (when served over http)
-    try { const pr=await window.__eltawferFetch('./data/providers.json',{cache:'no-store'}); if(pr.ok){ const pd=await pr.json(); added += mergeProviders((pd&&pd.providers)||{}); } } catch(e){ console.warn('providers load failed', e); }
-    try { const res=await window.__eltawferFetch('./providers_catalog.json',{cache:'no-store'}); if(res.ok){ const data=await res.json(); const list=(data&&data.providers)||{}; for(const [k,v] of Object.entries(list)){ if(!custom[k]) custom[k]=v; } added += mergeProviders(list); } } catch(e){ console.warn('catalog load failed', e); }
+    try { const pr=await fetch('./data/providers.json',{cache:'no-store'}); if(pr.ok){ const pd=await pr.json(); added += mergeProviders((pd&&pd.providers)||{}); } } catch(e){ console.warn('providers load failed', e); }
+    try { const res=await fetch('./providers_catalog.json',{cache:'no-store'}); if(res.ok){ const data=await res.json(); const list=(data&&data.providers)||{}; for(const [k,v] of Object.entries(list)){ if(!custom[k]) custom[k]=v; } added += mergeProviders(list); } } catch(e){ console.warn('catalog load failed', e); }
     // optional GitHub discovery (best effort, may fail due to rate limit/CORS)
     try { const q=encodeURIComponent('awesome ai tools directory'); const resp=await fetch('https://api.github.com/search/repositories?q='+q+'&sort=stars&per_page=5'); if(resp.ok){ const data=await resp.json(); const items=Array.isArray(data.items)?data.items:[]; for(const r of items){ const key='gh_'+String(r.id||r.name||Math.random()).toLowerCase(); const v={title:'GitHub: '+(r.full_name||r.name), url:r.html_url, type:'text', icon:'🐙'}; if(!custom[key] && !Object.values(PROVIDERS).some(p=>p.url===v.url)) { custom[key]=v; added += mergeProviders({[key]:v}); } } } } catch(e){ console.warn('github provider discover failed', e); }
     saveCustomProviders(custom);
@@ -1473,7 +1467,7 @@ function openSkillInstallWizard(repo){ const skill = (PLUGINS||[]).find(p=>p.rep
 function refreshSkillInstallWizard(){ if(!currentInstallSkill) return; const target=((($("skillInstallTarget")||{}).value)||'chatgpt'); const g=buildSkillInstallGuide(currentInstallSkill,target); const stepsEl=$("skillInstallSteps"); if(stepsEl) stepsEl.textContent=g.steps; const cmdEl=$("skillInstallCommand"); if(cmdEl) cmdEl.value=g.command; }
 function bindEvents() {
   on("themeToggle","click", () => { const cur = document.documentElement.getAttribute("data-theme"); const next = cur === "light" ? "" : "light"; if (next) document.documentElement.setAttribute("data-theme", "light"); else document.documentElement.removeAttribute("data-theme"); try { localStorage.setItem(STORAGE_KEYS.theme, next || "dark"); } catch {} });
-  document.querySelectorAll(".tab-btn[data-tab]").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+  document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
   on("linkedSkillSelect","change", () => { selectedSkillRepo = $("linkedSkillSelect").value; try { localStorage.setItem(STORAGE_KEYS.linkedSkill, selectedSkillRepo); } catch {} renderLinkedSkillMeta(); renderPlugins(); });
     on("copySkillRunCmdBtn","click", async () => { const skill = getLinkedSkill(); if (!skill) { toast("اختر مهارة"); return; } const ok = await copyTextToClipboard(buildSkillExecutionCommand(skill)); toast(ok ? "تم النسخ" : "تعذر النسخ"); });
   on("autoInstallSkillBtn","click", () => openSkillInstallWizard((getLinkedSkill()||{}).repo));
