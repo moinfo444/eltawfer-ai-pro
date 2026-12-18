@@ -1,20 +1,26 @@
-تقرير نتيجة التصحيح — Eltawfer AI Pro v2.7.1
-============================================
+تقرير نتيجة التصحيح — Eltawfer AI Pro v2.7.1 (نسخة GitHub Pages)
+==================================================================
 
 السبب الجذري للمشكلة:
-- عند فتح التطبيق مباشرة كملف (file://) كانت طلبات fetch لملفات JSON محظورة، فلا تُحمّل بيانات مساحات العمل والاختصارات والقوالب والموجّه؛ فتبدو التبويبات/الأوامر غير عاملة.
-- زر دليل الاختصارات الجانبي كان يحمل صنف tab-btn دون data-tab، فيُستدعى عليه switchTab(undefined).
+1) عند فتح التطبيق كملف محلي (file://) كانت طلبات fetch لملفات JSON محظورة.
+2) عند الرفع إلى GitHub Pages تم رفع ملفات الجذر فقط؛ المجلدات js/ و data/ و backend/ غير موجودة في المستودع،
+   فظهرت أخطاء 404 و: SecurityCore is not defined / window.__eltawferFetch is not a function.
+3) زر دليل الاختصارات الجانبي كان يحمل صنف tab-btn دون data-tab.
 
 ما تم إصلاحه:
-- إضافة js/embedded-data.js يحتوي على نسخة مضمّنة من كل بيانات JSON ودوال مساعدة (getEmbeddedJson و __eltawferFetch).
-- index.html يحمل السكربت الجديد قبل بقية الملفات.
-- workspaces-ui.js و commands-ui.js و marketing.js و extras.js و dashboard.js و app.js تستخدم البيانات المضمّنة كبديل عند فشل fetch، وتعمل الآن في وضع file:// وHTTP.
+- إضافة js/embedded-data.js بكل بيانات JSON ودوال getEmbeddedJson و __eltawferFetch؛
+  أصبح __eltawferFetch يعيد البيانات المضمّنة مباشرة دون طلب شبكة، لذا يعمل في file:// و GitHub Pages حتى لو كان مجلد data/ مفقوداً.
+- index.html يحمل السكربت الجديد قبل بقية السكربتات.
+- workspaces-ui.js و commands-ui.js و marketing.js و extras.js و dashboard.js و app.js تستخدم البيانات المضمّنة.
 - ربط أحداث التبويبات على .tab-btn[data-tab] فقط.
+- تحديث sw.js إلى eltawfer-v2.7.2-fixed وإضافة js/embedded-data.js إلى SHELL.
 
 التحقق:
-- npm test: ناجح (45 اختباراً + 5 اختبارات backend).
-- npm run test:ui: ناجح (node --check).
-- فحص متصفحي فعلي (HTTP و file://): كل التبويبات تعمل وتحمّل محتواها، دليل الاختصارات يفتح/يغلق، توليد البرومبت والموجّه يعملان، ولا توجد أخطاء صفحة.
+- npm test و npm run test:ui ناجحان.
+- فحص متصفحي (HTTP و file://) لكل التبويبات والاختصارات وتوليد البرومبت والموجّه: بلا أخطاء صفحة.
 
-التشغيل:
-- افتح index.html مباشرة، أو شغّل: python -m http.server 8765 ثم افتح http://127.0.0.1:8765/index.html
+للنشر على GitHub Pages:
+- الأسهل: استخدم أرشيف eltawfer-github-pages-single-file.zip وارفع index.html فقط إلى جذر المستودع.
+- أو ارفع كل محتويات هذا الأرشيف إلى جذر المستودع مع الحفاظ على المجلدات js/ و data/ و backend/.
+- لا ترفع ملف الـ zip نفسه؛ GitHub Pages لا يفك الضغط.
+- بعد الدفع انتظر دقيقتين ثم افتح الرابط بـ Ctrl+F5. إذا بقيت نسخة قديمة، ألغِ تسجيل Service Worker من DevTools ← Application ← Service Workers.
