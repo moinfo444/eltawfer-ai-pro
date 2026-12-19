@@ -694,6 +694,11 @@ html.in-frame .device-switch,html.in-frame .device-stage,html.in-frame #pwaInsta
 .kid-open-btn{flex:1 1 150px;text-align:center;padding:14px 12px;min-height:50px;border-radius:14px;border:2px solid var(--accent);color:var(--text);text-decoration:none;font-size:17px;font-weight:800;background:var(--panel-2)}
 .kid-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .kid-actions button{min-height:46px;font-size:16px}
+.analyzer-card{margin-bottom:16px}
+.analyzer-link{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid var(--accent);color:var(--text);text-decoration:none;font-weight:700}
+.analyzer-wrap{margin-top:12px}
+.analyzer-wrap iframe{width:100%;min-height:920px;border:0;border-radius:16px;background:#fff}
+@media (max-width:700px){.analyzer-wrap iframe{min-height:760px}}
 </style>
 <meta name="theme-color" content="#17152B">
 <meta name="description" content="مكتبة التوفير AI Pro — منصة عربية مجانية لتوليد البرومتات الاحترافية وربط المهارات وتوجيه المهام لأكثر من 55 منصة ذكاء اصطناعي، مخصصة لأصحاب المتاجر والمستقلين والمعلمين.">
@@ -1195,6 +1200,16 @@ html.in-frame .device-switch,html.in-frame .device-stage,html.in-frame #pwaInsta
     
 
     <div class="tab-panel" id="marketingTab">
+  <div class="card analyzer-card" id="analyzerCard">
+    <div class="section-heading"><div><span class="eyebrow">أداة جاهزة</span><h3>🚀 محلل المنتجات الذكي Pro</h3></div></div>
+    <p class="muted-sm">حلّل منتجك ومتجرك واحصل على تقارير وأفكار تسويقية. يعمل على الجوال والآيباد والكمبيوتر.</p>
+    <div class="btn-row">
+      <button type="button" id="analyzerLoadBtn">▶️ تشغيل المحلل هنا</button>
+      <a class="analyzer-link" href="./marketing-analyzer/" target="_blank" rel="noopener noreferrer">↗ فتح في صفحة كاملة</a>
+      <button type="button" class="secondary" id="analyzerCloseBtn" hidden>إخفاء المحلل</button>
+    </div>
+    <div class="analyzer-wrap" id="analyzerWrap" hidden><iframe id="analyzerFrame" title="محلل المنتجات الذكي Pro" loading="lazy"></iframe></div>
+  </div>
   <div class="card mk-card">
     <div class="section-heading"><div><span class="eyebrow">للأعمال</span><h3>التسويق وSEO بالذكاء الاصطناعي</h3></div><span class="mk-badge" id="mkCtxBadge">السياق غير مكتمل</span></div>
     <p class="muted-sm">ابدأ بالخطوة 1: عرّف منتجك مرة واحدة، وكل مهارة تسويق ستبني عليه ولن تسألك من جديد.</p>
@@ -4900,6 +4915,26 @@ document.addEventListener("DOMContentLoaded", () => {
       if (text) { const ok = await copyText(text); msg(ok ? 'نسخنا الرسالة لك ✅ الصقها في المنصة التي فُتحت' : 'افتح المنصة ثم الصق الرسالة', true); }
     }));
     $('kidGoProBtn')?.addEventListener('click', () => { if (typeof switchTab === 'function') switchTab('chatTab'); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();
+})();
+</script>
+<script>
+/* ==== js/marketing-analyzer.js ==== */
+/* محلل المنتجات الذكي Pro داخل تبويب التسويق: يُحمَّل عند الطلب فقط لتبقى الصفحة خفيفة. */
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const SRC = './marketing-analyzer/';
+  function init() {
+    const load = $('analyzerLoadBtn'), close = $('analyzerCloseBtn'), wrap = $('analyzerWrap'), frame = $('analyzerFrame');
+    if (!load || !close || !wrap || !frame) return;
+    load.addEventListener('click', () => {
+      if (!frame.getAttribute('src')) frame.setAttribute('src', SRC);
+      wrap.hidden = false; close.hidden = false; load.hidden = true;
+      wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    close.addEventListener('click', () => { wrap.hidden = true; close.hidden = true; load.hidden = false; });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();
 })();
