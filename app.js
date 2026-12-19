@@ -963,17 +963,17 @@ function configureNode(idx) {
     formHTML = '<label>كلمة البحث</label><input type="text" id="nodeConfigQuery" value="'+escapeHtml(node.config.query || "AI agent")+'">'
       + '<label>عدد النتائج</label><input type="number" id="nodeConfigCount" value="'+(node.config.count || 10)+'" min="1" max="30">';
   } else if (node.type === "find_skill") {
-    formHTML = '<label>وصف ما تريد البحث عنه</label><textarea id="nodeConfigPrompt" class="small-textarea">'+escapeHtml(node.config.prompt || "")+'</textarea>'
-      + '<label>عدد النتائج</label><input type="number" id="nodeConfigCount" value="'+(node.config.count || 3)+'" min="1" max="10">';
+    formHTML = '<label>وصف ما تريد البحث عنه</label><textarea id=\"nodeConfigPrompt\" class="small-textarea">'+escapeHtml(node.config.prompt || "")+'</textarea>'
+      + '<label>عدد النتائج</label><input type="number" id=\"nodeConfigCount\" value="'+(node.config.count || 3)+'" min="1" max="10">';
   } else if (node.type === "send_to_provider") {
-    formHTML = '<label>المنصة</label><select id="nodeConfigProvider">'
+    formHTML = '<label>المنصة</label><select id=\"nodeConfigProvider\">'
       + Object.entries(PROVIDERS).map(([k, v]) => '<option value="'+escapeHtml(k)+'" '+(node.config.provider===k?'selected':'')+'>'+escapeHtml(v.title)+'</option>').join("") + '</select>'
       + '<p class="muted-sm">هذه النسخة تنسخ البرومت وتفتح المنصة في تبويب جديد فقط. لا تتحكم في Chrome أو Edge أو Ego Lite ولا ترسل الرسالة آلياً؛ يتطلب ذلك خادماً/وكيل متصفح متصلاً.</p>';
   } else if (node.type === "shoutrrr_notify") {
     formHTML = '<label>القناة/الهدف</label><input type="text" id="nodeConfigPlatform" value="'+escapeHtml(node.config.platform || "")+'">'
       + '<label>الرسالة</label><textarea id="nodeConfigMessage" class="small-textarea">'+escapeHtml(node.config.message || "")+'</textarea>';
   } else if (node.type === "notify") {
-    formHTML = '<label>نص الإشعار</label><textarea id="nodeConfigMessage" class="small-textarea">'+escapeHtml(node.config.message || "")+'</textarea>';
+    formHTML = '<label>نص الإشعار</label><textarea id=\"nodeConfigMessage\" class="small-textarea">'+escapeHtml(node.config.message || "")+'</textarea>';
   } else {
     formHTML = '<p class="muted-sm">لا توجد إعدادات لهذه العقدة.</p>';
   }
@@ -1316,7 +1316,7 @@ async function init() {
 
   // لا تُضاف مستودعات GitHub تلقائياً؛ الإضافة بزر التحديث فقط.
 
-  const defaultTab = $("chatTab") ? "chatTab" : ($("homeTab") ? "homeTab" : ($("dashboardTab") ? "dashboardTab" : ((document.querySelector(".tab-panel")||{}).id)));
+  const defaultTab = $("startTab") ? "startTab" : $("chatTab") ? "chatTab" : ($("homeTab") ? "homeTab" : ($("dashboardTab") ? "dashboardTab" : ((document.querySelector(".tab-panel")||{}).id)));
   try { switchTab(defaultTab); } catch (e) {
     console.warn("switchTab failed", e);
     const el = defaultTab ? $(defaultTab) : null;
